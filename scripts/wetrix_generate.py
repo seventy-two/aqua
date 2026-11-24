@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Generate Aqua Aqua: Wetrix 2.0's game code from your own ELF into generated/rr5.
+
+The Wetrix counterpart of fukami_generate.py. It builds the in-tree recompiler
+(third_party/ps2recomp), recompiles SLES_500.53 with Ghidra's function
+boundaries, derives the VU and native include sources, and writes the
+manifests that scripts/verify_owned_source.py and the product build check.
+
+    scripts/wetrix_generate.py --elf local/disc/SLES_500.53 --ghidra-csv local/export/wetrix2.csv
+
+The Ghidra CSV comes from wetrix-scripts/generate.sh (Ghidra 12.2 with
+ghidra-emotionengine-reloaded, PS2Recomp's ExportPS2Functions.java). Everything
+written here is game-derived: generated/ is ignored by git; never commit it.
+
+(The directory keeps Fukami's name, generated/rr5, so the product build and
+verify_owned_source.py need no changes.)
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GEN = ROOT / "generated/rr5"
+WETRIX_ELF_SHA256 = "674a83919ae0fc197e259cecce9be137599df5b5b592889ecdd8389408087f96"
+LOW_PRIORITY = ["nice", "-n", "19"]
+NATIVE_HOT_FUNCTIONS = ["0x1dba5c"]
+
+DATA_SECTIONS = {".data", ".rodata", ".sdata", ".lit4", ".vudata"}
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def say(msg: str) -> None:
+    print(f"[wetrix-generate] {msg}", flush=True)
+
+
+def run(cmd: list, **kw) -> None:
+    subprocess.run([str(c) for c in cmd], check=True, **kw)
+
+
+def git_head(path: Path) -> str:
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=path, capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+# ---------- config ----------
+
+def elf_sections(elf: bytes) -> dict[str, tuple[int, int, int]]:
+    """{name: (addr, offset, size)} of the PROGBITS sections of an ELF32 little-endian file."""
+    shoff, = struct.unpack_from("<I", elf, 0x20)
+    shentsize, shnum, shstrndx = struct.unpack_from("<HHH", elf, 0x2E)
+    headers = [struct.unpack_from("<IIIIII", elf, shoff + i * shentsize) for i in range(shnum)]
+    strtab = headers[shstrndx][4]
+
+    def name(off: int) -> str:
+        return elf[strtab + off:elf.index(b"\0", strtab + off)].decode()
+
+    return {name(h[0]): (h[3], h[4], h[5]) for h in headers if h[1] == 1}
+
+
+def code_pointers(elf: bytes, starts: set[int]) -> list[int]:
+    """Words in the data sections that point at an aligned .text address no function starts at.
+
+    Callback and handler tables are reached only by indirect calls, so the function map
+    misses their targets and the runtime would have nothing to dispatch to."""
+    secs = elf_sections(elf)
+    text_addr, _, text_size = secs[".text"]
+    found = set()
+    for name, (_, off, size) in secs.items():
+        if name not in DATA_SECTIONS:
+            continue
+        for i in range(off, off + size - 3, 4):
+            word, = struct.unpack_from("<I", elf, i)
+            if text_addr <= word < text_addr + text_size and word % 4 == 0 and word not in starts:
+                found.add(word)
+    return sorted(found)
+
+
+def has_delay_slot(word: int) -> bool:
+    """True for MIPS branches and jumps (their next instruction is a delay slot)."""
+    op = word >> 26
+    rs, rt, funct = (word >> 21) & 0x1F, (word >> 16) & 0x1F, word & 0x3F
+    if op in (0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x14, 0x15, 0x16, 0x17):
+        return True
+    if op == 0x01:  # REGIMM: BLTZ, BGEZ, BLTZL, BGEZL and the AL forms
+        return rt in (0x00, 0x01, 0x02, 0x03, 0x10, 0x11, 0x12, 0x13)
+    if op == 0x00:  # SPECIAL: JR, JALR
+        return funct in (0x08, 0x09)
+    return op in (0x10, 0x11, 0x12) and rs == 0x08  # BC0x, BC1x, BC2x
+
+
+def rename_ghidra_csv(src: Path, dst: Path, elf: bytes) -> set[int]:
+    """Copy Ghidra's function map with every name as sub_XXXXXXXX, the naming the product build globs.
+
+    A range whose last instruction is a branch is widened by one word so it holds the delay slot
+    (the recompiler's per-instruction accounting needs it decoded)."""
+    text_addr, text_off, text_size = elf_sections(elf)[".text"]
+
+    def word_at(addr: int) -> int | None:
+        if text_addr <= addr < text_addr + text_size:
+            return struct.unpack_from("<I", elf, text_off + addr - text_addr)[0]
+        return None
+
+    starts = set()
+    with src.open(newline="") as f_in, dst.open("w", newline="") as f_out:
+        reader = csv.DictReader(f_in)
+        writer = csv.DictWriter(f_out, fieldnames=reader.fieldnames)
+        writer.writeheader()
+        for row in reader:
+            start, end = int(row["Start"], 16), int(row["End"], 16)
+            starts.add(start)
+            row["Name"] = f"sub_{start:08X}"
+            last = word_at(end - 4)
+            if last is not None and has_delay_slot(last) and word_at(end) is not None:
+                end += 4
+                row["End"] = f"0x{end:08X}"
+                row["Size"] = str(end - start)
+            writer.writerow(row)
+    return starts
+
+
+def toml_list(name: str, values: list[str]) -> str:
+    return f"{name} = [\n" + "".join(f'  "{v}",\n' for v in values) + "]\n"
+
+
+def materialize_config(analyzer_toml: Path, elf: Path, csv_path: Path, output: Path, entry: list[int],
+                       destination: Path) -> None:
+    """The analyzer's config with the ELF, output, Ghidra map and the code-pointer entry points filled in."""
+    text = analyzer_toml.read_text()
+    for key, value in (("input", elf), ("output", output), ("ghidra_output", csv_path)):
+        text, n = re.subn(rf'(?m)^{key}\s*=\s*".*"$', f'{key} = "{value}"', text, count=1)
+        if n != 1:
+            raise SystemExit(f"analyzer config has no {key} line")
+    # Output generation defaults to every core; keep CPU for the rest of the machine.
+    text, n = re.subn(r"(?m)^(single_file_output\s*=.*)$", lambda m: m.group(1) + "\noutput_worker_threads = 4", text, count=1)
+    if n != 1:
+        raise SystemExit("analyzer config has no single_file_output line")
+    hints = toml_list("entry_points", [f"sub_{a:08X}@0x{a:08X}" for a in entry])
+    if re.search(r"(?m)^entry_points\s*=", text):
+        raise SystemExit("analyzer config already has entry_points; merge them here")
+    text, n = re.subn(r"(?m)^(skip\s*=)", lambda m: hints + m.group(1), text, count=1)
+    if n != 1:
+        raise SystemExit("analyzer config has no skip line to place entry_points before")
+    destination.write_text(text)
+
+
+# ---------- staging ----------
+
+def derive_legacy_stubs(generated_header: Path, destination: Path) -> None:
+    """The stub header src/rrv_stubs.cpp compiles against: the recompiler's own, sorted by address."""
+    lines = generated_header.read_text().splitlines()
+    decl = re.compile(r"^void sub_([0-9A-Fa-f]{8})_0x[0-9a-f]+\(")
+    head = [ln for ln in lines if not decl.match(ln)]
+    decls = sorted({ln for ln in lines if decl.match(ln)}, key=lambda ln: int(decl.match(ln).group(1), 16))
+    while head and head[-1] == "":
+        head.pop()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text("\n".join(head) + "\n\n" + "\n".join(decls) + "\n")
+
+
+def file_entries(directory: Path) -> list[dict]:
+    return [{"path": p.name, "sha256": sha256(p), "size": p.stat().st_size}
+            for p in sorted(directory.iterdir()) if p.is_file()]
+
+
+def write_manifests(gen: Path, elf_sha: str, tools: dict[str, Path], config: Path) -> None:
+    lock = (ROOT / "config/dependencies.lock.toml").read_text()
+    producer_commit = re.search(r'compatible_revision\s*=\s*"([0-9a-f]{40})"', lock).group(1)
+    producer_tree = re.search(r'compatible_tree\s*=\s*"([0-9a-f]{40})"', lock).group(1)
+    tool_hashes = {f"{name}_sha256": sha256(path) for name, path in tools.items()}
+    generated = file_entries(gen / "output")
+    accounted = {
+        "schema": "rrv-gate3-accounted-generation-v1",
+        "note": "Wetrix 2 generation by scripts/wetrix_generate.py",
+        "producer_commit": producer_commit,
+        "user_elf_sha256": elf_sha,
+        "effective_config_sha256": sha256(config),
+        **tool_hashes,
+        "generated": generated,
+    }
+    accounted_path = gen / "gate3-accounted-generation-manifest.json"
+    accounted_path.write_text(json.dumps(accounted, indent=1) + "\n")
+    source = {
+        "schema_version": 2,
+        "kind": "generated-cpp-source",
+        "read_only": True,
+        "note": "Aqua Aqua: Wetrix 2.0 (SLES_500.53), generated by scripts/wetrix_generate.py",
+        "game_input": {"identifier": "owner-local-sles-500-53", "sha256": elf_sha},
+        "recompiler": {
+            "path": "third_party/ps2recomp",
+            "producer_commit": producer_commit,
+            "producer_tree": producer_tree,
+            "rrv_commit_at_freeze": git_head(ROOT),
+            **tool_hashes,
+            "effective_config_sha256": sha256(config),
+        },
+        "accounted_generation_manifest": {
+            "path": "generated/rr5/gate3-accounted-generation-manifest.json",
+            "sha256": sha256(accounted_path),
+        },
+        "generated": {"directory": "output", "file_count": len(generated), "files": generated},
+        "legacy_stubs": {"directory": "legacy-stubs", "files": file_entries(gen / "legacy-stubs")},
+    }
+    (gen / "source-manifest.json").write_text(json.dumps(source, indent=1) + "\n")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--elf", type=Path, required=True, help="your SLES_500.53 (Aqua Aqua: Wetrix 2.0, Europe)")
+    ap.add_argument("--ghidra-csv", type=Path, required=True, help="function map from ExportPS2Functions.java")
+    ap.add_argument("--work", type=Path, default=ROOT / "build/wetrix-generate")
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--force", action="store_true", help="replace an existing generated/rr5")
+    args = ap.parse_args()
+
+    elf = args.elf.resolve()
+    elf_sha = sha256(elf)
+    if elf_sha != WETRIX_ELF_SHA256:
+        raise SystemExit(f"{elf} is not SLES_500.53 (sha256 {elf_sha[:16]}...); only the European release is supported")
+    if GEN.exists() and not args.force:
+        raise SystemExit("generated/rr5 exists; use --force to regenerate")
+
+    work = args.work.resolve()
+    build = work / "recompiler"
+    run(LOW_PRIORITY + ["cmake", "-S", ROOT, "-B", build, "-G", "Ninja",
+                        "-DRRV_BUILD_RECOMPILER=ON", "-DCMAKE_BUILD_TYPE=Release"], stdout=subprocess.DEVNULL)
+    run(LOW_PRIORITY + ["cmake", "--build", build, "--target", "ps2_analyzer", "ps2_recomp",
+                        "--parallel", args.jobs], stdout=subprocess.DEVNULL)
+    tools = {"analyzer": build / "ps2recomp/ps2xAnalyzer/ps2_analyzer",
+             "recompiler": build / "ps2recomp/ps2xRecomp/ps2_recomp"}
+
+    extract = work / "extract"
+    if extract.exists():
+        shutil.rmtree(extract)
+    (extract / "output").mkdir(parents=True)
+    with (extract / "analyzer.log").open("w") as log:
+        run(LOW_PRIORITY + [tools["analyzer"], elf, extract / "analyzer.toml"], stdout=log, stderr=subprocess.STDOUT)
+    csv_path = extract / "functions.csv"
+    starts = rename_ghidra_csv(args.ghidra_csv.resolve(), csv_path, elf.read_bytes())
+    entry = code_pointers(elf.read_bytes(), starts)
+    config = extract / "wetrix.toml"
+    materialize_config(extract / "analyzer.toml", elf, csv_path, extract / "output", entry, config)
+    say(f"{len(starts)} Ghidra functions, {len(entry)} code pointers as entry points")
+    with (extract / "recompiler.log").open("w") as log:
+        run(LOW_PRIORITY + [tools["recompiler"], config], stdout=log, stderr=subprocess.STDOUT)
+    if sha256(elf) != elf_sha:
+        raise SystemExit("the ELF changed during generation")
+
+    stage = ROOT / "generated/rr5.partial"
+    if stage.exists():
+        shutil.rmtree(stage)
+    shutil.copytree(extract / "output", stage / "output")
+    derive_legacy_stubs(stage / "output/ps2_recompiled_stubs.h", stage / "legacy-stubs/ps2_recompiled_stubs.h")
+    (stage / "vu").mkdir()
+    (stage / "native").mkdir()
+    if GEN.exists():
+        shutil.rmtree(GEN)
+    stage.rename(GEN)
+
+    run(LOW_PRIORITY + [sys.executable, ROOT / "tools/vu-aot/vu_aot_gen.py", "--elf", elf, "--output", GEN / "vu"])
+    run(LOW_PRIORITY + [sys.executable, ROOT / "tools/vu-aot/vu_prog_gen.py", "--elf", elf, "--output", GEN / "vu"])
+    write_manifests(GEN, elf_sha, tools, config)
+    # Native hot functions: none chosen yet. The generator (and the C++ table it writes) needs at
+    # least one, so it gets 0x1DBA5C, a small leaf function.
+    run(LOW_PRIORITY + [sys.executable, ROOT / "tools/ee-native/ee_native_gen.py", "--generation", GEN,
+                        "--output", GEN / "native", *NATIVE_HOT_FUNCTIONS])
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import verify_owned_source  # noqa: PLC0415
+    summary = verify_owned_source.verify(ROOT)
+    say(f"OK: {summary['file_count']} generated files in generated/rr5 (ELF {elf_sha[:16]}...)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
