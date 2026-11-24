@@ -115,3 +115,6 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
   resumable entry at a nested SDK stub's start had replaced the stub.
 - `ps2xRuntime/src/lib/Kernel/Syscalls/Dispatcher.cpp`: syscalls 0x79/0x7A (SifSetReg/SifGetReg)
   go to the existing `sceSifSetReg`/`sceSifGetReg` stubs.
+- `ps2xRuntime/src/lib/ps2_memory.cpp`: scratchpad DMA (channels 8/9) raises its D_STAT bit and
+  delivers the completion to guest DMAC handlers; RenderWare waits for fromSPR completions.
+  `WETRIX_DMA_TRACE=1` logs the first 400 DMA channel starts.

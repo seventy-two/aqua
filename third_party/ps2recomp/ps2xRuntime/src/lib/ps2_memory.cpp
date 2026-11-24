@@ -1724,6 +1724,45 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                 m_ioRegisters[channelBase + 0x10] = finalMadr;
                 m_ioRegisters[channelBase + 0x20] = 0u;
                 m_ioRegisters[channelBase + 0x80] = finalSadr;
+                // Wetrix fork: raise the channel's D_STAT bit (8 fromSPR, 9 toSPR) and deliver its
+                // completion to the guest DMAC handlers, as processPendingTransfers does for GIF/VIF.
+                // RRV polls CHCR.STR; RenderWare's DMA manager counts fromSPR transfers in flight
+                // and waits for their completion interrupts.
+                {
+                    const uint32_t cause = toScratchpad ? 9u : 8u;
+                    constexpr uint32_t D_STAT = 0x1000E010u;
+                    uint32_t dstat = m_ioRegisters.count(D_STAT) ? m_ioRegisters[D_STAT] : 0u;
+                    dstat |= (1u << cause);
+                    if (((dstat & 0x3FFu) & ((dstat >> 16) & 0x3FFu)) != 0u)
+                        dstat |= (1u << 31);
+                    else
+                        dstat &= ~(1u << 31);
+                    m_ioRegisters[D_STAT] = dstat;
+                    if (m_dmacCompletionCallback)
+                    {
+                        m_pendingDmacCompletionCauses.push_back(cause);
+                        if (!m_dispatchingDmacCompletions)
+                        {
+                            m_dispatchingDmacCompletions = true;
+                            try
+                            {
+                                while (!m_pendingDmacCompletionCauses.empty())
+                                {
+                                    const uint32_t next = m_pendingDmacCompletionCauses.front();
+                                    m_pendingDmacCompletionCauses.pop_front();
+                                    m_dmacCompletionCallback(next);
+                                }
+                            }
+                            catch (...)
+                            {
+                                m_pendingDmacCompletionCauses.clear();
+                                m_dispatchingDmacCompletions = false;
+                                throw;
+                            }
+                            m_dispatchingDmacCompletions = false;
+                        }
+                    }
+                }
                 return true;
             }
 
