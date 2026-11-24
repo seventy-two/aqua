@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Run the Wetrix product binary on a private Xvfb display (never the desktop), muted, on 4
+# low-priority cores, with the environment the Fukami launcher sets (src/app/fukami_settings.cpp),
+# and follow a timed script of key presses and screenshots.
+#
+#   wetrix-scripts/run_product.sh <Fukami binary> <disc dir> <out dir> [step...]
+#
+# A step is <seconds>:<action>, run in order at that many seconds after launch:
+#   shot          screenshot of the game window -> shot-<seconds>.png
+#   key <name>    tap a key (xdotool names)
+#   hold <name>   hold a key for 0.3 s
+# Keyboard pad (src/host/rrv_sdl_presentation.cpp): arrows/WASD, space = Cross, c = Circle,
+# z = Square, x = Triangle, Return = Start, Tab = Select.
+# Extra RRV_* settings can be passed in the environment (they override the defaults below).
+set -uo pipefail
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+runner=$(realpath "$1"); disc=$(realpath "$2"); out="$3"; shift 3
+steps=("$@")
+[ ${#steps[@]} -eq 0 ] && steps=("10:shot" "30:shot" "55:shot")
+mkdir -p "$out/mc"; out=$(realpath "$out"); cd "$out"; rm -f shot-*.png
+disp=:92
+Xvfb $disp -screen 0 1280x960x24 >/dev/null 2>&1 & xvfb=$!
+trap 'kill $xvfb 2>/dev/null' EXIT
+export DISPLAY=$disp LP_NUM_THREADS=4 SDL_AUDIODRIVER=dummy PULSE_SERVER=unix:/nonexistent \
+  LD_LIBRARY_PATH="${RRV_DEPS:-/opt/rrv-deps}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export RRV_GATE3_BOUND_WORKLOAD="${RRV_GATE3_BOUND_WORKLOAD:-$repo/config/product/bound-workload.txt}" \
+  RRV_GATE3_MC_ROOT="${RRV_GATE3_MC_ROOT:-$out/mc}" RRV_GATE3_MC_PERSISTENT=1 RRV_GATE3_LIVE_PAD=1 \
+  RRV_GATE3_REALTIME="${RRV_GATE3_REALTIME:-1}" \
+  RRV_GS_EXECUTION="${RRV_GS_EXECUTION:-worker-sync}" RRV_VU1GS_EXECUTION="${RRV_VU1GS_EXECUTION:-owner-async}" \
+  RRV_GS_RENDER_MODE="${RRV_GS_RENDER_MODE:-full}" RRV_PCSX2_GS_FULL_SCALE="${RRV_PCSX2_GS_FULL_SCALE:-1}" \
+  RRV_PCSX2_GS_BACKEND="${RRV_PCSX2_GS_BACKEND:-vulkan}" RRV_WINDOW_SIZE="${RRV_WINDOW_SIZE:-640x480}" \
+  RRV_BOOT_ARGV0='cdrom0:\SLUS_201.62;1'
+last=${steps[-1]%%:*}
+nice -n 19 taskset -c 0-3 timeout $((last + 5)) "$runner" "$disc/SLUS_201.62" > run.log 2>&1 &
+game=$!
+start=$(date +%s.%N)
+for step in "${steps[@]}"; do
+  at=${step%%:*}; action=${step#*:}
+  wait_s=$(echo "$at - ($(date +%s.%N) - $start)" | bc)
+  if (( $(echo "$wait_s > 0" | bc) )); then timeout "$wait_s" tail -f /dev/null; fi
+  win=$(xdotool search --onlyvisible --class "" 2>/dev/null | tail -1)
+  case "$action" in
+    shot)
+      if [ -n "$win" ]; then
+        eval "$(xdotool getwindowgeometry --shell "$win")"
+        ffmpeg -loglevel error -y -f x11grab -video_size "${WIDTH}x${HEIGHT}" -i "$disp+$X,$Y" -frames:v 1 "shot-$at.png"
+      else
+        ffmpeg -loglevel error -y -f x11grab -video_size 1280x960 -i $disp -frames:v 1 "shot-$at.png"
+      fi ;;
+    key\ *)  [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool key "${action#key }" ;;
+    hold\ *) [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool keydown "${action#hold }"; timeout 0.3 tail -f /dev/null; xdotool keyup "${action#hold }" ;;
+  esac
+done
+wait $game; echo "exit=$?" >> run.log

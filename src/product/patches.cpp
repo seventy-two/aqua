@@ -1,9 +1,9 @@
-// Wetrix 2 override layer: the only place game behaviour changes (docs/ARCHITECTURE.md).
+// Aqua Aqua / Wetrix 2 override layer: the only place game behaviour changes (docs/ARCHITECTURE.md).
 //
 // Fukami's Ridge Racer V layer (src/product/patches.cpp before the Wetrix fork) held RRV's
 // address-specific fixes and enhancements; this file keeps its game-independent machinery
 // (library-stub binding, native hot functions, RRV_FN_HITS) and adds Wetrix's own patches.
-// Addresses are SLES_500.53's.
+// Game: Aqua Aqua (USA, SLUS_201.62), the NTSC release of Aqua Aqua: Wetrix 2.0.
 //
 // Call registerPatches() AFTER registerAllFunctions().
 
@@ -32,10 +32,7 @@
 // read circuit enabled the presenter shows its magenta clear every frame. Fukami found
 // and measured this on RRV (PMODE 0x66: EN2 with hardware's mode bits, the value read
 // from a real console); the same libgraph calls do the same in Wetrix.
-namespace wetrix {
-constexpr uint32_t kSceGsResetGraph = 0x001BB930u;
-constexpr uint32_t kSceGsPutDispEnv = 0x001BBD48u;
-}
+#include "wetrix_sdk_addrs.h" // generated/rr5/native: SDK addresses in this ELF (scripts/wetrix_generate.py)
 
 static inline void wetrixEnablePmodeCrt(PS2Runtime& runtime) {
     runtime.memory().writeIORegister(0x12000000u, 0x00000066u);
@@ -325,8 +322,8 @@ void registerPatches(PS2Runtime& runtime)
     { const char* trace = std::getenv("RRV_GATE3_SEMANTIC_TRACE"); runtime.gate3SetCdDigestV1(trace && trace[0]); }
 
     // sceGsResetGraph / sceGsPutDispEnv: keep a read circuit enabled (see above).
-    runtime.registerFunction(wetrix::kSceGsResetGraph, patch_sceGsResetGraph);
-    runtime.registerFunction(wetrix::kSceGsPutDispEnv, patch_sceGsPutDispEnv);
+    runtime.registerFunction(wetrix::sdk::k_sceGsResetGraph, patch_sceGsResetGraph);
+    runtime.registerFunction(wetrix::sdk::k_sceGsPutDispEnv, patch_sceGsPutDispEnv);
 
     if (const char* e = std::getenv("RRV_RR5_NATIVE_HOT"); e && e[0] && e[0] != '0')
         rrv_native::registerAll(runtime);
