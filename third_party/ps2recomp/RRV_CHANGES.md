@@ -101,3 +101,10 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
 - `ps2xRuntime/include/ps2_runtime.h`, `src/lib/gate3_guest_admission_runtime.inc`: `gate3ChargeNamedHleV1` keeps the
   cost entry it found for a name's address (64 slots, the text compared on every use) instead of building a
   `std::string` and walking the map on every call. Same cost, same order of service; host time only.
+
+## Wetrix 2 fork
+
+- `ps2xRuntime/src/lib/gate3_guest_admission_runtime.inc`: an HLE name or syscall the bound
+  workload does not list is charged 0 cycles (reported once) instead of throwing
+  "Gate3 HLE cost unbound". Fukami's workload binds every name at 0, so this changes nothing
+  for the names it lists; Wetrix calls stubs and syscalls Ridge Racer V never did.

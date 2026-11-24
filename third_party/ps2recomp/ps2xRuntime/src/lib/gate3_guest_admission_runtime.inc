@@ -95,6 +95,20 @@ PS2Runtime::Gate3PadSampleV1 PS2Runtime::gate3PadSampleV1(int port)
     return m_gate3AdmittedPadV1[port];
 }
 
+// Wetrix 2: an HLE name the bound workload does not list costs 0 cycles. Fukami's workload binds every
+// name it uses at 0, so this matches it; the workload came from RRV's recorded manifest, and Wetrix calls
+// stubs and syscalls RRV never did. Each new name is reported once.
+static const std::pair<const std::string, uint64_t>* gate3UnlistedHleCostV1(const std::string& name)
+{
+    static std::mutex mutex;
+    static std::map<std::string, uint64_t, std::less<>> unlisted;
+    std::lock_guard<std::mutex> lock(mutex);
+    const auto [it, added] = unlisted.emplace(name, 0u);
+    if (added)
+        std::fprintf(stderr, "[gate3] HLE cost not in the workload, charged 0: %s\n", name.c_str());
+    return &*it;
+}
+
 void PS2Runtime::gate3ChargeNamedHleV1(R5900Context* ctx, const char* name)
 {
     if (!m_gate3GuestWorkloadV1 || !ctx || !name)
@@ -104,10 +118,8 @@ void PS2Runtime::gate3ChargeNamedHleV1(R5900Context* ctx, const char* name)
     Gate3HleCostSlotV1& slot = m_gate3HleCostCacheV1[(reinterpret_cast<uintptr_t>(name) >> 2) % m_gate3HleCostCacheV1.size()];
     if (slot.name != name || std::strcmp(name, slot.cost->first.c_str()) != 0) {
         const auto found = m_gate3GuestWorkloadV1->hle_costs.find(name);
-        if (found == m_gate3GuestWorkloadV1->hle_costs.end())
-            throw std::logic_error(std::string("Gate3 HLE cost unbound: ") + name);
         slot.name = name;
-        slot.cost = &*found;
+        slot.cost = found != m_gate3GuestWorkloadV1->hle_costs.end() ? &*found : gate3UnlistedHleCostV1(name);
     }
     gate3ChargeResolvedHleV1(ctx, slot.cost->second, std::strncmp(name, "syscall:", 8) == 0);
 }
@@ -122,9 +134,7 @@ void PS2Runtime::gate3ChargeSyscallHleV1(R5900Context* ctx, uint32_t id)
     if (!cost) {
         const std::string name = "syscall:" + std::to_string(id);
         const auto found = m_gate3GuestWorkloadV1->hle_costs.find(name);
-        if (found == m_gate3GuestWorkloadV1->hle_costs.end())
-            throw std::logic_error("Gate3 HLE cost unbound: " + name);
-        cost = &found->second;
+        cost = found != m_gate3GuestWorkloadV1->hle_costs.end() ? &found->second : &gate3UnlistedHleCostV1(name)->second;
     }
     gate3ChargeResolvedHleV1(ctx, *cost, true);
 }
