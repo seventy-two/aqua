@@ -108,5 +108,5 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
   workload does not list is charged 0 cycles (reported once) instead of throwing
   "Gate3 HLE cost unbound". Fukami's workload binds every name at 0, so this changes nothing
   for the names it lists; Wetrix calls stubs and syscalls Ridge Racer V never did.
-- `ps2xRuntime/src/lib/Kernel/Stubs/DMA.cpp`: `sceDmaRecvN` implemented (normal-mode receive through
+- `ps2xRuntime/src/lib/Kernel/Stubs/DMA.cpp`: `sceDmaRecvN` and `sceDmaRecv` implemented (normal-mode receive through
   the channel registers; RenderWare copies scratchpad data back with it on fromSPR).
