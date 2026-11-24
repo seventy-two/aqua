@@ -1,0 +1,51 @@
+# wetrix2
+
+An attempt at a native PC port of **Aqua Aqua: Wetrix 2.0** (PlayStation 2, Europe, `SLES_500.53`)
+by static recompilation, the way [Fukami](https://github.com/danisandoval/fukami) does Ridge Racer V:
+the game's MIPS code is translated ahead of time into C++ with
+[PS2Recomp](https://github.com/ran-j/PS2Recomp) and run on a PS2 hardware layer.
+
+**Status: spike.** Nothing here plays yet. This repository holds tools and notes only; it contains no
+game code, data or generated output. You need your own disc image.
+
+## The game
+
+| | |
+|---|---|
+| Boot file | `SLES_500.53` (PAL, 50 Hz), stripped, about 0.9 MB of code |
+| SHA-256 | `674a83919ae0fc197e259cecce9be137599df5b5b592889ecdd8389408087f96` |
+| Engine | RenderWare 3 (Criterion, mid-2000), with VU1 microcode as DVP overlays |
+| Libraries | Sony SDK 1.6.2–1.6.5 (libgraph, libdma, libcdvd, libmc, libpad, libmpeg, libipu) |
+| IOP | `IOPRP165.IMG` reboot image, Sony pad/memory-card/SPU2 drivers, the game's own `BGM.IRX` + `IPMEM.IRX` |
+| Movies | `IMAGINEE.PSS`, `RWPAL.PSS` (MPEG via the IPU) |
+
+## Pipeline
+
+```sh
+scripts/generate.sh "Aqua Aqua - Wetrix 2 (Europe) (En,Fr,De,Es,It).bin" /path/to/PS2Recomp
+```
+
+1. `bin2iso.py` turns the MODE2/2352 image into an ISO; 7z unpacks it to `local/disc/`.
+2. Ghidra 12.2 with [ghidra-emotionengine-reloaded](https://github.com/chaoticgd/ghidra-emotionengine-reloaded)
+   (`r5900:LE:32:default`) analyses the ELF headless and runs PS2Recomp's `ExportPS2Functions.java`.
+3. `ps2_analyzer` names the Sony SDK functions by signature; `merge_stubs.py` adds them to Ghidra's config.
+4. `ps2_recomp` writes the C++ to `local/export/output/`.
+5. The generated files go into PS2Recomp's `ps2xRuntime` (`src/runner/`, `include/`) and build as `ps2EntryRunner`.
+6. `code_pointers.py` scans the data sections for pointers into code that no function starts at
+   (callback and handler tables reached only by indirect calls) and adds them as `entry_points`.
+
+Then build and run:
+
+```sh
+scripts/build_runtime.sh local/export/output /path/to/PS2Recomp   # GCC: -march=x86-64-v3
+scripts/run_headless.sh /path/to/PS2Recomp/out/rt/ps2xRuntime/ps2EntryRunner local/disc local/run 10 30 55
+```
+
+PS2Recomp is used at the commit in `patches/ps2recomp/BASE`, with the patches in that folder applied.
+
+## Progress
+
+| Date | Where it gets to |
+|---|---|
+| 24 Nov 2026 | ELF loads, GS reset, first GIF/VIF1 DMA; stopped at `sceDmaRecvN` (fromSPR), now implemented |
+| 24 Nov 2026 | Next stop: indirect call into an unmarked empty function (`0x1BB918`); fixed by `code_pointers.py` |

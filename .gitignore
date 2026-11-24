@@ -1,0 +1,10 @@
+local/
+build/
+*.iso
+*.bin
+*.cue
+*.chd
+*.elf
+SLES_*
+*.IRX
+*.irx

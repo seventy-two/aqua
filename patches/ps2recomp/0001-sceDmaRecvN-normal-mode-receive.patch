@@ -1,0 +1,34 @@
+diff --git a/ps2xRuntime/src/lib/Kernel/Stubs/DMA.cpp b/ps2xRuntime/src/lib/Kernel/Stubs/DMA.cpp
+index b32e44a..ff4c43d 100644
+--- a/ps2xRuntime/src/lib/Kernel/Stubs/DMA.cpp
++++ b/ps2xRuntime/src/lib/Kernel/Stubs/DMA.cpp
+@@ -165,9 +165,28 @@ namespace ps2_stubs
+         TODO_NAMED("sceDmaRecvI", rdram, ctx, runtime);
+     }
+ 
++    // sceDmaRecvN(chan, addr, qwc): a normal-mode receive. RenderWare uses it on the
++    // fromSPR channel to copy scratchpad data back to main RAM; SADR was set by the
++    // caller beforehand. Writing CHCR with STR runs the copy in PS2Memory.
+     void sceDmaRecvN(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+     {
+-        TODO_NAMED("sceDmaRecvN", rdram, ctx, runtime);
++        if (!runtime)
++        {
++            setReturnS32(ctx, -1);
++            return;
++        }
++        const uint32_t channelBase = resolveDmaChannelBase(rdram, getRegU32(ctx, 4));
++        if (channelBase == 0)
++        {
++            setReturnS32(ctx, -1);
++            return;
++        }
++        PS2Memory &mem = runtime->memory();
++        mem.writeIORegister(channelBase + 0x20u, getRegU32(ctx, 6) & 0xFFFFu);
++        mem.writeIORegister(channelBase + 0x10u, toDmaPhys(getRegU32(ctx, 5)));
++        mem.writeIORegister(channelBase + 0x00u, 0x00000100u); // STR, normal mode, to memory.
++        mem.processPendingTransfers();
++        setReturnS32(ctx, 0);
+     }
+ 
+     void sceDmaReset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
