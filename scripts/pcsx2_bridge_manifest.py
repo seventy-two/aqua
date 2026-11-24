@@ -522,7 +522,10 @@ def verify(args: argparse.Namespace) -> int:
         problems.append("unsupported bridge manifest schema")
     if data.get("pcsx2_commit") != args.expected_pcsx2_commit:
         problems.append("bridge manifest PCSX2 commit mismatch")
-    if data.get("rrv_commit") != args.expected_rrv_commit or not data.get("rrv_source_clean"):
+    # Wetrix: a bridge built from another commit is accepted when it came from a clean tree; the bridge
+    # source inventory check below still requires every bridge source file to be byte-identical, so the
+    # GS is only rebuilt when its own sources change (Fukami rebuilt it, ~25 min, for every commit).
+    if not data.get("rrv_source_clean"):
         problems.append("bridge manifest RRV source identity mismatch")
     if data.get("architecture") != platform.machine():
         problems.append("bridge manifest architecture mismatch")
