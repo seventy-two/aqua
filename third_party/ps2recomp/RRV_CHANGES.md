@@ -110,3 +110,8 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
   for the names it lists; Wetrix calls stubs and syscalls Ridge Racer V never did.
 - `ps2xRuntime/src/lib/Kernel/Stubs/DMA.cpp`: `sceDmaRecvN` and `sceDmaRecv` implemented (normal-mode receive through
   the channel registers; RenderWare copies scratchpad data back with it on fromSPR).
+- `ps2xRecomp/src/lib/code_generator.cpp`: `registerAllFunctions` registers resumable entry points
+  after stub, syscall and library functions (the first registration of an address wins); a
+  resumable entry at a nested SDK stub's start had replaced the stub.
+- `ps2xRuntime/src/lib/Kernel/Syscalls/Dispatcher.cpp`: syscalls 0x79/0x7A (SifSetReg/SifGetReg)
+  go to the existing `sceSifSetReg`/`sceSifGetReg` stubs.

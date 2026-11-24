@@ -4076,21 +4076,6 @@ namespace ps2recomp
             emitRegistration(first, second);
         }
 
-        ss << "\n    // Register resumable entry points\n";
-        for (const auto &[ownerStart, targets] : m_resumeEntryTargetsByOwner)
-        {
-            const std::string ownerName = getFunctionName(ownerStart);
-            if (ownerName.empty())
-            {
-                continue;
-            }
-
-            for (uint32_t target : targets)
-            {
-                emitRegistration(target, ownerName);
-            }
-        }
-
         ss << "\n    // Register stub functions\n";
         for (const auto &[first, second] : stubFunctions)
         {
@@ -4108,6 +4093,25 @@ namespace ps2recomp
         {
             emitRegistration(first, second);
         }
+
+        // Wetrix fork: resumable entries last. The first registration of an address wins, and a resumable
+        // entry inside one function can sit on another function's start (Ghidra nests SDK stubs in their
+        // neighbours), where it used to shadow the stub (sceCdInitEeCB, sceSifInitRpc...).
+        ss << "\n    // Register resumable entry points\n";
+        for (const auto &[ownerStart, targets] : m_resumeEntryTargetsByOwner)
+        {
+            const std::string ownerName = getFunctionName(ownerStart);
+            if (ownerName.empty())
+            {
+                continue;
+            }
+
+            for (uint32_t target : targets)
+            {
+                emitRegistration(target, ownerName);
+            }
+        }
+
 
         ss << "}\n";
 

@@ -157,54 +157,52 @@ def has_delay_slot(word: int) -> bool:
     return op in (0x10, 0x11, 0x12) and rs == 0x08  # BC0x, BC1x, BC2x
 
 
-def rename_ghidra_csv(src: Path, dst: Path, elf: bytes) -> list[tuple[int, int]]:
-    """Copy Ghidra's function map with every name as sub_XXXXXXXX, the naming the product build globs.
-
-    A range whose last instruction is a branch is widened by one word so it holds the delay slot
-    (the recompiler's per-instruction accounting needs it decoded)."""
-    text_addr, text_off, text_size = elf_sections(elf)[".text"]
-
-    def word_at(addr: int) -> int | None:
-        if text_addr <= addr < text_addr + text_size:
-            return struct.unpack_from("<I", elf, text_off + addr - text_addr)[0]
-        return None
-
-    ranges = []
-    with src.open(newline="") as f_in, dst.open("w", newline="") as f_out:
-        reader = csv.DictReader(f_in)
-        writer = csv.DictWriter(f_out, fieldnames=reader.fieldnames)
-        writer.writeheader()
-        for row in reader:
-            start, end = int(row["Start"], 16), int(row["End"], 16)
-            row["Name"] = f"sub_{start:08X}"
-            last = word_at(end - 4)
-            if last is not None and has_delay_slot(last) and word_at(end) is not None:
-                end += 4
-                row["End"] = f"0x{end:08X}"
-                row["Size"] = str(end - start)
-            ranges.append((start, end))
-            writer.writerow(row)
-    return ranges
+def read_ghidra_map(src: Path) -> list[tuple[int, int]]:
+    """(start, end) of every function in Ghidra's map (ExportPS2Functions.java CSV)."""
+    with src.open(newline="") as f:
+        return [(int(row["Start"], 16), int(row["End"], 16)) for row in csv.DictReader(f)]
 
 
-def append_function_rows(csv_path: Path, extra: list[int], ranges: list[tuple[int, int]], elf: bytes) -> None:
-    """Add extra function starts to the map with explicit ranges.
+def write_function_map(dst: Path, ghidra: list[tuple[int, int]], extra: list[int], elf: bytes) -> int:
+    """Write the function map the recompiler reads, every function named sub_XXXXXXXX (the naming the
+    product build globs). Returns how many functions it holds.
 
-    Each runs to the next known start, plus one word when it ends on a branch: hand-written SDK
-    code has one-instruction functions (jr ra) whose delay slot is the next function's first word,
-    so ranges may overlap. (The in-tree recompiler's force_functions would let it pick each end
-    itself, and it stops before such a delay slot.)"""
+    Every range stops at the next known start. The recompiler registers a resumable entry for each
+    address inside a function, and one at another function's start replaces that function in the
+    dispatch table: Ghidra nests functions (entry labels, and SDK stubs such as sceCdInitEeCB inside
+    a neighbour), so the stub would never run. Code past the cut falls through to the next function.
+
+    A range that ends on a branch takes one more word for the delay slot (the per-instruction
+    accounting needs it decoded), unless that word is another function's start; such a range is a
+    fragment and is left out (hand-written SDK code has jr ra functions whose delay slot is the next
+    function's first word)."""
     text_addr, words = text_words(elf)
     text_end = text_addr + 4 * len(words)
-    boundaries = sorted({start for start, _ in ranges} | set(extra) | {text_end})
-    import bisect
-    with csv_path.open("a", newline="") as f:
+    ghidra_end: dict[int, int] = {}
+    for start, end in ghidra:
+        ghidra_end[start] = max(end, ghidra_end.get(start, 0))
+    starts = sorted(set(ghidra_end) | set(extra))
+    known = set(starts)
+    count = 0
+    with dst.open("w", newline="") as f:
         writer = csv.writer(f)
-        for start in extra:
-            end = boundaries[bisect.bisect_right(boundaries, start)]
-            if end < text_end and has_delay_slot(words[(end - text_addr) // 4 - 1]):
+        writer.writerow(["Name", "Start", "End", "Size"])
+        for i, start in enumerate(starts):
+            in_text = text_addr <= start < text_end
+            if not in_text:  # outside .text (Ghidra's odd entries): kept as Ghidra gave them
+                writer.writerow([f"sub_{start:08X}", f"0x{start:08X}", f"0x{ghidra_end[start]:08X}",
+                                 ghidra_end[start] - start])
+                count += 1
+                continue
+            following = starts[i + 1] if i + 1 < len(starts) else text_end
+            end = min(ghidra_end[start], following) if start in ghidra_end else following
+            if end - 4 >= start and has_delay_slot(words[(end - 4 - text_addr) // 4]):
+                if end in known or end >= text_end:
+                    continue
                 end += 4
             writer.writerow([f"sub_{start:08X}", f"0x{start:08X}", f"0x{end:08X}", end - start])
+            count += 1
+    return count
 
 
 def toml_list(name: str, values: list[str]) -> str:
@@ -346,19 +344,19 @@ def main() -> int:
         run(LOW_PRIORITY + [tools["analyzer"], elf, extract / "analyzer.toml"], stdout=log, stderr=subprocess.STDOUT)
     csv_path = extract / "functions.csv"
     elf_bytes = elf.read_bytes()
-    ranges = rename_ghidra_csv(args.ghidra_csv.resolve(), csv_path, elf_bytes)
-    starts = {start for start, _ in ranges}
+    ghidra = read_ghidra_map(args.ghidra_csv.resolve())
+    starts = {start for start, _ in ghidra}
     pointers = set(code_pointers(elf_bytes, starts))
-    gaps = set(gap_starts(elf_bytes, ranges))
+    gaps = set(gap_starts(elf_bytes, ghidra))
     built = built_code_addresses(elf_bytes) - starts
     text_addr, words = text_words(elf_bytes)
     # A function never starts in a branch's delay slot; such a candidate would split the pair.
-    forced = sorted(a for a in pointers | gaps | built
-                    if a == text_addr or not has_delay_slot(words[(a - text_addr) // 4 - 1]))
-    append_function_rows(csv_path, forced, ranges, elf_bytes)
+    extra = sorted(a for a in pointers | gaps | built
+                   if a == text_addr or not has_delay_slot(words[(a - text_addr) // 4 - 1]))
+    total = write_function_map(csv_path, ghidra, extra, elf_bytes)
     config = extract / "wetrix.toml"
     materialize_config(extract / "analyzer.toml", elf, csv_path, extract / "output", config)
-    say(f"{len(starts)} Ghidra functions; {len(forced)} extra starts, from ({len(pointers)} data pointers, "
+    say(f"{len(starts)} Ghidra functions + {len(extra)} extra starts -> {total} functions (extra from {len(pointers)} data pointers, "
         f"{len(gaps)} unmarked gaps, {len(built)} built addresses)")
     with (extract / "recompiler.log").open("w") as log:
         run(LOW_PRIORITY + [tools["recompiler"], config], stdout=log, stderr=subprocess.STDOUT)
