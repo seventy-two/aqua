@@ -44,7 +44,8 @@ git -C "$root" checkout -q --detach "$full"
 # game code, so one build serves every commit until those change.
 echo "== bridge $bridge"
 if [[ ! -f "$bridge/rrv-pcsx2-gs-bridge-manifest.json" ]]; then
-    host "$root" "CMAKE_BUILD_TYPE=Release PCSX2_GS_BRIDGE_BUILD_DIR='$bridge' \
+    retained=$(ls -d "$bridge"-source-* 2>/dev/null | head -1 || true)
+    host "$root" "${retained:+PCSX2_GS_BRIDGE_CLEAN_SOURCE_DIR='$retained' }CMAKE_BUILD_TYPE=Release PCSX2_GS_BRIDGE_BUILD_DIR='$bridge' \
         PCSX2_SOURCE_DIR='$repo/build-deps/pcsx2-2.8.2' scripts/build_pcsx2_gs_bridge.sh"
 fi
 
