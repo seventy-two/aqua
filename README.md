@@ -49,3 +49,13 @@ PS2Recomp is used at the commit in `patches/ps2recomp/BASE`, with the patches in
 |---|---|
 | 24 Nov 2026 | ELF loads, GS reset, first GIF/VIF1 DMA; stopped at `sceDmaRecvN` (fromSPR), now implemented |
 | 24 Nov 2026 | Next stop: indirect call into an unmarked empty function (`0x1BB918`); fixed by `code_pointers.py` |
+| 24 Nov 2026 | IOP runs the game's own `BGM.IRX` ("Aquaqua BGM driver version 1.65a"), pad and memory-card modules; `FILES.PAK` opens |
+| 24 Nov 2026 | Legal screen (only some glyphs draw), **Select Language** screen complete and answers the pad, LOADING screen with the characters and a moving bar |
+| 24 Nov 2026 | Then solid magenta: both threads alive (game code running, window presenting). Most likely the first 3D scene (RenderWare VU1 pipelines), which upstream's renderer doesn't draw |
+
+## Next
+
+- Bring in Fukami's layer: PCSX2's GS as the renderer, VU1 microcode compiled ahead of time, guest-time clock, SPU2 audio.
+  Fukami is tied to Ridge Racer V (ELF hash checks, `rrv` names), so this means forking it and making the game a parameter.
+- Missing glyphs on the legal screen: a texture/CLUT upload case in upstream's GS; check again under PCSX2's GS before fixing.
+- PAL 50 Hz: decide whether to keep the game's timing or patch its logic for 60.

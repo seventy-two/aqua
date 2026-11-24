@@ -1,0 +1,27 @@
+diff --git a/ps2xRuntime/src/lib/ps2_debug_panel.cpp b/ps2xRuntime/src/lib/ps2_debug_panel.cpp
+index c9aa2c6..cb05c04 100644
+--- a/ps2xRuntime/src/lib/ps2_debug_panel.cpp
++++ b/ps2xRuntime/src/lib/ps2_debug_panel.cpp
+@@ -1,3 +1,4 @@
++#include <cstdlib>
+ #include "ps2_debug_panel.h"
+ #include "ps2_runtime.h"
+ #include "ps2_runtime_macros.h"
+@@ -2206,6 +2207,17 @@ void PS2DebugPanel::draw(PS2Runtime &runtime)
+         return;
+     }
+ 
++    // PS2X_DEBUG_UI_HIDDEN=1 starts with the panel hidden (headless runs, screenshots).
++    static bool s_appliedStartHidden = false;
++    if (!s_appliedStartHidden)
++    {
++        s_appliedStartHidden = true;
++        if (const char *hidden = std::getenv("PS2X_DEBUG_UI_HIDDEN"); hidden && hidden[0] == '1')
++        {
++            m_visible = false;
++        }
++    }
++
+     if (IsKeyPressed(KEY_F1))
+     {
+         toggleVisible();
