@@ -26,7 +26,7 @@ build="$root/build-product-linux-x86_64"
 jobs="${WETRIX_JOBS:-4}"
 
 host() {  # the container's environment, on this host
-    (cd "$1" && env PKG_CONFIG_PATH="$deps/lib/pkgconfig" CMAKE_PREFIX_PATH="$deps" \
+    (cd "$1" && env PATH="/usr/bin:$PATH" PKG_CONFIG_PATH="$deps/lib/pkgconfig" CMAKE_PREFIX_PATH="$deps" \
         LD_LIBRARY_PATH="$deps/lib" CC=clang CXX=clang++ LDFLAGS=-fuse-ld=lld \
         CMAKE_BUILD_PARALLEL_LEVEL="$jobs" nice -n 19 taskset -c 0-3 bash -c "$2")
 }
