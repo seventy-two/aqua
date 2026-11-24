@@ -1067,6 +1067,11 @@ bool PS2Runtime::loadELF(const std::string &elfPath)
     }
 
     m_cpuContext.pc = header.entry;
+    // Wetrix fork: start with the Status a PS2 user thread runs with (IE, IM2 INTC, IM3 DMAC, EIE).
+    // The guest only toggles EIE (ei/di); INTC handlers are delivered only when IE, IM2 and EIE are
+    // all set, so with Status 0 a guest VBlank handler could never run (RRV registers none).
+    m_cpuContext.cop0_status = rrv::guest_time::IntcState::kStatusIe | rrv::guest_time::IntcState::kStatusIntcEnable |
+                               (1u << 11) | rrv::guest_time::IntcState::kStatusEie;
     m_debugPc.store(m_cpuContext.pc, std::memory_order_relaxed);
 
     uint32_t maxLoadedRdramEnd = kGuestHeapDefaultBase;

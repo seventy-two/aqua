@@ -118,3 +118,6 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
 - `ps2xRuntime/src/lib/ps2_memory.cpp`: scratchpad DMA (channels 8/9) raises its D_STAT bit and
   delivers the completion to guest DMAC handlers; RenderWare waits for fromSPR completions.
   `WETRIX_DMA_TRACE=1` logs the first 400 DMA channel starts.
+- `ps2xRuntime/src/lib/ps2_runtime.cpp`, `Kernel/Syscalls/Thread.cpp`: the main context and guest
+  threads start with a user thread's CP0 Status (IE, IM2, IM3, EIE) instead of 0, so guest INTC
+  handlers (Aqua Aqua's VBlank handler) can be delivered.

@@ -380,6 +380,9 @@ namespace ps2_syscalls
             PS2Runtime::GuestExecutionScope gate3Lifetime(runtime);
             R5900Context threadCtxCopy{};
             R5900Context *threadCtx = &threadCtxCopy;
+            // Wetrix fork: a user thread's Status (see PS2Runtime::loadELF).
+            threadCtx->cop0_status = rrv::guest_time::IntcState::kStatusIe | rrv::guest_time::IntcState::kStatusIntcEnable |
+                                     (1u << 11) | rrv::guest_time::IntcState::kStatusEie;
 
             {
                 std::lock_guard<std::mutex> lock(info->m);
