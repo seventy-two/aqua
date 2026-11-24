@@ -165,9 +165,28 @@ namespace ps2_stubs
         TODO_NAMED("sceDmaRecvI", rdram, ctx, runtime);
     }
 
+    // sceDmaRecvN(chan, addr, qwc): a normal-mode receive (Wetrix fork). RenderWare uses it on the
+    // fromSPR channel to copy scratchpad data back to main RAM; the caller set SADR beforehand.
+    // Writing CHCR with STR runs the copy in PS2Memory (the SPR path in ps2_memory.cpp).
     void sceDmaRecvN(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        TODO_NAMED("sceDmaRecvN", rdram, ctx, runtime);
+        if (!runtime)
+        {
+            setReturnS32(ctx, -1);
+            return;
+        }
+        const uint32_t channelBase = resolveDmaChannelBase(rdram, getRegU32(ctx, 4));
+        if (channelBase == 0)
+        {
+            setReturnS32(ctx, -1);
+            return;
+        }
+        PS2Memory &mem = runtime->memory();
+        mem.writeIORegister(channelBase + 0x20u, getRegU32(ctx, 6) & 0xFFFFu);
+        mem.writeIORegister(channelBase + 0x10u, toDmaPhys(getRegU32(ctx, 5)));
+        mem.writeIORegister(channelBase + 0x00u, 0x00000100u); // STR, normal mode, to memory
+        mem.processPendingTransfers();
+        setReturnS32(ctx, 0);
     }
 
     void sceDmaReset(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
