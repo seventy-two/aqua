@@ -1598,6 +1598,18 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
             const uint32_t madr = m_ioRegisters[channelBase + 0x10];
             const uint32_t qwc = m_ioRegisters[channelBase + 0x20];
             m_dmaStartCount.fetch_add(1, std::memory_order_relaxed);
+            // Wetrix fork: WETRIX_DMA_TRACE=1 logs the first 400 channel starts.
+            static const bool wetrixDmaTrace = []
+            {
+                const char *v = std::getenv("WETRIX_DMA_TRACE");
+                return v != nullptr && v[0] == '1';
+            }();
+            static std::atomic<uint32_t> wetrixDmaTraceCount{0};
+            if (wetrixDmaTrace && wetrixDmaTraceCount.fetch_add(1, std::memory_order_relaxed) < 400u)
+            {
+                std::fprintf(stderr, "[dma-start] ch=%08x chcr=%08x madr=%08x qwc=%04x tadr=%08x\n",
+                             channelBase, value, madr, qwc, m_ioRegisters[channelBase + 0x30]);
+            }
 
             // Scratchpad (SPR) DMA channels: ch8 fromSPR (0x1000D000) and ch9 toSPR
             // (0x1000D400). These copy between main RAM (MADR) and the 16KB scratchpad
