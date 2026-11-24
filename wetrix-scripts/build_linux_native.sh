@@ -6,7 +6,7 @@
 # and PCSX2's dependencies built by tools/linux-build/build-deps.sh into /opt/rrv-deps. At low
 # priority, 4 jobs.
 #
-#   wetrix-scripts/build_linux_native.sh COMMIT
+#   wetrix-scripts/build_linux_native.sh COMMIT      -> local/app/<version>-linux/Fukami/bin/Fukami
 #
 # Needs: a committed tree (the build clones it), generated/rr5 (scripts/wetrix_generate.py) and
 # build-deps/pcsx2-2.8.2 (scripts/prepare_dependencies.py --prepare).
@@ -17,9 +17,11 @@ commit=$(git -C "$repo" rev-parse --short=7 "$1")
 deps="${RRV_DEPS:-/opt/rrv-deps}"
 work="${FUKAMI_BUILD_DIR:-$repo/build/fukami}"
 mkdir -p "$work"
-root="$work/linux-root-$commit"
+# One persistent checkout and build directory: each run checks out COMMIT there and ninja rebuilds
+# only what changed (a fresh clone recompiles all ~19,000 generated files, about 40 minutes).
+root="$work/linux-root"
 bridge="${WETRIX_BRIDGE_DIR:-$work/linux-bridge}"
-build="$root/build-product-linux-x86_64-$commit"
+build="$root/build-product-linux-x86_64"
 jobs="${WETRIX_JOBS:-4}"
 
 host() {  # the container's environment, on this host
@@ -31,8 +33,9 @@ host() {  # the container's environment, on this host
 echo "== clone $root"
 if [[ ! -d "$root" ]]; then
     git clone -q --no-local --no-checkout "$repo" "$root"
-    git -C "$root" checkout -q --detach "$commit"
 fi
+git -C "$root" fetch -q "$repo" "$commit"
+git -C "$root" checkout -q --detach "$commit"
 
 # The bridge is PCSX2's GS and depends only on the pinned PCSX2 tree and tools/patches/pcsx2, not on
 # game code, so one build serves every commit until those change.
@@ -56,4 +59,10 @@ host "$root" "python3 scripts/build_product_runtime.py \
     --build-root '$build' --cmake-source-root '$root' \
     --bridge-manifest '$bridge/rrv-pcsx2-gs-bridge-manifest.json' \
     --parallel $jobs"
-echo "== done: $build"
+name="wetrix-$commit"
+echo "== package runtime/$name and local/app"
+rm -rf "$repo/runtime/$name"
+host "$repo" "python3 scripts/package_gate4_product.py --build '$build' --name '$name' && \
+    python3 scripts/package_gate4_product.py --verify --name '$name' && \
+    python3 scripts/package_fukami_linux.py --runtime '$name'"
+echo "== done: game binary local/app/*-linux/Fukami/bin/Fukami (run it with wetrix-scripts/run_product.sh)"

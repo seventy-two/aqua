@@ -321,6 +321,12 @@ void registerPatches(PS2Runtime& runtime)
 {
     { const char* trace = std::getenv("RRV_GATE3_SEMANTIC_TRACE"); runtime.gate3SetCdDigestV1(trace && trace[0]); }
 
+    // Aqua Aqua registers a guest INTC handler (AddIntcHandler) and may set alarms. Fukami's runtime
+    // delivers both, but refuses them unless bound: Ridge Racer V uses neither, so the paths were only
+    // exercised by its asset-free tests (ps2_runtime.h, gate3BindUnqualified*PolicyV1).
+    runtime.gate3BindUnqualifiedIntcHandlerPolicyV1();
+    runtime.gate3BindUnqualifiedAlarmPolicyV1();
+
     // sceGsResetGraph / sceGsPutDispEnv: keep a read circuit enabled (see above).
     runtime.registerFunction(wetrix::sdk::k_sceGsResetGraph, patch_sceGsResetGraph);
     runtime.registerFunction(wetrix::sdk::k_sceGsPutDispEnv, patch_sceGsPutDispEnv);
