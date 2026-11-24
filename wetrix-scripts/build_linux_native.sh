@@ -35,6 +35,8 @@ echo "== clone $root"
 if [[ ! -d "$root" ]]; then
     git clone -q --no-local --no-checkout "$repo" "$root"
 fi
+# The links made below are not in .gitignore as links; keep the checkout clean for the bridge manifest.
+printf '/build-deps\n/runtime-deps\n/generated\n/linux-bridge*\n' > "$root/.git/info/exclude"
 git -C "$root" fetch -q "$repo" "+refs/heads/*:refs/remotes/origin/*"
 git -C "$root" checkout -q --detach "$full"
 
@@ -42,7 +44,6 @@ git -C "$root" checkout -q --detach "$full"
 # game code, so one build serves every commit until those change.
 echo "== bridge $bridge"
 if [[ ! -f "$bridge/rrv-pcsx2-gs-bridge-manifest.json" ]]; then
-    rm -rf "$bridge" "$bridge"-source-*
     host "$root" "CMAKE_BUILD_TYPE=Release PCSX2_GS_BRIDGE_BUILD_DIR='$bridge' \
         PCSX2_SOURCE_DIR='$repo/build-deps/pcsx2-2.8.2' scripts/build_pcsx2_gs_bridge.sh"
 fi
