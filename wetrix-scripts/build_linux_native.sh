@@ -13,7 +13,8 @@
 set -euo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 (( $# == 1 )) || { echo "usage: $0 COMMIT" >&2; exit 2; }
-commit=$(git -C "$repo" rev-parse --short=7 "$1")
+full=$(git -C "$repo" rev-parse "$1")
+commit=${full:0:7}
 deps="${RRV_DEPS:-/opt/rrv-deps}"
 work="${FUKAMI_BUILD_DIR:-$repo/build/fukami}"
 mkdir -p "$work"
@@ -34,8 +35,8 @@ echo "== clone $root"
 if [[ ! -d "$root" ]]; then
     git clone -q --no-local --no-checkout "$repo" "$root"
 fi
-git -C "$root" fetch -q "$repo" "$commit"
-git -C "$root" checkout -q --detach "$commit"
+git -C "$root" fetch -q "$repo" "+refs/heads/*:refs/remotes/origin/*"
+git -C "$root" checkout -q --detach "$full"
 
 # The bridge is PCSX2's GS and depends only on the pinned PCSX2 tree and tools/patches/pcsx2, not on
 # game code, so one build serves every commit until those change.
