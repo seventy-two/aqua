@@ -48,9 +48,11 @@ def main() -> int:
     parser.add_argument("--pcsx2-spu2-source", type=Path,
                         help="pinned PCSX2 2.8.2 checkout: links the Gate-8 SPU2 core and sound driver")
     parser.add_argument("--parallel", type=int, default=6)
+    parser.add_argument("--incremental", action="store_true",
+                        help="reconfigure and rebuild an existing build root (Wetrix development loop)")
     args = parser.parse_args()
     build, source = args.build_root.resolve(), args.cmake_source_root.resolve()
-    if build.exists():
+    if build.exists() and not args.incremental:
         raise ValueError("build root must be absent; use a new private build directory")
     if ROOT not in build.parents or not build.name.startswith("build-product-"):
         raise ValueError("build root must be build-product-* inside this repository")
