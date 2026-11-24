@@ -49,7 +49,7 @@ fi
 
 echo "== links"
 for link in build-deps runtime-deps generated; do
-    [[ -e "$root/$link" ]] || ln -s "$repo/$link" "$root/$link"
+    [[ -e "$root/$link" || -L "$root/$link" ]] || ln -s "$repo/$link" "$root/$link"
 done
 for src in "$bridge" "$bridge"-source-*; do
     [[ -e "$src" && ! -e "$root/$(basename "$src")" ]] && ln -s "$src" "$root/$(basename "$src")"
