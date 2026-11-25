@@ -58,6 +58,16 @@ static void patch_sceGsSwapDBuffDc(uint8_t* rdram, R5900Context* ctx, PS2Runtime
     runtime->gate3ChargeNamedHleV1(ctx, "ps2_stubs::sceGsSwapDBuffDc");
     ps2_stubs::sceGsSwapDBuffDc(rdram, ctx, runtime);
     if (runtime) wetrixEnablePmodeCrt(*runtime);
+    if (runtime) { // WETRIX_GS_PRIV_TRACE=1: the display registers after the first flips
+        static const bool trace = [] { const char* v = std::getenv("WETRIX_GS_PRIV_TRACE"); return v && v[0] == '1'; }();
+        static int n = 0;
+        if (trace && n++ < 6) {
+            const auto& g = runtime->memory().gs();
+            std::fprintf(stderr, "[gs-disp] pmode=%llx smode2=%llx dispfb1=%llx display1=%llx dispfb2=%llx display2=%llx\n",
+                         (unsigned long long)g.pmode, (unsigned long long)g.smode2, (unsigned long long)g.dispfb1,
+                         (unsigned long long)g.display1, (unsigned long long)g.dispfb2, (unsigned long long)g.display2);
+        }
+    }
     ctx->pc = GPR_U32(ctx, 31); // jr $ra
 }
 
