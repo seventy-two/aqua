@@ -1,0 +1,39 @@
+@echo off
+rem Play Aqua Aqua on Windows with the Fukami build of this repository.
+rem
+rem Layout (the folder this file sits in):
+rem   Fukami\        the packaged app (local\app\<version>-windows\Fukami from build_windows.bat)
+rem   disc\          your disc's files: SLUS_201.62, SYSTEM.CNF, AUDIO\, DATA\, USR\ (never shared)
+rem   saves\         memory cards (made on first run)
+rem   play.bat       this file
+rem Settings below can be changed here or set beforehand in the environment.
+rem Keyboard: arrows move, Space = Cross, C = Circle, Z = Square, X = Triangle, Return = Start, Tab = Select.
+rem A connected controller works too. F11 toggles fullscreen.
+setlocal
+set "HERE=%~dp0"
+set "APP=%HERE%Fukami"
+if not defined WETRIX_DISC set "WETRIX_DISC=%HERE%disc"
+if not exist "%WETRIX_DISC%\SLUS_201.62" (
+    echo Put the disc's files in %WETRIX_DISC% ^(SLUS_201.62, AUDIO, DATA, USR^).
+    pause
+    exit /b 1
+)
+if not exist "%HERE%saves" mkdir "%HERE%saves"
+
+rem Picture: internal resolution 1-8 (5 is sharp at 4K; 2-3 is plenty at 1080p), fullscreen on.
+if not defined RRV_PCSX2_GS_FULL_SCALE set RRV_PCSX2_GS_FULL_SCALE=5
+if not defined RRV_WINDOW_FULLSCREEN set RRV_WINDOW_FULLSCREEN=1
+if not defined RRV_WINDOW_SIZE set RRV_WINDOW_SIZE=1280x960
+
+set "RRV_GATE3_BOUND_WORKLOAD=%APP%\share\workload\bound-workload.txt"
+set "RRV_GATE3_MC_ROOT=%HERE%saves"
+set RRV_GATE3_MC_PERSISTENT=1
+set RRV_GATE3_LIVE_PAD=1
+if not defined RRV_GATE3_REALTIME set RRV_GATE3_REALTIME=1
+set RRV_PCSX2_GS_VSYNC=1
+set RRV_GS_EXECUTION=worker-sync
+set RRV_VU1GS_EXECUTION=owner-async
+set RRV_GS_RENDER_MODE=full
+set RRV_FUKAMI_CHILD=1
+set "RRV_BOOT_ARGV0=cdrom0:\SLUS_201.62;1"
+"%APP%\Fukami.exe" "%WETRIX_DISC%\SLUS_201.62" 2> "%HERE%last-run.log"
