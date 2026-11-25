@@ -1020,6 +1020,8 @@ bool PS2Runtime::syncCoreSubsystems()
                                                  if (FILE *f = std::fopen(path, "wb")) { std::fwrite(m_memory.getVU1Data(), 1, PS2_VU1_DATA_SIZE, f); std::fclose(f); }
                                                  const std::string code = std::string(path) + ".code";
                                                  if (FILE *f = std::fopen(code.c_str(), "wb")) { std::fwrite(m_memory.getVU1Code(), 1, PS2_VU1_CODE_SIZE, f); std::fclose(f); }
+                                                 const std::string ram = std::string(path) + ".eeram";
+                                                 if (FILE *f = std::fopen(ram.c_str(), "wb")) { std::fwrite(m_memory.getRDRAM(), 1, PS2_RAM_SIZE, f); std::fclose(f); }
                                              }
                                          }
                                      } m_vu1.resume(m_memory.getVU1Code(), PS2_VU1_CODE_SIZE,
