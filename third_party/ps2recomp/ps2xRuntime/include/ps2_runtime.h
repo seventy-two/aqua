@@ -173,6 +173,7 @@ struct alignas(16) R5900Context
         std::memset(this, 0, sizeof(*this));
 
         // Initialize VU0 registers
+        vu0_vf[0] = _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f); // VF0 is hardwired to (0,0,0,1)
         vu0_q = 1.0f; // Q register usually initialized to 1.0
 
         // Reset COP0 registers

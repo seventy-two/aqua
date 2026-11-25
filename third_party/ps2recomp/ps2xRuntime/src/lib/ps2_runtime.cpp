@@ -857,6 +857,8 @@ PS2Runtime::PS2Runtime()
 
     // R0 is always zero in MIPS
     m_cpuContext.r[0] = _mm_set1_epi32(0);
+    // VU0's VF0 is hardwired to (0,0,0,1): macro-mode matrix code adds translations through vf0w.
+    m_cpuContext.vu0_vf[0] = _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f);
 
     // Stack pointer (SP) and global pointer (GP) will be set by the loaded ELF
 

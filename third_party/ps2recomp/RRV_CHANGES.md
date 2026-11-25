@@ -151,4 +151,8 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
   doubleword, PABS saturates. Aqua Aqua builds its colour-scale quadword with
   `mfc1`/`pexew`/`ppacw`, and the old PEXEW zeroed its y and w (every RenderWare vertex came out
   with green and alpha 0, so the 3D was invisible). The runtime's `PS2_PEXEW` and `PS2_PROT3W`
-  macros have the old wrong shuffles; generated code no longer uses them.
+  macros are corrected to match (generated code no longer uses them).
+- `include/ps2_runtime.h`, `src/lib/ps2_runtime.cpp`: the EE context's VU0 `vf0` starts as
+  (0,0,0,1), the hardwired value, instead of zero. RenderWare's macro-mode matrix multiply adds
+  the translation row through `vf0w` (`vmaddw.xyz ..., $vf0w`), so with zero every frame lost its
+  parent's translation (Aqua Aqua's camera sat at (0,0,-75) instead of (4464,4464,4389)).
