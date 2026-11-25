@@ -44,7 +44,10 @@ PATCHED_SDK_FUNCTIONS = ("sceGsResetGraph", "sceSpu2Remote")
 # SDK functions recompiled from the game instead of bound to the runtime's stand-ins: the stand-ins
 # compute the display setup for Ridge Racer's 224-line field mode, and Aqua Aqua runs in frame mode
 # (DISPLAY MAGH 3, DW 2559, DH 447 on a reference PCSX2; the stand-ins gave 0, 639, 223).
-UNSTUBBED_SDK_FUNCTIONS = ("sceGsSetDefDispEnv", "sceGsPutDispEnv", "sceGsSetDefDBuffDc", "sceGsSwapDBuffDc")
+UNSTUBBED_SDK_FUNCTIONS = ("sceGsSetDefDispEnv", "sceGsPutDispEnv", "sceGsSetDefDBuffDc", "sceGsSwapDBuffDc",
+                           # their helpers, so the real code above gets real results
+                           "sceGsSetDefDrawEnv", "sceGsSetDefDrawEnv2", "sceGsSetDefClear", "sceGsPutDrawEnv",
+                           "sceGszbufaddr")
 
 DATA_SECTIONS = {".data", ".rodata", ".sdata", ".lit4", ".vudata"}
 
