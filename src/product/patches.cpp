@@ -84,6 +84,10 @@ namespace wetrix { constexpr uint32_t kPipeSelect = 0x001B88E8u; } // SLUS_201.6
 static PS2Runtime::RecompiledFunction g_pipeSelectOrig = nullptr;
 static void patch_pipeSelectTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
     static int n = 0;
+    if (n == 0) { // WETRIX_PIPE_DUMP=<path>: EE RAM at the first call
+        if (const char* path = std::getenv("WETRIX_PIPE_DUMP"))
+            if (FILE* f = std::fopen(path, "wb")) { std::fwrite(rdram, 1, PS2_RAM_SIZE, f); std::fclose(f); }
+    }
     if (n++ < 40) {
         const uint32_t a0 = GPR_U32(ctx, 4);
         uint32_t w[16] = {};
