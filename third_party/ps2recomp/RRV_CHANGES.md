@@ -130,3 +130,5 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
 - `ps2xRuntime/src/lib/Kernel/Syscalls/Interrupt.cpp`: before running guest INTC handlers for a
   cause, the cause is acknowledged in INTC_STAT as the kernel does (not VBlank start/end, which the
   SyncV model owns). `WETRIX_INTC_TRACE=1` logs deliveries.
+- `ps2xRuntime/src/lib/ps2_memory.cpp`: a GIF/VIF chain transfer with CHCR.TIE ends after a tag
+  whose IRQ bit is set, as on hardware; RenderWare ends each queued DMA packet with one.

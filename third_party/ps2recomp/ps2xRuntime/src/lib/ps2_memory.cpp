@@ -2249,6 +2249,15 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                             chainEndReason = "invalid-tag";
                             break;
                         }
+                        // Wetrix fork: with CHCR.TIE set, a tag whose IRQ bit is set ends the transfer
+                        // after its data (PCSX2 2.8.2: `if (chcr.TIE && ptag->IRQ) done = true`), TADR
+                        // left at the next tag. RenderWare ends each queued packet with such a tag and
+                        // retires one packet per completion interrupt.
+                        if (irq && (chcr & 0x80u) != 0u && !endChain)
+                        {
+                            endChain = true;
+                            chainEndReason = "irq";
+                        }
 
                         const bool transferVifTag =
                             (channelBase == 0x10008000u || channelBase == 0x10009000u) &&
