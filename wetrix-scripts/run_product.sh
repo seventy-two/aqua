@@ -20,7 +20,8 @@ steps=("$@")
 [ ${#steps[@]} -eq 0 ] && steps=("10:shot" "30:shot" "55:shot")
 mkdir -p "$out/mc"; out=$(realpath "$out"); cd "$out"; rm -f shot-*.png
 disp=:92
-Xvfb $disp -screen 0 1280x960x24 >/dev/null 2>&1 & xvfb=$!
+screen=${WETRIX_XVFB_SIZE:-1280x960} # e.g. 3840x2160 for a 4K window (RRV_WINDOW_SIZE=3840x2160)
+Xvfb $disp -screen 0 ${screen}x24 >/dev/null 2>&1 & xvfb=$!
 trap 'kill $xvfb 2>/dev/null' EXIT
 export DISPLAY=$disp LP_NUM_THREADS=4 SDL_AUDIODRIVER=dummy PULSE_SERVER=unix:/nonexistent \
   LD_LIBRARY_PATH="${RRV_DEPS:-/opt/rrv-deps}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
@@ -46,7 +47,7 @@ for step in "${steps[@]}"; do
         eval "$(xdotool getwindowgeometry --shell "$win")"
         ffmpeg -loglevel error -y -f x11grab -video_size "${WIDTH}x${HEIGHT}" -i "$disp+$X,$Y" -frames:v 1 "shot-$at.png"
       else
-        ffmpeg -loglevel error -y -f x11grab -video_size 1280x960 -i $disp -frames:v 1 "shot-$at.png"
+        ffmpeg -loglevel error -y -f x11grab -video_size "$screen" -i $disp -frames:v 1 "shot-$at.png"
       fi ;;
     key\ *)  [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool key "${action#key }" ;;
     hold\ *) [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool keydown "${action#hold }"; timeout "${WETRIX_HOLD_S:-0.3}" tail -f /dev/null; xdotool keyup "${action#hold }" ;;
