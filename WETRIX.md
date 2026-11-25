@@ -64,6 +64,7 @@ PS2Recomp is used at the commit in `patches/ps2recomp/BASE`, with the patches in
 | 25 Nov 2026 | Menus and Quick Puzzle reachable with the pad (Options, Stage Select, LOADING, gameplay HUD) |
 | 25 Nov 2026 | **3D renders** (professor on the main menu, LOADING characters, falling pieces): the recompiler's PEXEW read `$zero` and used the wrong shuffle, so the colour-scale quadword the game builds with `mfc1`/`pexew`/`ppacw` lost y and w, and every RenderWare vertex had green and alpha 0. Found by diffing VU1 data memory with the reference. The landscape, the menu globe and its water background still don't show (vertices off-screen) |
 | 25 Nov 2026 | Next suspect, fixed: VU0 `vf0` was (0,0,0,0) on the EE side, not the hardwired (0,0,0,1), so RenderWare's matrix multiply (`vmaddw ..., $vf0w`) dropped every parent translation (camera at (0,0,-75) instead of (4464,4464,4389)) |
+| 25 Nov 2026 | **Gameplay renders**: the space intro, the main menu globe and water background, Stage Select previews and Quick Puzzle's landscape, with pieces falling and building walls. Last fix: LWU sign-extended (it is a zero-extending load), so the matrix rows RenderWare packs with `lwu`/`dsll32`/`or` got 0xFFFFFFFF lanes |
 
 ## Next (spike notes)
 
