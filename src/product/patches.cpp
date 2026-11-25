@@ -345,6 +345,8 @@ void registerPatches(PS2Runtime& runtime)
         rrv_native::registerAll(runtime);
 
     if (const char* spec = std::getenv("RRV_FN_HITS"); spec && spec[0]) {
+        static const bool dumpAtExit = [] { std::atexit([] { rrvDumpFnHits("exit"); }); return true; }();
+        (void)dumpAtExit;
         // RRV_FN_HITS=all arms EVERY registered entry point. That is the
         // apples-to-apples counterpart of the scratch PCSX2 build's
         // RRV_GT_BLOCKS=1 block-entry profiler: diffing the two executed sets
