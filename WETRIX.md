@@ -53,7 +53,11 @@ PS2Recomp is used at the commit in `patches/ps2recomp/BASE`, with the patches in
 | 24 Nov 2026 | Legal screen (only some glyphs draw), **Select Language** screen complete and answers the pad, LOADING screen with the characters and a moving bar |
 | 24 Nov 2026 | Then solid magenta: both threads alive (game code running, window presenting). Most likely the first 3D scene (RenderWare VU1 pipelines), which upstream's renderer doesn't draw |
 
-## Next
+| 24 Nov 2026 | **Fukami fork**, target switched to the US release (SLUS_201.62, NTSC: Fukami's clock and CRTC are NTSC only). Builds natively in WSL; boots on PCSX2's Vulkan GS |
+| 25 Nov 2026 | Fixed on the way: dispatch shadowing (nested Ghidra ranges hid SDK stubs), unmarked functions (gaps, data pointers, lui+addiu), sceDmaRecvN/Recv, SifGet/SetReg syscalls, INTC/alarm policies, guest CP0 Status, callback stacks, SPR DMA completions, CHCR.TAG, IRQ-tag chain ends, INTC_STAT acknowledge, PMODE across buffer flips |
+| 25 Nov 2026 | Runs at full speed without errors; RenderWare's VU1 microcode runs through the AOT path and the GS receives real draw data, but the screen stays black: the game waits in RenderWare's DMA queue (0x1A7AB0, in-flight count >= 4) after ~365 VIF1 completions |
+
+## Next (spike notes)
 
 - Bring in Fukami's layer: PCSX2's GS as the renderer, VU1 microcode compiled ahead of time, guest-time clock, SPU2 audio.
   Fukami is tied to Ridge Racer V (ELF hash checks, `rrv` names), so this means forking it and making the game a parameter.
