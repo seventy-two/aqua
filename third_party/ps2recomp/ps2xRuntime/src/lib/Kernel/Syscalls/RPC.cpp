@@ -1627,6 +1627,20 @@ static Gate3RpcResources gate3RpcMutationResources(uint8_t* rdram, R5900Context*
             return true;
         };
 
+        { // Wetrix: WETRIX_RPC_TRACE=1 logs the first 3000 RPC calls (sid, function, sizes, send bytes)
+            static const bool trace = [] { const char *v = std::getenv("WETRIX_RPC_TRACE"); return v && v[0] == '1'; }();
+            static int logged = 0;
+            if (trace && logged < 3000)
+            {
+                ++logged;
+                char bytes[3 * 48 + 1] = {0};
+                const uint8_t *p = sendBuf ? getConstMemPtr(rdram, sendBuf) : nullptr;
+                for (uint32_t i = 0; p && i < std::min<uint32_t>(sendSize, 48u); ++i)
+                    std::snprintf(bytes + 3 * i, 4, "%02x ", p[i]);
+                std::fprintf(stderr, "[rpc] sid=%08x fno=%x mode=%x send=%x/%u recv=%x/%u end=%x %s\n", sid, rpcNum, mode,
+                             sendBuf, sendSize, recvBuf, recvSize, endFunc, bytes);
+            }
+        }
         if (!handled && runtime && g_gate8AudioHooksV1.sifCallRpc)
         {
             const int gate8 = g_gate8AudioHooksV1.sifCallRpc(rdram, ctx, runtime, sid, clientPtr, rpcNum, mode,

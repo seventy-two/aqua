@@ -56,6 +56,11 @@ static void patch_sceGsResetGraph(uint8_t* rdram, R5900Context* ctx, PS2Runtime*
 static void patch_sceSpu2Remote(uint8_t*, R5900Context* ctx, PS2Runtime* runtime) {
     runtime->gate3ChargeNamedHleV1(ctx, "patch:sceSpu2Remote");
     const uint32_t command = GPR_U32(ctx, 5), data = GPR_U32(ctx, 6), size = GPR_U32(ctx, 7);
+    static const bool trace = [] { const char* v = std::getenv("WETRIX_RPC_TRACE"); return v && v[0] == '1'; }();
+    static int logged = 0;
+    if (trace && logged++ < 3000)
+        std::fprintf(stderr, "[spu2remote] wait=%x cmd=%x a2=%x a3=%x t0=%x t1=%x ra=%x\n", GPR_U32(ctx, 4), command, data, size,
+                     GPR_U32(ctx, 8), GPR_U32(ctx, 9), GPR_U32(ctx, 31));
     uint32_t result = data;
     if (command == 0x11u)
         result = size;
