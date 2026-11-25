@@ -1096,15 +1096,19 @@ void wetrixTraceGsTransfers(uint32_t pathId, const uint8_t* bytes, uint32_t size
         // PACKED data qword
         const uint32_t desc = uint32_t((st.regs >> (4 * st.regIndex)) & 0xF);
         { // WETRIX_GS_VTX_TRACE=1: the first 6000 PRIM/UV/ST/XYZ/TEX0 qwords after the font upload
-            static const bool vtx = [] { const char* v = std::getenv("WETRIX_GS_VTX_TRACE"); return v && v[0] == '1'; }();
+            // WETRIX_GS_VTX_TRACE=<seconds>: start that many seconds after the first submit (1 = right after the font).
+            static const long vtxAfter = [] { const char* v = std::getenv("WETRIX_GS_VTX_TRACE"); return v ? std::atol(v) : -1L; }();
+            static const auto vtxStart = std::chrono::steady_clock::now();
             static long vtxLines = 0;
+            const bool vtx = vtxAfter >= 0 &&
+                std::chrono::steady_clock::now() - vtxStart >= std::chrono::seconds(vtxAfter > 1 ? vtxAfter : 0);
             if (vtx && imageIndex >= 0 && vtxLines < 6000)
             {
                 uint32_t w[4]; std::memcpy(w, bytes + off, 16);
                 const char* name = nullptr;
-                switch (desc) { case 0x0: name = "PRIM"; break; case 0x2: name = "ST"; break; case 0x3: name = "UV"; break;
+                switch (desc) { case 0x0: name = "PRIM"; break; case 0x1: name = "RGBAQ"; break; case 0x2: name = "ST"; break; case 0x3: name = "UV"; break;
                                 case 0x4: name = "XYZF2"; break; case 0x5: name = "XYZ2"; break; case 0x6: name = "TEX0"; break;
-                                case 0xE: name = (hi & 0xFF) == 0x06 ? "TEX0(ad)" : (hi & 0xFF) == 0x00 ? "PRIM(ad)" : nullptr; break; default: break; }
+                                case 0xE: name = (hi & 0xFF) == 0x06 ? "TEX0(ad)" : (hi & 0xFF) == 0x00 ? "PRIM(ad)" : (hi & 0xFF) == 0x47 ? "TEST(ad)" : (hi & 0xFF) == 0x4C ? "FRAME(ad)" : (hi & 0xFF) == 0x4E ? "ZBUF(ad)" : (hi & 0xFF) == 0x18 ? "XYOFFSET(ad)" : (hi & 0xFF) == 0x40 ? "SCISSOR(ad)" : (hi & 0xFF) == 0x42 ? "ALPHA(ad)" : nullptr; break; default: break; }
                 if (name) { ++vtxLines; std::fprintf(stderr, "[gs-vtx] p%u %s %08x %08x %08x %08x\n", pathId, name, w[0], w[1], w[2], w[3]); }
             }
         }
