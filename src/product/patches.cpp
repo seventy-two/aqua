@@ -342,8 +342,13 @@ void registerPatches(PS2Runtime& runtime)
             for (;;) {
                 std::this_thread::sleep_for(std::chrono::seconds(10));
                 const uint64_t fast = rt->gate3QuietFastV1(), full = rt->gate3QuietFullV1();
-                std::fprintf(stderr, "[quiet] fast=%llu full=%llu (last 10 s)\n",
-                             (unsigned long long)(fast - lastFast), (unsigned long long)(full - lastFull));
+                extern uint64_t g_wetrixQuietMiss[8];
+                std::fprintf(stderr, "[quiet] fast=%llu full=%llu (last 10 s); misses: unarmed=%llu ctx=%llu cop0=%llu waits=%llu gs=%llu intc=%llu deadline=%llu\n",
+                             (unsigned long long)(fast - lastFast), (unsigned long long)(full - lastFull),
+                             (unsigned long long)g_wetrixQuietMiss[0], (unsigned long long)g_wetrixQuietMiss[1],
+                             (unsigned long long)g_wetrixQuietMiss[2], (unsigned long long)g_wetrixQuietMiss[3],
+                             (unsigned long long)g_wetrixQuietMiss[4], (unsigned long long)g_wetrixQuietMiss[5],
+                             (unsigned long long)g_wetrixQuietMiss[6]);
                 lastFast = fast; lastFull = full;
             }
         }).detach();

@@ -46,6 +46,7 @@
 #include <deque>
 // Wetrix fork: DMAC completion interrupts waiting for the guest to enable interrupts (see the
 // DMAC completion callback and gate3FullTemporalV1).
+uint64_t g_wetrixQuietMiss[8] = {};
 static std::mutex g_wetrixDeferredDmacMutex;
 static std::deque<uint32_t> g_wetrixDeferredDmac;
 

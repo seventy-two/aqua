@@ -644,11 +644,15 @@ __attribute__((noinline)) void PS2Runtime::gate3QuietTraceV1(R5900Context* ctx,i
 }
 __attribute__((always_inline)) inline bool PS2Runtime::gate3QuietTemporalV1(R5900Context* ctx,int context) {
     auto& q=m_gate3QuietV1;
-    if(!q.armed || q.ctx!=ctx || q.context!=context || q.cop0!=ctx->cop0_status ||
-       !m_gate3TimedWaitsV1.empty() || q.cdReadyBytes!=gate3CdReadyBytesV1())return false;
+    // Wetrix: why the quiet path was missed (WETRIX_QUIET_STATS)
+    if(!q.armed){++g_wetrixQuietMiss[0];return false;}
+    if(q.ctx!=ctx || q.context!=context){++g_wetrixQuietMiss[1];return false;}
+    if(q.cop0!=ctx->cop0_status){++g_wetrixQuietMiss[2];return false;}
+    if(!m_gate3TimedWaitsV1.empty() || q.cdReadyBytes!=gate3CdReadyBytesV1()){++g_wetrixQuietMiss[3];return false;}
     const auto& gs=m_memory.gs(); auto& owner=*m_gate3TemporalV1; auto& intc=owner.intc();
-    if(q.smode1!=gs.smode1 || q.syncv!=gs.syncv || q.csr!=gs.csr || q.imr!=gs.imr ||
-       q.stat!=intc.ReadStat() || q.mask!=intc.ReadMask() || !owner.TryQuietTo(m_gate3ModeledEeCyclesV1))return false;
+    if(q.smode1!=gs.smode1 || q.syncv!=gs.syncv || q.csr!=gs.csr || q.imr!=gs.imr){++g_wetrixQuietMiss[4];return false;}
+    if(q.stat!=intc.ReadStat() || q.mask!=intc.ReadMask()){++g_wetrixQuietMiss[5];return false;}
+    if(!owner.TryQuietTo(m_gate3ModeledEeCyclesV1)){++g_wetrixQuietMiss[6];return false;}
     if(__builtin_expect(q.trace,false))gate3QuietTraceV1(ctx,context);
     ++q.fast; return true;
 }
