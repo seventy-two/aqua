@@ -1059,7 +1059,17 @@ void wetrixTraceGsTransfers(uint32_t pathId, const uint8_t* bytes, uint32_t size
             st.regIndex = 0;
             if (st.flg == 0) st.loopsLeft = nloop;                                 // PACKED
             else if (st.flg == 1) st.qwLeft = (uint64_t(nloop) * st.nreg + 1) / 2;  // REGLIST
-            else { st.qwLeft = nloop; if (st.flg == 2) imageQw += nloop; }          // IMAGE / disabled
+            else
+            {
+                st.qwLeft = nloop;
+                if (st.flg == 2)
+                {
+                    imageQw += nloop;
+                    if (lines.fetch_add(1) < max)
+                        std::fprintf(stderr, "[gs-img] path=%u nloop=%u total=%llu\n", pathId, nloop,
+                                     (unsigned long long)imageQw);
+                }
+            }
             continue;
         }
         if (st.qwLeft) { --st.qwLeft; continue; }
