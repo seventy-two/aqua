@@ -643,12 +643,19 @@ __attribute__((noinline)) void PS2Runtime::gate3QuietTraceV1(R5900Context* ctx,i
     auto& d=gate3DiagV1();++d.checkpoints;
     gate3MixV1(d.pcHash,(uint64_t(ctx->pc)<<32)|uint32_t(uint32_t(context)));
 }
+// Wetrix fork: when the quiet window was armed with nothing deliverable even if interrupts were
+// enabled, a change of only the interrupt-enable bits of Status (IE, EIE, the IM mask) cannot
+// make an interrupt due, so the window still holds. RenderWare's DMA queue wait (0x1A7AB0) runs
+// di/ei on every pass; an exact Status match sent each of its checkpoints down the full path.
+static bool g_wetrixQuietEnableFree=false;
+constexpr uint32_t kWetrixEnableBits=1u|(1u<<16)|0xFC00u;
 __attribute__((always_inline)) inline bool PS2Runtime::gate3QuietTemporalV1(R5900Context* ctx,int context) {
     auto& q=m_gate3QuietV1;
     // Wetrix: why the quiet path was missed (WETRIX_QUIET_STATS)
     if(!q.armed){++g_wetrixQuietMiss[0];return false;}
     if(q.ctx!=ctx || q.context!=context){++g_wetrixQuietMiss[1];return false;}
-    if(q.cop0!=ctx->cop0_status){++g_wetrixQuietMiss[2];return false;}
+    if(q.cop0!=ctx->cop0_status &&
+       !(g_wetrixQuietEnableFree && ((q.cop0^ctx->cop0_status)&~kWetrixEnableBits)==0)){++g_wetrixQuietMiss[2];return false;}
     if(!m_gate3TimedWaitsV1.empty() || q.cdReadyBytes!=gate3CdReadyBytesV1()){++g_wetrixQuietMiss[3];return false;}
     const auto& gs=m_memory.gs(); auto& owner=*m_gate3TemporalV1; auto& intc=owner.intc();
     if(q.smode1!=gs.smode1 || q.syncv!=gs.syncv || q.csr!=gs.csr || q.imr!=gs.imr){++g_wetrixQuietMiss[4];return false;}
@@ -714,8 +721,10 @@ void PS2Runtime::gate3ArmQuietV1(R5900Context* ctx) {
     if(owner.HasReadyAlarms())return;
     if(m_gate3NextCdCallbackV1<m_gate3CdReadyV1.size() &&
        m_gate3CdReadyV1[m_gate3NextCdCallbackV1].start<=owner.starts())return;
-    if(intc.InterruptEligible(ctx->cop0_status) &&
-       (ps2_syscalls::wetrixDeliverableIntc(intc.Read().pending,owner.starts()) || (intc.ReadStat()&2)))return;
+    const bool deliverableIfEnabled=ps2_syscalls::wetrixDeliverableIntc(intc.Read().pending,owner.starts()) || (intc.ReadStat()&2);
+    if(intc.InterruptEligible(ctx->cop0_status) && deliverableIfEnabled)return;
+    bool dmacQueued; { std::lock_guard<std::mutex> lock(g_wetrixDeferredDmacMutex); dmacQueued=!g_wetrixDeferredDmac.empty(); }
+    g_wetrixQuietEnableFree=!deliverableIfEnabled && !dmacQueued;
     if((gs.csr & ~(gs.imr>>8) & 0x1fu)!=0)return;
     if(gs.csr!=((gs.csr&~uint64_t(0x2008))|owner.csr()))return;
     q.ctx=ctx; q.context=rrv::guest_time::context_id; q.cop0=ctx->cop0_status;
@@ -942,7 +951,8 @@ bool PS2Runtime::gate3AdmissionSuppressedV1(uint32_t kind) {
 // move the owner clock.
 bool PS2Runtime::gate3LazyPredicateV1(R5900Context* ctx,int context,uint64_t cycles) {
     const auto& q=m_gate3QuietV1;
-    if(!q.armed || q.trace || q.ctx!=ctx || q.context!=context || q.cop0!=ctx->cop0_status ||
+    if(!q.armed || q.trace || q.ctx!=ctx || q.context!=context ||
+       (q.cop0!=ctx->cop0_status && !(g_wetrixQuietEnableFree && ((q.cop0^ctx->cop0_status)&~kWetrixEnableBits)==0)) ||
        !m_gate3TimedWaitsV1.empty() || q.cdReadyBytes!=gate3CdReadyBytesV1())return false;
     const auto& gs=m_memory.gs(); auto& owner=*m_gate3TemporalV1; auto& intc=owner.intc();
     if(q.smode1!=gs.smode1 || q.syncv!=gs.syncv || q.csr!=gs.csr || q.imr!=gs.imr ||
