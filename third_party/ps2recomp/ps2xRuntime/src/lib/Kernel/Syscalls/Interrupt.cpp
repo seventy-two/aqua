@@ -67,6 +67,10 @@ void gate3DeliverTemporal(uint8_t* rdram,R5900Context* ctx,PS2Runtime* runtime) 
         if(entry.cause!=previousCause){
             if(!intc.InterruptEligible(ctx->cop0_status) || !(intc.Read().pending&(1u<<entry.cause)))continue;
             previousCause=entry.cause;
+            // Wetrix fork: the kernel acknowledges the cause in INTC_STAT before it calls the handlers;
+            // without it a timer line stayed pending and its handler ran ~11,000 times a second. VBlank
+            // start/end (2, 3) stay sticky: the SyncV model (gate3SyncV) waits on them and acks itself.
+            if(entry.cause!=2u && entry.cause!=3u)intc.WriteStat(1u<<entry.cause);
         }
         { // Wetrix fork: WETRIX_INTC_TRACE=1 logs every 60th INTC handler delivery (and the first 20).
             static const bool trace=[]{const char* v=std::getenv("WETRIX_INTC_TRACE");return v&&v[0]=='1';}();
