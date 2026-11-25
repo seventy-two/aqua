@@ -1110,6 +1110,19 @@ void wetrixTraceGsTransfers(uint32_t pathId, const uint8_t* bytes, uint32_t size
         }
         if (desc == 0xE) // A+D
         {
+            { // WETRIX_GS_FRAME_TRACE=1: each new FRAME_1/2 or ZBUF_1/2 value (first 200)
+                static const bool frameTrace = [] { const char* v = std::getenv("WETRIX_GS_FRAME_TRACE"); return v && v[0] == '1'; }();
+                static uint64_t lastVal[4] = {~0ull, ~0ull, ~0ull, ~0ull};
+                static int frameLines = 0;
+                const uint32_t reg = uint32_t(hi & 0xFF);
+                if (frameTrace && reg >= 0x4C && reg <= 0x4F && lastVal[reg - 0x4C] != lo && frameLines < 200)
+                {
+                    lastVal[reg - 0x4C] = lo; ++frameLines;
+                    std::fprintf(stderr, "[gs-frame] p%u %s=%016llx\n", pathId,
+                                 reg == 0x4C ? "FRAME_1" : reg == 0x4D ? "FRAME_2" : reg == 0x4E ? "ZBUF_1" : "ZBUF_2",
+                                 (unsigned long long)lo);
+                }
+            }
             switch (hi & 0xFF)
             {
             case 0x50: bitbltbuf = lo; break;
