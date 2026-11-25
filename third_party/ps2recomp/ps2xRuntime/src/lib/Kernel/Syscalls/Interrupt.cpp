@@ -56,8 +56,16 @@ void gate3DeliverTemporal(uint8_t* rdram,R5900Context* ctx,PS2Runtime* runtime) 
     std::vector<IrqHandlerInfo> handlers;
     const uint32_t pending=intc.Read().pending;
     { std::lock_guard lock(g_irq_handler_mutex);
+      // Wetrix fork: VBlank start/end stay pending (the SyncV model owns their acknowledge), so a
+      // guest handler for them is delivered once per VBlank (owner.starts()), not at every checkpoint.
+      static uint64_t s_lastVblankDelivery[2]={UINT64_MAX,UINT64_MAX};
       for(const auto& [id,entry]:g_intcHandlers)
-        if(entry.enabled && entry.handler && entry.cause<32 && (pending&(1u<<entry.cause)))handlers.push_back(entry); }
+        if(entry.enabled && entry.handler && entry.cause<32 && (pending&(1u<<entry.cause))){
+            if((entry.cause==2u||entry.cause==3u) && s_lastVblankDelivery[entry.cause-2u]==owner.starts())continue;
+            handlers.push_back(entry);
+        }
+      for(const auto& entry:handlers)
+        if(entry.cause==2u||entry.cause==3u)s_lastVblankDelivery[entry.cause-2u]=owner.starts(); }
     // Also covers handlers restored by snapshot import, not only AddIntcHandler.
     if(!handlers.empty())runtime->gate3RequireIntcHandlerPolicyV1();
     std::sort(handlers.begin(),handlers.end(),[](const auto&a,const auto&b){
