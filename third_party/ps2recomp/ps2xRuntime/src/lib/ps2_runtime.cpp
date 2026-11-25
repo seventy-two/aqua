@@ -989,7 +989,14 @@ bool PS2Runtime::syncCoreSubsystems()
                                                        m_gs, &m_memory, startPC, itop, 65536, top);
                                  });
     m_memory.setVu1MscntCallback([this](uint32_t itop, uint32_t top)
-                                 { m_vu1.resume(m_memory.getVU1Code(), PS2_VU1_CODE_SIZE,
+                                 {
+                                     { // Wetrix: log MSCNT resume PCs like MSCAL starts (WETRIX_VU1_AFTER)
+                                         static const long after = [] { const char *v = std::getenv("WETRIX_VU1_AFTER"); return v ? std::atol(v) : -1L; }();
+                                         static const auto start = std::chrono::steady_clock::now();
+                                         static int logged = 0;
+                                         if (after >= 0 && std::chrono::steady_clock::now() - start >= std::chrono::seconds(after) && logged++ < 400)
+                                             std::fprintf(stderr, "[vu1-start] mscnt pc=%x\n", m_vu1.state().pc);
+                                     } m_vu1.resume(m_memory.getVU1Code(), PS2_VU1_CODE_SIZE,
                                                 m_memory.getVU1Data(), PS2_VU1_DATA_SIZE,
                                                 m_gs, &m_memory, itop, 65536, top); });
     m_memory.setDmacCompletionCallback([this](uint32_t cause)
