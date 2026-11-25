@@ -1292,13 +1292,12 @@ bool Backend::vsync(const uint64_t *regs19, uint64_t fieldIndex, uint32_t fieldP
         static const bool trace = [] { const char* v = std::getenv("WETRIX_GS_PRIV_TRACE"); return v && v[0] == '1'; }();
         static uint64_t last[6] = {};
         static int n = 0;
-        if (trace && regs19 && n < 40)
+        if (trace && regs19)
         {
             const uint64_t now[6] = {regs19[0], regs19[2], regs19[7], regs19[8], regs19[9], regs19[10]};
-            if (std::memcmp(now, last, sizeof now) != 0)
+            if (std::memcmp(now, last, sizeof now) != 0 && (++n < 40 || n % 200 == 0))
             {
                 std::memcpy(last, now, sizeof now);
-                ++n;
                 std::fprintf(stderr, "[vsync-regs] field=%llu pmode=%llx smode2=%llx dispfb1=%llx display1=%llx dispfb2=%llx display2=%llx\n",
                              (unsigned long long)fieldIndex, (unsigned long long)now[0], (unsigned long long)now[1],
                              (unsigned long long)now[2], (unsigned long long)now[3], (unsigned long long)now[4],
