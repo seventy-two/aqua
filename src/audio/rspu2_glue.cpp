@@ -176,6 +176,8 @@ size_t jitterPull(void*, float* stereo, size_t frames)
     {
         const size_t got = s.driver ? s.driver->pullOutput(chunk, 512) : 0;
         wetrix::bgm::mix(chunk, got); // Aqua Aqua's music, frame for frame with the driver's output
+        for (size_t i = 0; i < got * 2; ++i) // the PS2's output is 16-bit: music plus effects clamp
+            chunk[i] = std::clamp(chunk[i], -1.0f, 1.0f);
         for (size_t i = 0; i < got; ++i)
         {
             if (j.count == capacity)
@@ -535,6 +537,8 @@ void onService(PS2Runtime* runtime, R5900Context* ctx)
             while ((got = s.driver->pullOutput(s.wavScratch.data(), 4096)) > 0)
             {
                 wetrix::bgm::mix(s.wavScratch.data(), got);
+                for (size_t i = 0; i < got * 2; ++i)
+                    s.wavScratch[i] = std::clamp(s.wavScratch[i], -1.0f, 1.0f);
                 std::fwrite(s.wavScratch.data(), sizeof(float), got * 2, s.wav);
                 s.wavFrames += got;
                 if (got < 4096) break;
