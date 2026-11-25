@@ -40,7 +40,11 @@ WETRIX_ELF_SHA256 = "3e33e4cbefe0ef3aa809965eb24c924d9181714db1fd3964cd2ebf03366
 LOW_PRIORITY = ["nice", "-n", "19"]
 # SDK functions src/product/patches.cpp overrides; their addresses come from the analyzer's stub list
 # and go to generated/rr5/native/wetrix_sdk_addrs.h.
-PATCHED_SDK_FUNCTIONS = ("sceGsResetGraph", "sceGsPutDispEnv", "sceGsSwapDBuffDc", "sceSpu2Remote")
+PATCHED_SDK_FUNCTIONS = ("sceGsResetGraph", "sceSpu2Remote")
+# SDK functions recompiled from the game instead of bound to the runtime's stand-ins: the stand-ins
+# compute the display setup for Ridge Racer's 224-line field mode, and Aqua Aqua runs in frame mode
+# (DISPLAY MAGH 3, DW 2559, DH 447 on a reference PCSX2; the stand-ins gave 0, 639, 223).
+UNSTUBBED_SDK_FUNCTIONS = ("sceGsSetDefDispEnv", "sceGsPutDispEnv", "sceGsSetDefDBuffDc", "sceGsSwapDBuffDc")
 
 DATA_SECTIONS = {".data", ".rodata", ".sdata", ".lit4", ".vudata"}
 
@@ -238,6 +242,10 @@ def materialize_config(analyzer_toml: Path, elf: Path, csv_path: Path, output: P
     text, n = re.subn(r"(?m)^(single_file_output\s*=.*)$", lambda m: m.group(1) + "\noutput_worker_threads = 4", text, count=1)
     if n != 1:
         raise SystemExit("analyzer config has no single_file_output line")
+    for name in UNSTUBBED_SDK_FUNCTIONS:
+        text, n = re.subn(rf'(?m)^\s*"{name}@0x[0-9A-Fa-f]+",\n', "", text)
+        if n == 0:
+            raise SystemExit(f"{name} is not in the analyzer's stub list")
     destination.write_text(text)
 
 

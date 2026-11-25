@@ -45,32 +45,6 @@ static void patch_sceGsResetGraph(uint8_t* rdram, R5900Context* ctx, PS2Runtime*
     ctx->pc = GPR_U32(ctx, 31); // jr $ra
 }
 
-static void patch_sceGsPutDispEnv(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    runtime->gate3ChargeNamedHleV1(ctx, "ps2_stubs::sceGsPutDispEnv");
-    ps2_stubs::sceGsPutDispEnv(rdram, ctx, runtime);
-    if (runtime) wetrixEnablePmodeCrt(*runtime);
-    ctx->pc = GPR_U32(ctx, 31); // jr $ra
-}
-
-// sceGsSwapDBuffDc, RenderWare's buffer flip, applies the display environment the same way, PMODE 0
-// included, on every frame.
-static void patch_sceGsSwapDBuffDc(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    runtime->gate3ChargeNamedHleV1(ctx, "ps2_stubs::sceGsSwapDBuffDc");
-    ps2_stubs::sceGsSwapDBuffDc(rdram, ctx, runtime);
-    if (runtime) wetrixEnablePmodeCrt(*runtime);
-    if (runtime) { // WETRIX_GS_PRIV_TRACE=1: the display registers after the first flips
-        static const bool trace = [] { const char* v = std::getenv("WETRIX_GS_PRIV_TRACE"); return v && v[0] == '1'; }();
-        static int n = 0;
-        if (trace && n++ < 6) {
-            const auto& g = runtime->memory().gs();
-            std::fprintf(stderr, "[gs-disp] pmode=%llx smode2=%llx dispfb1=%llx display1=%llx dispfb2=%llx display2=%llx\n",
-                         (unsigned long long)g.pmode, (unsigned long long)g.smode2, (unsigned long long)g.dispfb1,
-                         (unsigned long long)g.display1, (unsigned long long)g.dispfb2, (unsigned long long)g.display2);
-        }
-    }
-    ctx->pc = GPR_U32(ctx, 31); // jr $ra
-}
-
 // ── Sound driver: stand-in for sceSpu2Remote ─────────────────────────────
 // The game drives Sony's IOP sound driver (RSPU2DRV) through sceSpu2Remote(wait, command, args...)
 // and asserts (BREAK) on some results at boot. Until the sound driver is modelled (Fukami's
@@ -364,10 +338,10 @@ void registerPatches(PS2Runtime& runtime)
     runtime.gate3BindUnqualifiedIntcHandlerPolicyV1();
     runtime.gate3BindUnqualifiedAlarmPolicyV1();
 
-    // sceGsResetGraph / sceGsPutDispEnv / sceGsSwapDBuffDc: keep a read circuit enabled (see above).
+    // sceGsResetGraph: keep a read circuit enabled (see above). The display calls themselves
+    // (sceGsSetDefDispEnv, sceGsPutDispEnv, sceGsSetDefDBuffDc, sceGsSwapDBuffDc) run the game's own
+    // libgraph code, which writes PMODE every frame (scripts/wetrix_generate.py, UNSTUBBED_SDK_FUNCTIONS).
     runtime.registerFunction(wetrix::sdk::k_sceGsResetGraph, patch_sceGsResetGraph);
-    runtime.registerFunction(wetrix::sdk::k_sceGsPutDispEnv, patch_sceGsPutDispEnv);
-    runtime.registerFunction(wetrix::sdk::k_sceGsSwapDBuffDc, patch_sceGsSwapDBuffDc);
 
     // sceSpu2Remote: the sound driver stand-in (see above).
     runtime.registerFunction(wetrix::sdk::k_sceSpu2Remote, patch_sceSpu2Remote);
