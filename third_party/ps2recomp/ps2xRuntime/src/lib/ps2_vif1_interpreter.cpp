@@ -1,3 +1,4 @@
+#include <chrono>
 // Based on Blackline Interactive implementation
 #include "ps2_syscalls.h"
 #include "runtime/ps2_memory.h"
@@ -790,6 +791,21 @@ void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
                 vuAddr = (vuAddr + (vif1_regs.tops & 0x3FFu)) & 0x3FFu;
 
             const bool zeroExtend = (imm & 0x4000u) != 0u;
+            { // Wetrix: WETRIX_VIF_TRACE=<seconds> logs the first 300 UNPACKs after that many seconds
+                static const long after = [] { const char *v = std::getenv("WETRIX_VIF_TRACE"); return v ? std::atol(v) : -1L; }();
+                static const auto start = std::chrono::steady_clock::now();
+                static int logged = 0;
+                if (after >= 0 && logged < 300 && std::chrono::steady_clock::now() - start >= std::chrono::seconds(after))
+                {
+                    ++logged;
+                    std::fprintf(stderr, "[vif-unpack] vn=%u vl=%u m=%u usn=%u flg=%u num=%u addr=%03x cl=%u wl=%u mode=%u mask=%08x row=%08x,%08x,%08x,%08x tops=%03x data=%02x%02x%02x%02x\n",
+                                 vn, vl, maskEnable ? 1u : 0u, zeroExtend ? 1u : 0u, (imm & 0x8000u) ? 1u : 0u,
+                                 writeVectorCount, vuAddr, cl, wl, vif1_regs.mode & 3u, vif1_regs.mask,
+                                 vif1_regs.row[0], vif1_regs.row[1], vif1_regs.row[2], vif1_regs.row[3], vif1_regs.tops & 0x3FFu,
+                                 pos < sizeBytes ? data[pos] : 0, pos + 1 < sizeBytes ? data[pos + 1] : 0,
+                                 pos + 2 < sizeBytes ? data[pos + 2] : 0, pos + 3 < sizeBytes ? data[pos + 3] : 0);
+                }
+            }
             if (m_vu1Data && totalBytes > 0 && pos + totalBytes <= sizeBytes)
             {
                 const uint8_t *srcBase = data + pos;
