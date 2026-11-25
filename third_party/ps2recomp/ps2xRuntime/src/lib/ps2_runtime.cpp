@@ -1004,8 +1004,22 @@ bool PS2Runtime::syncCoreSubsystems()
                                          static const long after = [] { const char *v = std::getenv("WETRIX_VU1_AFTER"); return v ? std::atol(v) : -1L; }();
                                          static const auto start = std::chrono::steady_clock::now();
                                          static int logged = 0;
-                                         if (after >= 0 && std::chrono::steady_clock::now() - start >= std::chrono::seconds(after) && logged++ < 400)
-                                             std::fprintf(stderr, "[vu1-start] mscnt pc=%x\n", m_vu1.state().pc);
+                                         if (after >= 0 && std::chrono::steady_clock::now() - start >= std::chrono::seconds(after))
+                                         {
+                                             if (logged++ < 400)
+                                                 std::fprintf(stderr, "[vu1-start] mscnt pc=%x\n", m_vu1.state().pc);
+                                             // WETRIX_VU1_MSCNT_PC=<hex byte pc>: dump VU1 data/code + EE RAM at the first such resume
+                                             static const long want = [] { const char *v = std::getenv("WETRIX_VU1_MSCNT_PC"); return v ? std::strtol(v, nullptr, 16) : -1L; }();
+                                             static bool dumped = false;
+                                             const char *path = std::getenv("WETRIX_VU1_DUMP");
+                                             if (!dumped && path && want >= 0 && static_cast<long>(m_vu1.state().pc) == want)
+                                             {
+                                                 dumped = true;
+                                                 if (FILE *f = std::fopen(path, "wb")) { std::fwrite(m_memory.getVU1Data(), 1, PS2_VU1_DATA_SIZE, f); std::fclose(f); }
+                                                 const std::string code = std::string(path) + ".code";
+                                                 if (FILE *f = std::fopen(code.c_str(), "wb")) { std::fwrite(m_memory.getVU1Code(), 1, PS2_VU1_CODE_SIZE, f); std::fclose(f); }
+                                             }
+                                         }
                                      } m_vu1.resume(m_memory.getVU1Code(), PS2_VU1_CODE_SIZE,
                                                 m_memory.getVU1Data(), PS2_VU1_DATA_SIZE,
                                                 m_gs, &m_memory, itop, 65536, top); });
