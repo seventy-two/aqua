@@ -77,6 +77,24 @@ static void patch_playMovie(uint8_t*, R5900Context* ctx, PS2Runtime* runtime) {
     ctx->pc = GPR_U32(ctx, 31); // jr $ra
 }
 
+// ── Diagnostic: RenderWare pipeline selection (WETRIX_PIPE_TRACE=1) ──────
+// 0x1B88E8 picks the VU1 microcode variant from the pipeline table at 0x21D7C0 using a flag byte
+// and field 0x24 of its argument; logs the argument's first words for the first 40 calls.
+namespace wetrix { constexpr uint32_t kPipeSelect = 0x001B88E8u; } // SLUS_201.62
+static PS2Runtime::RecompiledFunction g_pipeSelectOrig = nullptr;
+static void patch_pipeSelectTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
+    static int n = 0;
+    if (n++ < 40) {
+        const uint32_t a0 = GPR_U32(ctx, 4);
+        uint32_t w[16] = {};
+        if (const uint8_t* p = getConstMemPtr(rdram, a0)) std::memcpy(w, p, sizeof w);
+        std::fprintf(stderr, "[pipe-select] a0=%08x", a0);
+        for (int i = 0; i < 16; ++i) std::fprintf(stderr, " %08x", w[i]);
+        std::fputc('\n', stderr);
+    }
+    g_pipeSelectOrig(rdram, ctx, runtime);
+}
+
 // ── Library-import stubs (from Fukami) ────────────────────────────────────
 // The recompiler emits C++ bodies for rrv.toml `stubs` but not `untracked_stubs`.
 // We bind the missing ones to their ps2_stubs:: handlers at runtime.  The raw
@@ -380,6 +398,11 @@ void registerPatches(PS2Runtime& runtime)
     if (const char* e = std::getenv("WETRIX_MOVIES"); !(e && e[0] == '1'))
         for (const uint32_t address : wetrix::kMovieCalls)
             runtime.registerFunction(address, patch_playMovie);
+
+    if (const char* e = std::getenv("WETRIX_PIPE_TRACE"); e && e[0] == '1' && runtime.hasFunction(wetrix::kPipeSelect)) {
+        g_pipeSelectOrig = runtime.lookupFunction(wetrix::kPipeSelect);
+        runtime.registerFunction(wetrix::kPipeSelect, patch_pipeSelectTrace);
+    }
 
     // sceSpu2Remote: the sound driver stand-in (see above).
     runtime.registerFunction(wetrix::sdk::k_sceSpu2Remote, patch_sceSpu2Remote);
