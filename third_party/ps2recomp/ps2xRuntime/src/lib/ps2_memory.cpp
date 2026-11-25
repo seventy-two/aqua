@@ -1449,6 +1449,20 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
 {
     if (isGsPrivReg(address))
     {
+        // Wetrix fork: WETRIX_GS_PRIV_TRACE=1 logs the first 200 display-register writes
+        // (PMODE, SMODE2, DISPFB1/2, DISPLAY1/2, BGCOLOR).
+        static const bool wetrixGsTrace = []
+        {
+            const char *v = std::getenv("WETRIX_GS_PRIV_TRACE");
+            return v != nullptr && v[0] == '1';
+        }();
+        if (wetrixGsTrace)
+        {
+            const uint32_t reg = address & ~0x7u;
+            static std::atomic<uint32_t> count{0};
+            if ((reg <= 0x120000E0u) && count.fetch_add(1, std::memory_order_relaxed) < 200u)
+                std::fprintf(stderr, "[gs-priv] %08x <- %08x\n", address, value);
+        }
         rrv::guest_time::QuietBump();
         m_ioRegisters[address] = value;
         if (uint64_t *reg = gsRegPtr(gs_regs, address))
