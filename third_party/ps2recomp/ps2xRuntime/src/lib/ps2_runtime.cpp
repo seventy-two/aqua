@@ -968,7 +968,13 @@ bool PS2Runtime::syncCoreSubsystems()
                                              {
                                                  static int logged = 0;
                                                  if (logged++ < 400)
-                                                     std::fprintf(stderr, "[vu1-start] pc=%x\n", startPC);
+                                                 {
+                                                     const uint8_t *c = m_memory.getVU1Code();
+                                                     uint32_t w0 = 0, w1 = 0, w2 = 0, w3 = 0;
+                                                     std::memcpy(&w0, c, 4); std::memcpy(&w1, c + 4, 4);
+                                                     std::memcpy(&w2, c + 8, 4); std::memcpy(&w3, c + 12, 4);
+                                                     std::fprintf(stderr, "[vu1-start] pc=%x code0=%08x%08x%08x%08x\n", startPC, w0, w1, w2, w3);
+                                                 }
                                                  static const long want = [] { const char *v = std::getenv("WETRIX_VU1_PC"); return v ? std::strtol(v, nullptr, 16) : -1L; }();
                                                  static bool dumped = false;
                                                  const char *path = std::getenv("WETRIX_VU1_DUMP");
