@@ -40,7 +40,7 @@ WETRIX_ELF_SHA256 = "3e33e4cbefe0ef3aa809965eb24c924d9181714db1fd3964cd2ebf03366
 LOW_PRIORITY = ["nice", "-n", "19"]
 # SDK functions src/product/patches.cpp overrides; their addresses come from the analyzer's stub list
 # and go to generated/rr5/native/wetrix_sdk_addrs.h.
-PATCHED_SDK_FUNCTIONS = ("sceGsResetGraph", "sceGsPutDispEnv", "sceGsSwapDBuffDc")
+PATCHED_SDK_FUNCTIONS = ("sceGsResetGraph", "sceGsPutDispEnv", "sceGsSwapDBuffDc", "sceSpu2Remote")
 
 DATA_SECTIONS = {".data", ".rodata", ".sdata", ".lit4", ".vudata"}
 

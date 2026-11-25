@@ -61,6 +61,24 @@ static void patch_sceGsSwapDBuffDc(uint8_t* rdram, R5900Context* ctx, PS2Runtime
     ctx->pc = GPR_U32(ctx, 31); // jr $ra
 }
 
+// ── Sound driver: stand-in for sceSpu2Remote ─────────────────────────────
+// The game drives Sony's IOP sound driver (RSPU2DRV) through sceSpu2Remote(wait, command, args...)
+// and asserts (BREAK) on some results at boot. Until the sound driver is modelled (Fukami's
+// src/audio/rspu2_driver.cpp covers Ridge Racer's commands, not these), answer as the driver would:
+// 0x11 (write) returns the size transferred, 0x13 (is the transfer complete) returns 1, and anything
+// else echoes its data, as Fukami's RRV stand-in (src/hle/spu2.cpp) does. No sound comes out.
+static void patch_sceSpu2Remote(uint8_t*, R5900Context* ctx, PS2Runtime* runtime) {
+    runtime->gate3ChargeNamedHleV1(ctx, "patch:sceSpu2Remote");
+    const uint32_t command = GPR_U32(ctx, 5), data = GPR_U32(ctx, 6), size = GPR_U32(ctx, 7);
+    uint32_t result = data;
+    if (command == 0x11u)
+        result = size;
+    else if (command == 0x13u)
+        result = 1u;
+    SET_GPR_S32(ctx, 2, static_cast<int32_t>(result));
+    ctx->pc = GPR_U32(ctx, 31); // jr $ra
+}
+
 // ── Library-import stubs (from Fukami) ────────────────────────────────────
 // The recompiler emits C++ bodies for rrv.toml `stubs` but not `untracked_stubs`.
 // We bind the missing ones to their ps2_stubs:: handlers at runtime.  The raw
@@ -340,6 +358,9 @@ void registerPatches(PS2Runtime& runtime)
     runtime.registerFunction(wetrix::sdk::k_sceGsResetGraph, patch_sceGsResetGraph);
     runtime.registerFunction(wetrix::sdk::k_sceGsPutDispEnv, patch_sceGsPutDispEnv);
     runtime.registerFunction(wetrix::sdk::k_sceGsSwapDBuffDc, patch_sceGsSwapDBuffDc);
+
+    // sceSpu2Remote: the sound driver stand-in (see above).
+    runtime.registerFunction(wetrix::sdk::k_sceSpu2Remote, patch_sceSpu2Remote);
 
     if (const char* e = std::getenv("RRV_RR5_NATIVE_HOT"); e && e[0] && e[0] != '0')
         rrv_native::registerAll(runtime);
