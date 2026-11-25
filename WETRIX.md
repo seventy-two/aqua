@@ -56,6 +56,8 @@ PS2Recomp is used at the commit in `patches/ps2recomp/BASE`, with the patches in
 | 24 Nov 2026 | **Fukami fork**, target switched to the US release (SLUS_201.62, NTSC: Fukami's clock and CRTC are NTSC only). Builds natively in WSL; boots on PCSX2's Vulkan GS |
 | 25 Nov 2026 | Fixed on the way: dispatch shadowing (nested Ghidra ranges hid SDK stubs), unmarked functions (gaps, data pointers, lui+addiu), sceDmaRecvN/Recv, SifGet/SetReg syscalls, INTC/alarm policies, guest CP0 Status, callback stacks, SPR DMA completions, CHCR.TAG, IRQ-tag chain ends, INTC_STAT acknowledge, PMODE across buffer flips |
 | 25 Nov 2026 | Runs at full speed without errors; RenderWare's VU1 microcode runs through the AOT path and the GS receives real draw data, but the screen stays black: the game waits in RenderWare's DMA queue (0x1A7AB0, in-flight count >= 4) after ~365 VIF1 completions |
+| 25 Nov 2026 | Reference: PCSX2 2.8.2 built from source with trace hooks (local/pcsx2-ref, Qt 6.10.1 in /opt/qt, KDDockWidgets in /opt/pcsx2-qt-deps), runs the real game with the user's BIOS. Comparing traces found the DMAC interrupt timing bug (taken inside the kicking CHCR write) |
+| 25 Nov 2026 | Plus a sceSpu2Remote stand-in (the boot sound asserts' BREAK left EXL set): **first picture**, the legal screen, at ~58 s. Capitals missing from the font (as in the spike: upstream of the GS) and the picture magnified/cropped |
 
 ## Next (spike notes)
 
