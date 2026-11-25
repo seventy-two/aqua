@@ -160,3 +160,7 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
   `SET_GPR_U32`, which sign-extends (that is LW). RenderWare's instancing code packs each matrix row
   with `lwu`/`dsll32`/`or`/`pcpyld`, so a negative x filled the y lane (and a negative z the w lane)
   with 0xFFFFFFFF, and the Aqua Aqua landscape's vertices landed off-screen.
+- `Kernel/Stubs/SIF.cpp`: `sceSifLoadIopHeap` loads the file into the IOP heap (it returned 0
+  and loaded nothing), through `writeIopHeapBytes` so the Gate-8 sound driver sees it. Aqua Aqua
+  loads its sound-effect banks (AUDIO/PART1.SPU, PART2.SPU) this way; they were uploaded to SPU
+  RAM as zeros.

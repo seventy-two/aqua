@@ -3,6 +3,11 @@
 #include "../Syscalls/RPC.h"
 
 #include <map>
+#include <algorithm>
+#include <cstdio>
+#include <string>
+#include <vector>
+#include <filesystem>
 
 namespace ps2_stubs
 {
@@ -593,9 +598,82 @@ namespace ps2_stubs
         setReturnS32(ctx, 0);
     }
 
+    // sceSifLoadIopHeap(path, iop address): the IOP's loadfile module reads a file straight
+    // into IOP memory (Aqua Aqua loads its sound-effect banks, AUDIO/PART1.SPU and PART2.SPU,
+    // this way before uploading them to SPU RAM). The file goes through writeIopHeapBytes so the
+    // Gate-8 sound driver's view of IOP memory sees it. Returns 0, or -1 if the file or the
+    // destination is missing. Paths: "cdrom0:\DIR\FILE;1" and bare paths are on the disc,
+    // "host0:path" under the host root; matched case-insensitively.
     void sceSifLoadIopHeap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        setReturnS32(ctx, 0);
+        (void)runtime;
+        const uint32_t pathAddr = getRegU32(ctx, 4), addr = getRegU32(ctx, 5);
+        std::string guest;
+        for (uint32_t i = 0; i < 256; ++i)
+        {
+            const uint8_t *c = getConstMemPtr(rdram, pathAddr + i);
+            if (!c || !*c)
+                break;
+            guest.push_back(static_cast<char>(*c));
+        }
+        std::filesystem::path root = PS2Runtime::getIoPaths().cdRoot;
+        std::string rest = guest;
+        if (const size_t colon = rest.find(':'); colon != std::string::npos)
+        {
+            std::string device = rest.substr(0, colon);
+            std::transform(device.begin(), device.end(), device.begin(), [](unsigned char ch) { return std::tolower(ch); });
+            if (device.rfind("host", 0) == 0 && !PS2Runtime::getIoPaths().hostRoot.empty())
+                root = PS2Runtime::getIoPaths().hostRoot;
+            rest = rest.substr(colon + 1);
+        }
+        if (const size_t semi = rest.find(';'); semi != std::string::npos)
+            rest = rest.substr(0, semi);
+        std::replace(rest.begin(), rest.end(), '\\', '/');
+        // Walk the path one component at a time, matching names case-insensitively.
+        std::filesystem::path host = root;
+        bool found = true;
+        size_t start = 0;
+        while (found && start <= rest.size())
+        {
+            const size_t slash = rest.find('/', start);
+            const std::string part = rest.substr(start, slash == std::string::npos ? std::string::npos : slash - start);
+            start = slash == std::string::npos ? rest.size() + 1 : slash + 1;
+            if (part.empty() || part == ".")
+                continue;
+            std::error_code ec;
+            if (std::filesystem::exists(host / part, ec))
+            {
+                host /= part;
+                continue;
+            }
+            found = false;
+            for (const auto &entry : std::filesystem::directory_iterator(host, ec))
+            {
+                std::string a = entry.path().filename().string(), b = part;
+                std::transform(a.begin(), a.end(), a.begin(), [](unsigned char ch) { return std::tolower(ch); });
+                std::transform(b.begin(), b.end(), b.begin(), [](unsigned char ch) { return std::tolower(ch); });
+                if (a == b)
+                {
+                    host = entry.path();
+                    found = true;
+                    break;
+                }
+            }
+        }
+        std::vector<uint8_t> bytes;
+        if (found)
+            if (std::FILE *f = std::fopen(host.string().c_str(), "rb"))
+            {
+                std::fseek(f, 0, SEEK_END);
+                bytes.resize(static_cast<size_t>(std::max(0L, std::ftell(f))));
+                std::fseek(f, 0, SEEK_SET);
+                bytes.resize(std::fread(bytes.data(), 1, bytes.size(), f));
+                std::fclose(f);
+            }
+        const bool ok = found && !bytes.empty() && writeIopHeapBytes(addr, bytes.data(), bytes.size());
+        std::fprintf(stderr, "[sif] sceSifLoadIopHeap %s -> iop 0x%x (%zu bytes)%s\n", guest.c_str(), addr, bytes.size(),
+                     ok ? "" : " FAILED");
+        setReturnS32(ctx, ok ? 0 : -1);
     }
 
     void sceSifLoadModuleBuffer(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
