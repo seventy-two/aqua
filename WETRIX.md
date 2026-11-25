@@ -61,6 +61,9 @@ PS2Recomp is used at the commit in `patches/ps2recomp/BASE`, with the patches in
 | 25 Nov 2026 | **Legal screen correct** (all glyphs, right scale, fades out on time): the runtime's libgraph stand-ins laid out Ridge Racer's 448-line field-mode buffers, so the second framebuffer overlapped the font atlas's top rows (capitals, digits, punctuation) and the display showed a quarter of the frame. The game's own libgraph display and draw-environment code now runs instead (found by comparing GS register writes and image transfers with the reference) |
 | 25 Nov 2026 | Boot speed fixed (interrupt storms: timer handler ~12x per overflow, VBlank handler every checkpoint, quiet checkpoint path never armed): legal screen 10 s, LOADING 20 s, as on PCSX2 |
 | 25 Nov 2026 | Intro movie skipped (no MPEG decoder; open/play/tear-down at 0x14F740/0x14F510/0x14F928): **3DO, Imagineer, Zed Two and Aqua Aqua logos, then the main menu** (~170 s). The 3D space intro renders black |
+| 25 Nov 2026 | Menus and Quick Puzzle reachable with the pad (Options, Stage Select, LOADING, gameplay HUD) |
+| 25 Nov 2026 | **3D renders** (professor on the main menu, LOADING characters, falling pieces): the recompiler's PEXEW read `$zero` and used the wrong shuffle, so the colour-scale quadword the game builds with `mfc1`/`pexew`/`ppacw` lost y and w, and every RenderWare vertex had green and alpha 0. Found by diffing VU1 data memory with the reference. The landscape, the menu globe and its water background still don't show (vertices off-screen) |
+| 25 Nov 2026 | Next suspect, fixed: VU0 `vf0` was (0,0,0,0) on the EE side, not the hardwired (0,0,0,1), so RenderWare's matrix multiply (`vmaddw ..., $vf0w`) dropped every parent translation (camera at (0,0,-75) instead of (4464,4464,4389)) |
 
 ## Next (spike notes)
 
