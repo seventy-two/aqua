@@ -156,3 +156,7 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
   (0,0,0,1), the hardwired value, instead of zero. RenderWare's macro-mode matrix multiply adds
   the translation row through `vf0w` (`vmaddw.xyz ..., $vf0w`), so with zero every frame lost its
   parent's translation (Aqua Aqua's camera sat at (0,0,-75) instead of (4464,4464,4389)).
+- `ps2xRecomp/src/lib/code_generator.cpp`: LWU zero-extends to 64 bits; it went through
+  `SET_GPR_U32`, which sign-extends (that is LW). RenderWare's instancing code packs each matrix row
+  with `lwu`/`dsll32`/`or`/`pcpyld`, so a negative x filled the y lane (and a negative z the w lane)
+  with 0xFFFFFFFF, and the Aqua Aqua landscape's vertices landed off-screen.
