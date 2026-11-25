@@ -66,10 +66,11 @@ static void patch_sceSpu2Remote(uint8_t*, R5900Context* ctx, PS2Runtime* runtime
 }
 
 // ── Movies: skipped until MPEG/IPU decoding exists ───────────────────────
-// 0x14F740 plays a PSS movie (the boot sequence calls it with cdrom0:\USR\RW.PSS;1, the RenderWare
-// logo). The runtime's libmpeg stand-ins never report the end of a stream, so the game waited for the
-// movie forever. Until movies are decoded, return at once. WETRIX_MOVIES=1 keeps the original.
-namespace wetrix { constexpr uint32_t kPlayMovie = 0x0014F740u; } // SLUS_201.62
+// The boot sequence (0x14F2B8) plays the RenderWare-logo movie (cdrom0:\USR\RW.PSS;1, the only PSS the
+// US release uses) in three calls: 0x14F740 opens it (decode thread, semaphores, a 768-wide display),
+// 0x14F510 plays it, 0x14F928 tears it down. The runtime's libmpeg stand-ins never deliver a stream, so
+// playback waited forever. Until movies are decoded, all three return at once. WETRIX_MOVIES=1 keeps them.
+namespace wetrix { constexpr uint32_t kMovieCalls[] = {0x0014F740u, 0x0014F510u, 0x0014F928u}; } // SLUS_201.62
 static void patch_playMovie(uint8_t*, R5900Context* ctx, PS2Runtime* runtime) {
     runtime->gate3ChargeNamedHleV1(ctx, "patch:playMovie");
     SET_GPR_S32(ctx, 2, 0);
@@ -377,7 +378,8 @@ void registerPatches(PS2Runtime& runtime)
     runtime.registerFunction(wetrix::sdk::k_sceGsResetGraph, patch_sceGsResetGraph);
 
     if (const char* e = std::getenv("WETRIX_MOVIES"); !(e && e[0] == '1'))
-        runtime.registerFunction(wetrix::kPlayMovie, patch_playMovie);
+        for (const uint32_t address : wetrix::kMovieCalls)
+            runtime.registerFunction(address, patch_playMovie);
 
     // sceSpu2Remote: the sound driver stand-in (see above).
     runtime.registerFunction(wetrix::sdk::k_sceSpu2Remote, patch_sceSpu2Remote);
