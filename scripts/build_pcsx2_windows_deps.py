@@ -89,7 +89,15 @@ def extract(archive: pathlib.Path, destination: pathlib.Path) -> pathlib.Path:
             bundle.extractall(root)
     else:
         with tarfile.open(archive) as bundle:
-            bundle.extractall(root, filter="data")
+            if hasattr(tarfile, "data_filter"):
+                bundle.extractall(root, filter="data")
+            else:  # Python before 3.10.12 / 3.11.4: the same containment check by hand
+                for member in bundle.getmembers():
+                    if not (root / member.name).resolve().is_relative_to(root) or member.issym() or member.islnk():
+                        if member.issym() or member.islnk():
+                            continue
+                        raise Failure(f"{archive.name}: member escapes the extraction directory: {member.name}")
+                bundle.extractall(root, members=[m for m in bundle.getmembers() if not (m.issym() or m.islnk())])
     children = [child for child in destination.iterdir()]
     if len(children) == 1 and children[0].is_dir():
         return children[0]
