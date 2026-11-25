@@ -1044,6 +1044,7 @@ void wetrixTraceGsTransfers(uint32_t pathId, const uint8_t* bytes, uint32_t size
     static State state[4];
     static uint64_t bitbltbuf = 0, trxpos = 0, trxreg = 0, imageQw = 0;
     static uint64_t imageHash = 14695981039346656037ull;
+    static int imageIndex = -1;
     State& st = state[pathId & 3];
     for (uint32_t off = 0; off + 16 <= size; off += 16)
     {
@@ -1078,6 +1079,13 @@ void wetrixTraceGsTransfers(uint32_t pathId, const uint8_t* bytes, uint32_t size
             if (st.flg == 2)
             {
                 for (int i = 0; i < 16; ++i) { imageHash ^= bytes[off + i]; imageHash *= 1099511628211ull; }
+                static const char* dumpDir = std::getenv("WETRIX_IMAGE_DUMP");
+                if (dumpDir && imageIndex >= 0 && imageIndex < 4)
+                {
+                    char path[512];
+                    std::snprintf(path, sizeof path, "%s/our-image-%d.bin", dumpDir, imageIndex);
+                    if (FILE* f = std::fopen(path, "ab")) { std::fwrite(bytes + off, 1, 16, f); std::fclose(f); }
+                }
                 if (st.qwLeft == 1 && lines.fetch_add(1) < max)
                     std::fprintf(stderr, "[gs-img] end bytes_so_far=%llu hash=%016llx\n",
                                  (unsigned long long)(imageQw * 16), (unsigned long long)imageHash);
@@ -1099,6 +1107,8 @@ void wetrixTraceGsTransfers(uint32_t pathId, const uint8_t* bytes, uint32_t size
                     std::fprintf(stderr, "[gs-xfer] prev_bytes=%llu prev_hash=%016llx\n",
                                  (unsigned long long)(imageQw * 16), (unsigned long long)imageHash);
                 imageHash = 14695981039346656037ull;
+                if ((lo & 3) == 0 && (trxreg & 0xFFF) != 0)
+                    ++imageIndex;
                 if (lines.fetch_add(1) < max)
                     std::fprintf(stderr, "[gs-xfer] path=%u prev_image_qw=%llu dir=%llu dbp=%llx dbw=%llu dpsm=%llx dsa=%llu,%llu rr=%llux%llu\n",
                                  pathId, (unsigned long long)imageQw, (unsigned long long)(lo & 3),
