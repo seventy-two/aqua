@@ -132,3 +132,8 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
   SyncV model owns). `WETRIX_INTC_TRACE=1` logs deliveries.
 - `ps2xRuntime/src/lib/ps2_memory.cpp`: a GIF/VIF chain transfer with CHCR.TIE ends after a tag
   whose IRQ bit is set, as on hardware; RenderWare ends each queued DMA packet with one.
+- `ps2xRuntime/src/lib/ps2_runtime.cpp`, `gate3_temporal_runtime.inc`: DMAC completion interrupts are
+  queued and delivered at the next full checkpoint (or idle step) where the guest can take INT1
+  (Status IE, EIE, IM3; not EXL/ERL), not synchronously inside the register write that started the
+  transfer. Found against a reference PCSX2 trace: RenderWare's kick records its packet in flight
+  after the CHCR write.

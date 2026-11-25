@@ -660,6 +660,18 @@ void PS2Runtime::gate3CheckpointAllV1(R5900Context* ctx) {
 void PS2Runtime::gate3TemporalCheckpointV1(R5900Context* ctx) {
     if(!gate3QuietTemporalV1(ctx,rrv::guest_time::context_id))gate3FullTemporalV1(ctx);
 }
+// Wetrix fork: deliver deferred DMAC completions once the guest context can take INT1
+// (Status IE, EIE and IM3 set, EXL and ERL clear), in order.
+static void wetrixDrainDeferredDmac(PS2Runtime* runtime,uint8_t* rdram,R5900Context* ctx){
+    constexpr uint32_t kNeed=1u|(1u<<11)|(1u<<16), kBlock=(1u<<1)|(1u<<2);
+    while(ctx && (ctx->cop0_status&kNeed)==kNeed && !(ctx->cop0_status&kBlock)){
+        uint32_t cause;
+        { std::lock_guard<std::mutex> lock(g_wetrixDeferredDmacMutex);
+          if(g_wetrixDeferredDmac.empty())return;
+          cause=g_wetrixDeferredDmac.front();g_wetrixDeferredDmac.pop_front(); }
+        ps2_syscalls::dispatchDmacHandlersForCause(rdram,runtime,cause);
+    }
+}
 void PS2Runtime::gate3FullTemporalV1(R5900Context* ctx) {
     if(auto& d=gate3DiagV1();d.trace){++d.checkpoints;
         gate3MixV1(d.pcHash,(uint64_t(ctx->pc)<<32)|uint32_t(uint32_t(rrv::guest_time::context_id)));}
@@ -672,6 +684,7 @@ void PS2Runtime::gate3FullTemporalV1(R5900Context* ctx) {
         gate3ServiceAdmissionsV1(ctx);
         ps2_syscalls::gate3DeliverTemporal(m_memory.getRDRAM(),ctx,this);
     }
+    wetrixDrainDeferredDmac(this,m_memory.getRDRAM(),ctx);
     gate3ResolveTimedWaitsV1();
     gate3WatchSampleV1(this,ctx,"checkpoint");
     gate3ArmQuietV1(ctx);
@@ -716,6 +729,7 @@ void PS2Runtime::gate3IdleV1(){
         gate3HardwareV1();
         gate3ServiceAdmissionsV1(gate3WaitContexts.at(this));
         ps2_syscalls::gate3DeliverTemporal(m_memory.getRDRAM(),gate3WaitContexts.at(this),this);
+        wetrixDrainDeferredDmac(this,m_memory.getRDRAM(),gate3WaitContexts.at(this));
         gate3ResolveTimedWaitsV1();
         if(gate3Scheduler.hasRunnable())break;
         // Guest work above (callback tails, a same-cycle timer write) can leave

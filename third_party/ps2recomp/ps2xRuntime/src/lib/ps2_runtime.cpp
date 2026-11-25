@@ -43,6 +43,13 @@
 #include <sstream>
 #include <stdexcept>
 
+#include <deque>
+// Wetrix fork: DMAC completion interrupts waiting for the guest to enable interrupts (see the
+// DMAC completion callback and gate3FullTemporalV1).
+static std::mutex g_wetrixDeferredDmacMutex;
+static std::deque<uint32_t> g_wetrixDeferredDmac;
+
+
 namespace ps2_stubs
 {
     void resetSifState();
@@ -958,8 +965,17 @@ bool PS2Runtime::syncCoreSubsystems()
                                                 m_memory.getVU1Data(), PS2_VU1_DATA_SIZE,
                                                 m_gs, &m_memory, itop, 65536, top); });
     m_memory.setDmacCompletionCallback([this](uint32_t cause)
-                                       { ps2_syscalls::dispatchDmacHandlersForCause(
-                                             m_memory.getRDRAM(), this, cause); });
+                                       {
+                                           // Wetrix fork: a DMAC completion interrupt is taken when the guest
+                                           // can take it (gate3FullTemporalV1), not inside the register write
+                                           // that started the transfer. RenderWare's kick writes CHCR and only
+                                           // then records the packet in flight; a handler run inside the write
+                                           // saw nothing in flight and never retired the packet.
+                                           std::lock_guard<std::mutex> lock(g_wetrixDeferredDmacMutex);
+                                           g_wetrixDeferredDmac.push_back(cause);
+                                           m_gate3QuietV1.armed = false;
+                                           rrv::guest_time::QuietBump();
+                                       });
     m_iop.init(rdram);
     m_iop.reset();
     m_vu1.reset();
