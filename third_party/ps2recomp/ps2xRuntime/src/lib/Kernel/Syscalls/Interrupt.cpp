@@ -45,7 +45,13 @@ void gate3DeliverTemporal(uint8_t* rdram,R5900Context* ctx,PS2Runtime* runtime) 
         const auto& a=alarm->second;
         runtime->gate3RunCallbackV1(ctx,a.handler,a.gp,alarm->first,a.ticks,a.arg,false,1);
     }
-    if(!intc.InterruptEligible(ctx->cop0_status))return;
+    if(!intc.InterruptEligible(ctx->cop0_status)){
+        static const bool trace=[]{const char* v=std::getenv("WETRIX_INTC_TRACE");return v&&v[0]=='1';}();
+        static std::atomic<uint32_t> blocked{0};
+        if(trace && (intc.Read().pending) && blocked.fetch_add(1)<20)
+            std::fprintf(stderr,"[intc] pending=%08x not eligible: status=%08x\n",intc.Read().pending,ctx->cop0_status);
+        return;
+    }
     if(intc.ReadStat()&2)owner.timers().latch_holds_on_eligible_sbus_intc_exception_at(owner.now());
     std::vector<IrqHandlerInfo> handlers;
     const uint32_t pending=intc.Read().pending;
@@ -61,6 +67,13 @@ void gate3DeliverTemporal(uint8_t* rdram,R5900Context* ctx,PS2Runtime* runtime) 
         if(entry.cause!=previousCause){
             if(!intc.InterruptEligible(ctx->cop0_status) || !(intc.Read().pending&(1u<<entry.cause)))continue;
             previousCause=entry.cause;
+        }
+        { // Wetrix fork: WETRIX_INTC_TRACE=1 logs every 60th INTC handler delivery (and the first 20).
+            static const bool trace=[]{const char* v=std::getenv("WETRIX_INTC_TRACE");return v&&v[0]=='1';}();
+            static std::atomic<uint64_t> n{0};
+            const uint64_t k=n.fetch_add(1,std::memory_order_relaxed);
+            if(trace&&(k<20||k%60==0))std::fprintf(stderr,"[intc] #%llu cause=%u handler=%08x status=%08x\n",
+                (unsigned long long)k,entry.cause,entry.handler,ctx->cop0_status);
         }
         runtime->gate3RunCallbackV1(ctx,entry.handler,entry.gp,entry.cause,entry.arg,0,true);
         if(runtime->gate3AtCutV1())return;
