@@ -122,8 +122,22 @@ def gap_starts(elf: bytes, ranges: list[tuple[int, int]]) -> list[int]:
     return found
 
 
+def writes_register(word: int, reg: int) -> bool:
+    """True when the instruction (roughly) writes GPR `reg`: I-type ALU ops and loads write rt,
+    SPECIAL and MMI ops write rd. Good enough to end a lui+addiu search."""
+    op = word >> 26
+    rt, rd = (word >> 16) & 0x1F, (word >> 11) & 0x1F
+    if op in (0x00, 0x1C):  # SPECIAL, MMI
+        return rd == reg
+    if op in (0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x18, 0x19) or 0x20 <= op <= 0x27 or op in (0x1A, 0x1B, 0x1E, 0x37):
+        return rt == reg
+    return op == 0x03 and reg == 31  # JAL writes ra
+
+
 def built_code_addresses(elf: bytes) -> set[int]:
-    """Code addresses the game builds in a register (lui + addiu/ori on the same register)."""
+    """Code addresses the game builds in a register: lui, then addiu/ori from that register within
+    24 instructions (RenderWare batches several lui's before their addiu's), unless something else
+    writes the register in between."""
     text_addr, words = text_words(elf)
     text_end = text_addr + 4 * len(words)
     found = set()
@@ -131,7 +145,7 @@ def built_code_addresses(elf: bytes) -> set[int]:
         if word >> 26 != 0x0F:  # LUI
             continue
         rt, high = (word >> 16) & 0x1F, (word & 0xFFFF) << 16
-        for nxt in words[i + 1:i + 6]:
+        for nxt in words[i + 1:i + 25]:
             op = nxt >> 26
             if op in (0x09, 0x0D) and (nxt >> 21) & 0x1F == rt:  # ADDIU / ORI from that register
                 low = nxt & 0xFFFF
@@ -140,6 +154,10 @@ def built_code_addresses(elf: bytes) -> set[int]:
                 addr = (high + low) & 0xFFFFFFFF
                 if text_addr <= addr < text_end and addr % 4 == 0:
                     found.add(addr)
+                if (nxt >> 16) & 0x1F == rt:
+                    break  # the register itself was replaced by the sum
+                continue
+            if writes_register(nxt, rt):
                 break
     return found
 
