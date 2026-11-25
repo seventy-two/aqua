@@ -65,6 +65,17 @@ static void patch_sceSpu2Remote(uint8_t*, R5900Context* ctx, PS2Runtime* runtime
     ctx->pc = GPR_U32(ctx, 31); // jr $ra
 }
 
+// ── Movies: skipped until MPEG/IPU decoding exists ───────────────────────
+// 0x14F740 plays a PSS movie (the boot sequence calls it with cdrom0:\USR\RW.PSS;1, the RenderWare
+// logo). The runtime's libmpeg stand-ins never report the end of a stream, so the game waited for the
+// movie forever. Until movies are decoded, return at once. WETRIX_MOVIES=1 keeps the original.
+namespace wetrix { constexpr uint32_t kPlayMovie = 0x0014F740u; } // SLUS_201.62
+static void patch_playMovie(uint8_t*, R5900Context* ctx, PS2Runtime* runtime) {
+    runtime->gate3ChargeNamedHleV1(ctx, "patch:playMovie");
+    SET_GPR_S32(ctx, 2, 0);
+    ctx->pc = GPR_U32(ctx, 31); // jr $ra
+}
+
 // ── Library-import stubs (from Fukami) ────────────────────────────────────
 // The recompiler emits C++ bodies for rrv.toml `stubs` but not `untracked_stubs`.
 // We bind the missing ones to their ps2_stubs:: handlers at runtime.  The raw
@@ -364,6 +375,9 @@ void registerPatches(PS2Runtime& runtime)
     // (sceGsSetDefDispEnv, sceGsPutDispEnv, sceGsSetDefDBuffDc, sceGsSwapDBuffDc) run the game's own
     // libgraph code, which writes PMODE every frame (scripts/wetrix_generate.py, UNSTUBBED_SDK_FUNCTIONS).
     runtime.registerFunction(wetrix::sdk::k_sceGsResetGraph, patch_sceGsResetGraph);
+
+    if (const char* e = std::getenv("WETRIX_MOVIES"); !(e && e[0] == '1'))
+        runtime.registerFunction(wetrix::kPlayMovie, patch_playMovie);
 
     // sceSpu2Remote: the sound driver stand-in (see above).
     runtime.registerFunction(wetrix::sdk::k_sceSpu2Remote, patch_sceSpu2Remote);
