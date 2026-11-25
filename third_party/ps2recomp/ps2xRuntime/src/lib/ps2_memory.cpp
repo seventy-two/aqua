@@ -1335,6 +1335,16 @@ void PS2Memory::write64(uint32_t address, uint64_t value)
     if (isGsPrivReg(address))
     {
         rrv::guest_time::QuietBump();
+        { // Wetrix: WETRIX_GS_PRIV_TRACE=1 logs each 64-bit DISPFB/DISPLAY write whose value changes
+            static const bool trace = [] { const char *v = std::getenv("WETRIX_GS_PRIV_TRACE"); return v && v[0] == '1'; }();
+            static uint64_t last[4] = {~0ull, ~0ull, ~0ull, ~0ull};
+            const uint32_t off = (address - PS2_GS_PRIV_REG_BASE) & ~0x7u;
+            if (trace && off >= 0x70 && off <= 0xA0 && last[(off - 0x70) / 0x10] != value)
+            {
+                last[(off - 0x70) / 0x10] = value;
+                std::fprintf(stderr, "[gs-priv64] %08x <- %016llx\n", address, (unsigned long long)value);
+            }
+        }
         uint64_t *reg = gsRegPtr(gs_regs, address);
         if (reg)
         {
