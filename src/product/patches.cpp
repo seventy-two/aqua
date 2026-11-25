@@ -52,6 +52,15 @@ static void patch_sceGsPutDispEnv(uint8_t* rdram, R5900Context* ctx, PS2Runtime*
     ctx->pc = GPR_U32(ctx, 31); // jr $ra
 }
 
+// sceGsSwapDBuffDc, RenderWare's buffer flip, applies the display environment the same way, PMODE 0
+// included, on every frame.
+static void patch_sceGsSwapDBuffDc(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
+    runtime->gate3ChargeNamedHleV1(ctx, "ps2_stubs::sceGsSwapDBuffDc");
+    ps2_stubs::sceGsSwapDBuffDc(rdram, ctx, runtime);
+    if (runtime) wetrixEnablePmodeCrt(*runtime);
+    ctx->pc = GPR_U32(ctx, 31); // jr $ra
+}
+
 // ── Library-import stubs (from Fukami) ────────────────────────────────────
 // The recompiler emits C++ bodies for rrv.toml `stubs` but not `untracked_stubs`.
 // We bind the missing ones to their ps2_stubs:: handlers at runtime.  The raw
@@ -327,9 +336,10 @@ void registerPatches(PS2Runtime& runtime)
     runtime.gate3BindUnqualifiedIntcHandlerPolicyV1();
     runtime.gate3BindUnqualifiedAlarmPolicyV1();
 
-    // sceGsResetGraph / sceGsPutDispEnv: keep a read circuit enabled (see above).
+    // sceGsResetGraph / sceGsPutDispEnv / sceGsSwapDBuffDc: keep a read circuit enabled (see above).
     runtime.registerFunction(wetrix::sdk::k_sceGsResetGraph, patch_sceGsResetGraph);
     runtime.registerFunction(wetrix::sdk::k_sceGsPutDispEnv, patch_sceGsPutDispEnv);
+    runtime.registerFunction(wetrix::sdk::k_sceGsSwapDBuffDc, patch_sceGsSwapDBuffDc);
 
     if (const char* e = std::getenv("RRV_RR5_NATIVE_HOT"); e && e[0] && e[0] != '0')
         rrv_native::registerAll(runtime);

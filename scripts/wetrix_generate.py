@@ -40,7 +40,7 @@ WETRIX_ELF_SHA256 = "3e33e4cbefe0ef3aa809965eb24c924d9181714db1fd3964cd2ebf03366
 LOW_PRIORITY = ["nice", "-n", "19"]
 # SDK functions src/product/patches.cpp overrides; their addresses come from the analyzer's stub list
 # and go to generated/rr5/native/wetrix_sdk_addrs.h.
-PATCHED_SDK_FUNCTIONS = ("sceGsResetGraph", "sceGsPutDispEnv")
+PATCHED_SDK_FUNCTIONS = ("sceGsResetGraph", "sceGsPutDispEnv", "sceGsSwapDBuffDc")
 
 DATA_SECTIONS = {".data", ".rodata", ".sdata", ".lit4", ".vudata"}
 
@@ -260,6 +260,26 @@ def file_entries(directory: Path) -> list[dict]:
             for p in sorted(directory.iterdir()) if p.is_file()]
 
 
+def file_times(root: Path) -> dict[str, tuple[str, int]]:
+    """{relative path: (sha256, mtime_ns)} of every file under root (empty when it doesn't exist)."""
+    if not root.exists():
+        return {}
+    return {str(p.relative_to(root)): (sha256(p), p.stat().st_mtime_ns) for p in root.rglob("*") if p.is_file()}
+
+
+def restore_times(root: Path, previous: dict[str, tuple[str, int]]) -> int:
+    """Give files whose content is unchanged their previous mtime, so ninja doesn't rebuild them."""
+    kept = 0
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        old = previous.get(str(path.relative_to(root)))
+        if old and old[0] == sha256(path):
+            os.utime(path, ns=(old[1], old[1]))
+            kept += 1
+    return kept
+
+
 def smallest_leaf(output: Path) -> int:
     """Address of the smallest generated function that calls nothing (a harmless native placeholder)."""
     calls = re.compile(r"lookupFunction|dispatchGuestBranch|ps2_stubs::|ps2_syscalls::|\bsub_[0-9A-F]{8}_0x[0-9a-f]+\(rdram")
@@ -388,6 +408,7 @@ def main() -> int:
     derive_legacy_stubs(stage / "output/ps2_recompiled_stubs.h", stage / "legacy-stubs/ps2_recompiled_stubs.h")
     (stage / "vu").mkdir()
     (stage / "native").mkdir()
+    previous = file_times(GEN)
     if GEN.exists():
         shutil.rmtree(GEN)
     stage.rename(GEN)
@@ -401,6 +422,8 @@ def main() -> int:
                         "--output", GEN / "native", f"0x{smallest_leaf(GEN / 'output'):x}"])
     write_sdk_addresses(config, GEN / "native/wetrix_sdk_addrs.h")
 
+    kept = restore_times(GEN, previous)
+    say(f"{kept} unchanged files keep their timestamps (an incremental build recompiles only the rest)")
     sys.path.insert(0, str(ROOT / "scripts"))
     import verify_owned_source  # noqa: PLC0415
     summary = verify_owned_source.verify(ROOT)
