@@ -1043,6 +1043,7 @@ void wetrixTraceGsTransfers(uint32_t pathId, const uint8_t* bytes, uint32_t size
     struct State { uint32_t flg = 0, nreg = 0, loopsLeft = 0, regIndex = 0; uint64_t regs = 0; uint64_t qwLeft = 0; };
     static State state[4];
     static uint64_t bitbltbuf = 0, trxpos = 0, trxreg = 0, imageQw = 0;
+    static uint64_t imageHash = 14695981039346656037ull;
     State& st = state[pathId & 3];
     for (uint32_t off = 0; off + 16 <= size; off += 16)
     {
@@ -1072,7 +1073,13 @@ void wetrixTraceGsTransfers(uint32_t pathId, const uint8_t* bytes, uint32_t size
             }
             continue;
         }
-        if (st.qwLeft) { --st.qwLeft; continue; }
+        if (st.qwLeft)
+        {
+            if (st.flg == 2)
+                for (int i = 0; i < 16; ++i) { imageHash ^= bytes[off + i]; imageHash *= 1099511628211ull; }
+            --st.qwLeft;
+            continue;
+        }
         // PACKED data qword
         const uint32_t desc = uint32_t((st.regs >> (4 * st.regIndex)) & 0xF);
         if (desc == 0xE) // A+D
@@ -1083,6 +1090,10 @@ void wetrixTraceGsTransfers(uint32_t pathId, const uint8_t* bytes, uint32_t size
             case 0x51: trxpos = lo; break;
             case 0x52: trxreg = lo; break;
             case 0x53:
+                if (lines.fetch_add(1) < max)
+                    std::fprintf(stderr, "[gs-xfer] prev_bytes=%llu prev_hash=%016llx\n",
+                                 (unsigned long long)(imageQw * 16), (unsigned long long)imageHash);
+                imageHash = 14695981039346656037ull;
                 if (lines.fetch_add(1) < max)
                     std::fprintf(stderr, "[gs-xfer] path=%u prev_image_qw=%llu dir=%llu dbp=%llx dbw=%llu dpsm=%llx dsa=%llu,%llu rr=%llux%llu\n",
                                  pathId, (unsigned long long)imageQw, (unsigned long long)(lo & 3),
