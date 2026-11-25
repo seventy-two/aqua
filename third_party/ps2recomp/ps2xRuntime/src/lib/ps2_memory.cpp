@@ -1953,6 +1953,8 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                     };
 
                     int tagsProcessed = 0;
+                    uint32_t wetrixLastTagUpper = 0u; // Wetrix fork: CHCR.TAG after the chain
+                    bool wetrixAnyTag = false;
 
                     // RRV_VIF0_CHAIN_DIAG=1 — one line per VIF0 chain kick
                     // (default off). The libdma path is HLE'd (ps2_stubs::
@@ -2020,6 +2022,8 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                         const bool irq = ((tag >> 31) & 0x1ull) != 0ull;
                         uint32_t addr = static_cast<uint32_t>((tag >> 32) & 0x7FFFFFFF);
                         ++tagsProcessed;
+                        wetrixLastTagUpper = static_cast<uint32_t>(tag) & 0xFFFF0000u;
+                        wetrixAnyTag = true;
 
                         if (vif0Diag && vif0FirstId == 0xFFFFFFFFu)
                         {
@@ -2525,6 +2529,11 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                     m_ioRegisters[channelBase + 0x40] = asr0;
                     m_ioRegisters[channelBase + 0x50] = asr1;
                     chcr = (chcr & ~(0x3u << 4)) | ((asp & 0x3u) << 4);
+                    // Wetrix fork: as on hardware (and PCSX2's DMACh::unsafeTransfer), CHCR bits 31:16
+                    // hold the upper half of the last tag fetched. RenderWare's DMA completion handler
+                    // reads them (END, or IRQ set) to decide that a packet finished and kick the next.
+                    if (wetrixAnyTag)
+                        chcr = (chcr & 0xFFFFu) | wetrixLastTagUpper;
                     m_ioRegisters[channelBase + 0x00] = chcr;
 
                     // RRV_SHADOW_DMA_DIAG: the car drop-shadow strips are appended to

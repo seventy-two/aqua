@@ -124,3 +124,6 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
 - `ps2xRuntime/src/lib/ps2_runtime.cpp`, `gate3_temporal_runtime.inc`: eight 16 KB callback stacks
   are reserved at the top of the guest heap when the guest sets it up; gate3 callbacks take one
   before falling back to guestMalloc (RenderWare leaves the shared heap without room for one).
+- `ps2xRuntime/src/lib/ps2_memory.cpp`: a GIF/VIF chain transfer leaves the upper half of its last
+  tag in CHCR bits 31:16, as on hardware; RenderWare's DMA handler checks it before kicking the
+  next packet.
