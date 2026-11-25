@@ -361,9 +361,10 @@ namespace ps2_stubs
             return;
         }
 
-        // Generic fallback: keep decode threads alive until a game-specific path
-        // decides to stop playback.
-        setReturnS32(ctx, 0);
+        // Wetrix fork: without a decoder, end the stream once a picture has been served (the guest
+        // shows a blank frame). Keeping decode threads alive until a game-specific path stops playback
+        // left Aqua Aqua waiting on its logo movies forever.
+        setReturnS32(ctx, playback.picturesServed >= 1u ? 1 : 0);
     }
 
     void sceMpegIsRefBuffEmpty(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)

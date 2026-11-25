@@ -142,3 +142,5 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
   it ~12 times per overflow); the quiet checkpoint path arms unless an INTC cause is actually
   deliverable (a VBlank bit left pending by a game that never calls sceGsSyncV kept every checkpoint
   on the full path).
+- `Kernel/Stubs/MPEG.cpp`: without a game-specific compat layout, `sceMpegIsEnd` reports the end of
+  the stream once one picture has been served (no decoder; the movie shows a blank frame).
