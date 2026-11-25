@@ -8,7 +8,8 @@
 # A step is <seconds>:<action>, run in order at that many seconds after launch:
 #   shot          screenshot of the game window -> shot-<seconds>.png
 #   key <name>    tap a key (xdotool names)
-#   hold <name>   hold a key for 0.3 s
+#   hold <name>   hold a key for 0.3 s (WETRIX_HOLD_S); at full speed 0.3 s auto-repeats in
+#                 menus: use WETRIX_HOLD_S=0.1. `key` taps are too short for the game to see.
 # Keyboard pad (src/host/rrv_sdl_presentation.cpp): arrows/WASD, space = Cross, c = Circle,
 # z = Square, x = Triangle, Return = Start, Tab = Select.
 # Extra RRV_* settings can be passed in the environment (they override the defaults below).
@@ -48,7 +49,7 @@ for step in "${steps[@]}"; do
         ffmpeg -loglevel error -y -f x11grab -video_size 1280x960 -i $disp -frames:v 1 "shot-$at.png"
       fi ;;
     key\ *)  [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool key "${action#key }" ;;
-    hold\ *) [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool keydown "${action#hold }"; timeout 0.3 tail -f /dev/null; xdotool keyup "${action#hold }" ;;
+    hold\ *) [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool keydown "${action#hold }"; timeout "${WETRIX_HOLD_S:-0.3}" tail -f /dev/null; xdotool keyup "${action#hold }" ;;
   esac
 done
 wait $game; echo "exit=$?" >> run.log
