@@ -1,3 +1,5 @@
+#include <cstdio>
+#include <cstdlib>
 // SPDX-FileCopyrightText: 2002-2026 PCSX2 Dev Team
 // SPDX-License-Identifier: GPL-3.0+
 // Adapted from PCSX2 fd9d310ccbb6b8b62c976da8886a3c8fd3a10ff3,
@@ -255,6 +257,12 @@ uint16_t EeTimers::read_at(uint64_t cycle, unsigned timer, Register reg) {
 }
 
 void EeTimers::write_at(uint64_t cycle, unsigned timer, Register reg, uint32_t value) {
+    { // Wetrix: WETRIX_TIMER_TRACE=1 logs the first 40 timer register writes
+        static const bool trace = [] { const char* v = std::getenv("WETRIX_TIMER_TRACE"); return v && v[0] == '1'; }();
+        static int n = 0;
+        if (trace && n++ < 40)
+            std::fprintf(stderr, "[timer] cyc=%llu t%u reg=%d value=%x\n", (unsigned long long)cycle, timer, int(reg), value);
+    }
     advance_to(cycle);
     Counter& c = at(counters_, timer);
     if (reg == Register::Hold && timer >= 2)
