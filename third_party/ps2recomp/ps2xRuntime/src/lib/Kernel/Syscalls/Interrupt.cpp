@@ -37,6 +37,19 @@ void gate3RetireCallback(int id, PS2Runtime* runtime) {
     gate3Cancel(id,runtime,true);
     std::lock_guard lock(g_thread_map_mutex);g_threads.erase(id);
 }
+// Wetrix fork: the VBlank generation (owner.starts()) each VBlank cause's handlers were last delivered for.
+static uint64_t s_lastVblankDelivery[2]={UINT64_MAX,UINT64_MAX};
+// Pending INTC causes that a full checkpoint could deliver: an enabled guest handler exists, and for
+// VBlank start/end it has not run for this VBlank yet. Used to arm the quiet checkpoint path, which
+// otherwise never armed once a VBlank bit stayed pending (RenderWare never calls sceGsSyncV).
+uint32_t wetrixDeliverableIntc(uint32_t pending,uint64_t starts){
+    uint32_t handled=0;
+    { std::lock_guard lock(g_irq_handler_mutex);
+      for(const auto& [id,entry]:g_intcHandlers)if(entry.enabled && entry.handler && entry.cause<32)handled|=1u<<entry.cause; }
+    uint32_t out=pending&handled;
+    for(uint32_t c=2;c<=3;++c)if(s_lastVblankDelivery[c-2]==starts)out&=~(1u<<c);
+    return out;
+}
 void gate3DeliverTemporal(uint8_t* rdram,R5900Context* ctx,PS2Runtime* runtime) {
     auto& owner=runtime->gate3TemporalV1();
     auto& intc=owner.intc();
@@ -58,7 +71,6 @@ void gate3DeliverTemporal(uint8_t* rdram,R5900Context* ctx,PS2Runtime* runtime) 
     { std::lock_guard lock(g_irq_handler_mutex);
       // Wetrix fork: VBlank start/end stay pending (the SyncV model owns their acknowledge), so a
       // guest handler for them is delivered once per VBlank (owner.starts()), not at every checkpoint.
-      static uint64_t s_lastVblankDelivery[2]={UINT64_MAX,UINT64_MAX};
       for(const auto& [id,entry]:g_intcHandlers)
         if(entry.enabled && entry.handler && entry.cause<32 && (pending&(1u<<entry.cause))){
             if((entry.cause==2u||entry.cause==3u) && s_lastVblankDelivery[entry.cause-2u]==owner.starts())continue;

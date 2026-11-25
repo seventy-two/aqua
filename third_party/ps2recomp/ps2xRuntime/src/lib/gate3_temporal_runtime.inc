@@ -8,6 +8,7 @@
 #endif
 namespace ps2_syscalls {
     void gate3DeliverTemporal(uint8_t*, R5900Context*, PS2Runtime*);
+    uint32_t wetrixDeliverableIntc(uint32_t pending, uint64_t starts);
     void gate3RetireCallback(int, PS2Runtime*);
     void gate3PublishTemporal(uint64_t,bool);
     bool gate3HasTemporalWake(R5900Context*, PS2Runtime*);
@@ -713,7 +714,8 @@ void PS2Runtime::gate3ArmQuietV1(R5900Context* ctx) {
     if(owner.HasReadyAlarms())return;
     if(m_gate3NextCdCallbackV1<m_gate3CdReadyV1.size() &&
        m_gate3CdReadyV1[m_gate3NextCdCallbackV1].start<=owner.starts())return;
-    if(intc.InterruptEligible(ctx->cop0_status) && (intc.Read().pending || (intc.ReadStat()&2)))return;
+    if(intc.InterruptEligible(ctx->cop0_status) &&
+       (ps2_syscalls::wetrixDeliverableIntc(intc.Read().pending,owner.starts()) || (intc.ReadStat()&2)))return;
     if((gs.csr & ~(gs.imr>>8) & 0x1fu)!=0)return;
     if(gs.csr!=((gs.csr&~uint64_t(0x2008))|owner.csr()))return;
     q.ctx=ctx; q.context=rrv::guest_time::context_id; q.cop0=ctx->cop0_status;

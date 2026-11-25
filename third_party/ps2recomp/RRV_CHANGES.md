@@ -137,3 +137,8 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
   (Status IE, EIE, IM3; not EXL/ERL), not synchronously inside the register write that started the
   transfer. Found against a reference PCSX2 trace: RenderWare's kick records its packet in flight
   after the CHCR write.
+- `Interrupt.cpp`, `gate3_temporal_runtime.inc`: guest VBlank INTC handlers run once per VBlank; INTC
+  causes are acknowledged again after their handlers (a timer line re-asserted during its handler ran
+  it ~12 times per overflow); the quiet checkpoint path arms unless an INTC cause is actually
+  deliverable (a VBlank bit left pending by a game that never calls sceGsSyncV kept every checkpoint
+  on the full path).
