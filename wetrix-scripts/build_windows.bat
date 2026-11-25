@@ -1,0 +1,49 @@
+@echo off
+rem Build the Windows x86-64 Wetrix product from a clone of this repository on a Windows drive.
+rem
+rem Needs: Visual Studio 2022 (C++ workload: vcvars64, its CMake and Ninja), LLVM (clang-cl, lld-link) in
+rem C:\Program Files\LLVM, Git and Python 3.10+. The clone also needs, copied in (both ignored by git):
+rem   generated\               the game code from scripts\wetrix_generate.py (never commit or share it)
+rem   build-deps\pcsx2-2.8.2\  the pinned PCSX2 checkout (scripts\prepare_dependencies.py --prepare)
+rem Run it with the low-priority launcher (4 cores, below-normal priority), from the clone's folder:
+rem   powershell -File %TEMP%\lowbuild.ps1 -dir E:\wetrix2      (runs build.bat; this file is copied there)
+rem Output: local\app\...\Fukami\Fukami.exe; the log is build.log.
+setlocal
+cd /d "%~dp0"
+if not exist scripts\build_product_runtime.py cd ..
+set ROOT=%CD%
+call "C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Auxiliary\Build\vcvars64.bat" >nul || goto :fail
+set "PATH=C:\Program Files\LLVM\bin;%PATH%"
+rem The PCSX2 checkout and this clone may be owned by another user (copied from WSL).
+set GIT_CONFIG_COUNT=1
+set GIT_CONFIG_KEY_0=safe.directory
+set GIT_CONFIG_VALUE_0=*
+set JOBS=4
+
+echo == SDL
+python scripts\prepare_sdl.py --prepare --jobs %JOBS% || goto :fail
+
+echo == PCSX2 dependencies
+python scripts\build_pcsx2_windows_deps.py || goto :fail
+
+echo == GS bridge
+set "PCSX2_SOURCE_DIR=%ROOT%\build-deps\pcsx2-2.8.2"
+set "PCSX2_GS_BRIDGE_BUILD_DIR=%ROOT%\build\win-bridge"
+set CMAKE_BUILD_TYPE=Release
+if not exist "%PCSX2_GS_BRIDGE_BUILD_DIR%\rrv-pcsx2-gs-bridge-manifest.json" (
+    python scripts\build_pcsx2_gs_bridge.py --jobs %JOBS% || goto :fail
+)
+
+echo == product
+python scripts\build_product_runtime.py --build-root "%ROOT%\build\win-product" ^
+    --bridge-manifest "%PCSX2_GS_BRIDGE_BUILD_DIR%\rrv-pcsx2-gs-bridge-manifest.json" ^
+    --pcsx2-spu2-source "%ROOT%\build-deps\pcsx2-2.8.2" --parallel %JOBS% --incremental || goto :fail
+
+echo == package
+python scripts\package_fukami_windows.py --build "%ROOT%\build\win-product" --output "%ROOT%\local\app" || goto :fail
+echo == done
+exit /b 0
+
+:fail
+echo == FAILED
+exit /b 1
