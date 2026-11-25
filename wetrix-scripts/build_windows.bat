@@ -39,12 +39,12 @@ if not exist "%PCSX2_GS_BRIDGE_BUILD_DIR%\rrv-pcsx2-gs-bridge-manifest.json" (
 )
 
 echo == product
-python scripts\build_product_runtime.py --build-root "%ROOT%\build\win-product" ^
+python scripts\build_product_runtime.py --build-root "%ROOT%\build-product-win" ^
     --bridge-manifest "%PCSX2_GS_BRIDGE_BUILD_DIR%\rrv-pcsx2-gs-bridge-manifest.json" ^
     --pcsx2-spu2-source "%ROOT%\build-deps\pcsx2-2.8.2" --parallel %JOBS% --incremental || goto :fail
 
 echo == package
-python scripts\package_fukami_windows.py --build "%ROOT%\build\win-product" --output "%ROOT%\local\app" || goto :fail
+python scripts\package_fukami_windows.py --build "%ROOT%\build-product-win" --output "%ROOT%\local\app" || goto :fail
 echo == done
 exit /b 0
 
