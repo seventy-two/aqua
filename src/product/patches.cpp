@@ -368,6 +368,32 @@ void registerPatches(PS2Runtime& runtime)
 {
     { const char* trace = std::getenv("RRV_GATE3_SEMANTIC_TRACE"); runtime.gate3SetCdDigestV1(trace && trace[0]); }
 
+    // WETRIX_WATCH=<hex addr>,...: print the 32-bit word (and as float) at each address every 5 s.
+    if (const char* spec = std::getenv("WETRIX_WATCH"); spec && spec[0]) {
+        static std::vector<uint32_t> addrs;
+        for (const char* p = spec; *p;) {
+            char* end = nullptr;
+            const uint32_t a = static_cast<uint32_t>(std::strtoul(p, &end, 16));
+            if (end == p) break;
+            addrs.push_back(a);
+            p = (*end == ',') ? end + 1 : end;
+        }
+        static PS2Runtime* rtw = &runtime;
+        std::thread([] {
+            for (int t = 5;; t += 5) {
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+                std::fprintf(stderr, "[watch] t=%d", t);
+                for (const uint32_t a : addrs) {
+                    uint32_t w = 0;
+                    if (const uint8_t* p = getConstMemPtr(rtw->memory().getRDRAM(), a)) std::memcpy(&w, p, 4);
+                    float f; std::memcpy(&f, &w, 4);
+                    std::fprintf(stderr, " %08x=%08x(%.2f)", a, w, f);
+                }
+                std::fputc('\n', stderr);
+            }
+        }).detach();
+    }
+
     // WETRIX_QUIET_STATS=1: how many instruction checkpoints took the quiet fast path, every 10 s.
     if (const char* e = std::getenv("WETRIX_QUIET_STATS"); e && e[0] == '1') {
         static PS2Runtime* rt = &runtime;
