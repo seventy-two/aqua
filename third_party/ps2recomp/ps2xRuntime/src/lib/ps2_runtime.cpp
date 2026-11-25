@@ -272,6 +272,12 @@ namespace
                               ((exceptionCode << 2) & COP0_CAUSE_EXCCODE_MASK);
         }
 
+        {   // Wetrix fork: WETRIX_INTC_TRACE=1 logs guest exceptions (first 40).
+            static const bool trace = [] { const char *v = std::getenv("WETRIX_INTC_TRACE"); return v && v[0] == '1'; }();
+            static std::atomic<uint32_t> n{0};
+            if (trace && n.fetch_add(1) < 40u)
+                std::fprintf(stderr, "[exception] code=%u epc=%08x status=%08x\n", exceptionCode, ctx->cop0_epc, ctx->cop0_status);
+        }
         ctx->cop0_status |= COP0_STATUS_EXL;
         ctx->pc = selectExceptionVector(ctx, tlbRefill);
         ctx->in_delay_slot = false;
