@@ -664,6 +664,10 @@ void PS2Runtime::gate3TemporalCheckpointV1(R5900Context* ctx) {
 // (Status IE, EIE and IM3 set, EXL and ERL clear), in order.
 static void wetrixDrainDeferredDmac(PS2Runtime* runtime,uint8_t* rdram,R5900Context* ctx){
     constexpr uint32_t kNeed=1u|(1u<<11)|(1u<<16), kBlock=(1u<<1)|(1u<<2);
+    { static const bool trace=[]{const char* v=std::getenv("WETRIX_INTC_TRACE");return v&&v[0]=='1';}();
+      static std::atomic<uint32_t> n{0};
+      if(trace){ size_t q; { std::lock_guard<std::mutex> lock(g_wetrixDeferredDmacMutex); q=g_wetrixDeferredDmac.size(); }
+        if(q && n.fetch_add(1)<60) std::fprintf(stderr,"[dmac-defer] queued=%zu status=%08x pc=%08x\n",q,ctx?ctx->cop0_status:0u,ctx?ctx->pc:0u); } }
     while(ctx && (ctx->cop0_status&kNeed)==kNeed && !(ctx->cop0_status&kBlock)){
         uint32_t cause;
         { std::lock_guard<std::mutex> lock(g_wetrixDeferredDmacMutex);
