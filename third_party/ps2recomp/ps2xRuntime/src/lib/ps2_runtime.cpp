@@ -959,6 +959,27 @@ bool PS2Runtime::syncCoreSubsystems()
     gate4ConfigureOwnerStreamV1();
     m_memory.setVu1MscalCallback([this](uint32_t startPC, uint32_t itop, uint32_t top)
                                  {
+                                     { // Wetrix: WETRIX_VU1_AFTER/_PC/_DUMP, as the reference PCSX2's hook
+                                         static const long after = [] { const char *v = std::getenv("WETRIX_VU1_AFTER"); return v ? std::atol(v) : -1L; }();
+                                         if (after >= 0)
+                                         {
+                                             static const auto start = std::chrono::steady_clock::now();
+                                             if (std::chrono::steady_clock::now() - start >= std::chrono::seconds(after))
+                                             {
+                                                 static int logged = 0;
+                                                 if (logged++ < 400)
+                                                     std::fprintf(stderr, "[vu1-start] pc=%x\n", startPC);
+                                                 static const long want = [] { const char *v = std::getenv("WETRIX_VU1_PC"); return v ? std::strtol(v, nullptr, 16) : -1L; }();
+                                                 static bool dumped = false;
+                                                 const char *path = std::getenv("WETRIX_VU1_DUMP");
+                                                 if (!dumped && path && want >= 0 && static_cast<long>(startPC) == want)
+                                                 {
+                                                     dumped = true;
+                                                     if (FILE *f = std::fopen(path, "wb")) { std::fwrite(m_memory.getVU1Data(), 1, PS2_VU1_DATA_SIZE, f); std::fclose(f); }
+                                                 }
+                                             }
+                                         }
+                                     }
                                      // RRV_VU1_LEAN: execute() with its per-call switches resolved once.
                                      if (!m_vu1.aotLean(m_memory.getVU1Code(), PS2_VU1_CODE_SIZE,
                                                         m_memory.getVU1Data(), PS2_VU1_DATA_SIZE,
