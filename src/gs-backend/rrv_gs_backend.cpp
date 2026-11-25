@@ -11,6 +11,9 @@
 #include "rrv_gif_guard.h"    // G1 packet-lifetime probe (RRV_GIF_GUARD); default off
 
 #include <algorithm>
+#include <atomic>
+#include <cstdlib>
+#include <cstring>
 #include <array>
 #if defined(__x86_64__) || defined(_M_X64)
 #include <xmmintrin.h>
@@ -1021,6 +1024,74 @@ struct SplitFpControlScope
 };
 } // namespace
 
+
+namespace {
+// Wetrix: WETRIX_GS_XFER_TRACE=1 logs GS image transfers (TRXDIR with BITBLTBUF/TRXPOS/TRXREG, and
+// the IMAGE qwords that follow) as the GIF stream reaches the bridge, to compare with a reference
+// PCSX2. Assumes each submit starts on a GIFtag; first WETRIX_GS_XFER_TRACE_MAX (default 3000) lines.
+void wetrixTraceGsTransfers(uint32_t pathId, const uint8_t* bytes, uint32_t size)
+{
+    static const bool on = [] { const char* v = std::getenv("WETRIX_GS_XFER_TRACE"); return v && v[0] == '1'; }();
+    if (!on || !bytes)
+        return;
+    static const long max = [] { const char* v = std::getenv("WETRIX_GS_XFER_TRACE_MAX"); return v ? std::atol(v) : 3000L; }();
+    static std::atomic<long> lines{0};
+    static uint64_t bitbltbuf = 0, trxpos = 0, trxreg = 0;
+    static uint64_t imageQw = 0;
+    auto line = [&](const char* fmt, auto... args) {
+        if (lines.fetch_add(1) < max) { std::fprintf(stderr, fmt, args...); }
+    };
+    uint32_t off = 0;
+    while (off + 16 <= size)
+    {
+        uint64_t lo, hi;
+        std::memcpy(&lo, bytes + off, 8);
+        std::memcpy(&hi, bytes + off + 8, 8);
+        off += 16;
+        const uint32_t nloop = uint32_t(lo & 0x7FFF);
+        const uint32_t flg = uint32_t((lo >> 58) & 3);
+        uint32_t nreg = uint32_t((lo >> 60) & 0xF);
+        if (nreg == 0) nreg = 16;
+        if (flg == 2) // IMAGE
+        {
+            imageQw += nloop;
+            off += nloop * 16;
+            continue;
+        }
+        if (flg == 0) // PACKED
+        {
+            for (uint32_t loop = 0; loop < nloop; ++loop)
+                for (uint32_t r = 0; r < nreg && off + 16 <= size; ++r, off += 16)
+                {
+                    const uint32_t desc = uint32_t((hi >> (4 * r)) & 0xF);
+                    if (desc != 0xE) continue; // A+D
+                    uint64_t value, addr;
+                    std::memcpy(&value, bytes + off, 8);
+                    std::memcpy(&addr, bytes + off + 8, 8);
+                    switch (addr & 0xFF)
+                    {
+                    case 0x50: bitbltbuf = value; break;
+                    case 0x51: trxpos = value; break;
+                    case 0x52: trxreg = value; break;
+                    case 0x53:
+                        line("[gs-xfer] path=%u prev_image_qw=%llu dir=%llu dbp=%llx dbw=%llu dpsm=%llx dsa=%llu,%llu rr=%llux%llu\n",
+                             pathId, (unsigned long long)imageQw, (unsigned long long)(value & 3),
+                             (unsigned long long)((bitbltbuf >> 32) & 0x3FFF), (unsigned long long)((bitbltbuf >> 48) & 0x3F),
+                             (unsigned long long)((bitbltbuf >> 56) & 0x3F),
+                             (unsigned long long)((trxpos >> 32) & 0x7FF), (unsigned long long)((trxpos >> 48) & 0x7FF),
+                             (unsigned long long)(trxreg & 0xFFF), (unsigned long long)((trxreg >> 32) & 0xFFF));
+                        imageQw = 0;
+                        break;
+                    default: break;
+                    }
+                }
+            continue;
+        }
+        if (flg == 1) { off += ((nloop * nreg + 1) / 2) * 16; continue; } // REGLIST
+    }
+}
+} // namespace
+
 bool Backend::submit(uint32_t pathId, const uint8_t *gifBytes, uint32_t sizeBytes,
                      std::string *error)
 {
@@ -1034,6 +1105,7 @@ bool Backend::submit(uint32_t pathId, const uint8_t *gifBytes, uint32_t sizeByte
     // present path is holding the seam" have entirely different fixes.
     auto cadenceGs = rrv::cadence::gsScope();
     rrv::cadence::noteGifPacket(sizeBytes);
+    wetrixTraceGsTransfers(pathId, gifBytes, sizeBytes);
     rrv::guesttrace::noteGsSubmit(sizeBytes);
     // G1: second observation point, at the seam itself. Comparing this with the
     // arbiter-side check localises a dead buffer to before or after the seam.
