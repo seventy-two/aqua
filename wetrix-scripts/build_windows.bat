@@ -39,6 +39,10 @@ if not exist "%PCSX2_GS_BRIDGE_BUILD_DIR%\rrv-pcsx2-gs-bridge-manifest.json" (
 )
 
 echo == product
+rem SDL 2.32.10 defines _m_prefetch itself for clang under MSVC (guarded by __PRFCHWINTRIN_H); clang 23+ has it
+rem built in and rejects the redefinition. Predefining the guard skips SDL's copy.
+set "CFLAGS=-D__PRFCHWINTRIN_H"
+set "CXXFLAGS=-D__PRFCHWINTRIN_H"
 python scripts\build_product_runtime.py --build-root "%ROOT%\build-product-win" ^
     --bridge-manifest "%PCSX2_GS_BRIDGE_BUILD_DIR%\rrv-pcsx2-gs-bridge-manifest.json" ^
     --pcsx2-spu2-source "%ROOT%\build-deps\pcsx2-2.8.2" --parallel %JOBS% --incremental || goto :fail
