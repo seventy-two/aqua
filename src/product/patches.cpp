@@ -84,6 +84,8 @@ namespace wetrix { constexpr uint32_t kPipeSelect = 0x001B88E8u; } // SLUS_201.6
 static PS2Runtime::RecompiledFunction g_pipeSelectOrig = nullptr;
 static void patch_pipeSelectTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
     static int n = 0;
+    static const bool trace = [] { const char* v = std::getenv("WETRIX_PIPE_TRACE"); return v && v[0] == '1'; }();
+    if (!trace) n = 1000;
     if (n == 0) { // WETRIX_PIPE_DUMP=<path>: EE RAM at the first call
         if (const char* path = std::getenv("WETRIX_PIPE_DUMP"))
             if (FILE* f = std::fopen(path, "wb")) { std::fwrite(rdram, 1, PS2_RAM_SIZE, f); std::fclose(f); }
@@ -95,6 +97,12 @@ static void patch_pipeSelectTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime*
         std::fprintf(stderr, "[pipe-select] a0=%08x", a0);
         for (int i = 0; i < 16; ++i) std::fprintf(stderr, " %08x", w[i]);
         std::fputc('\n', stderr);
+    }
+    // WETRIX_FORCE_NOCLIP=1 (experiment): mark every object fully in view, so the no-clipping
+    // microcode variant is chosen.
+    static const bool noclip = [] { const char* v = std::getenv("WETRIX_FORCE_NOCLIP"); return v && v[0] == '1'; }();
+    if (noclip) {
+        if (uint8_t* p = getMemPtr(rdram, GPR_U32(ctx, 4) + 0x24)) { const uint32_t two = 2; std::memcpy(p, &two, 4); }
     }
     g_pipeSelectOrig(rdram, ctx, runtime);
 }
@@ -429,7 +437,8 @@ void registerPatches(PS2Runtime& runtime)
         for (const uint32_t address : wetrix::kMovieCalls)
             runtime.registerFunction(address, patch_playMovie);
 
-    if (const char* e = std::getenv("WETRIX_PIPE_TRACE"); e && e[0] == '1' && runtime.hasFunction(wetrix::kPipeSelect)) {
+    if (const char* e = std::getenv("WETRIX_PIPE_TRACE"), *f = std::getenv("WETRIX_FORCE_NOCLIP");
+        ((e && e[0] == '1') || (f && f[0] == '1')) && runtime.hasFunction(wetrix::kPipeSelect)) {
         g_pipeSelectOrig = runtime.lookupFunction(wetrix::kPipeSelect);
         runtime.registerFunction(wetrix::kPipeSelect, patch_pipeSelectTrace);
     }
