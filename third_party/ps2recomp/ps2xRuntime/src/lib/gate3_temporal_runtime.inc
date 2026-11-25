@@ -858,7 +858,7 @@ bool PS2Runtime::gate3LazyQuietV1(uint64_t cycle) const {
     const auto& lazy=m_gate3LazyV1; const auto& q=m_gate3QuietV1;
     return lazy.ctx && !lazy.verify && cycle<lazy.until &&
         rrv::guest_time::quiet_generation.load(std::memory_order_relaxed)==lazy.generation &&
-        q.armed && q.ctx==lazy.ctx && q.context==rrv::guest_time::context_id && lazy.ctx->cop0_status==lazy.cop0 &&
+        q.armed && q.ctx==lazy.ctx && q.context==rrv::guest_time::context_id && ((lazy.ctx->cop0_status^lazy.cop0)&lazy.cop0Mask)==0 &&
         (!g_gate8AudioHooksV1.idle || g_gate8AudioHooksV1.idle(const_cast<PS2Runtime*>(this),cycle));
 }
 bool PS2Runtime::gate3PlainMmioQuietV1(uint32_t physical) const {
@@ -971,11 +971,12 @@ void PS2Runtime::gate3ArmLazyV1(R5900Context* ctx) {
     if(!gate3LazyPredicateV1(ctx,rrv::guest_time::context_id,m_gate3ModeledEeCyclesV1))return;
     auto& owner=*m_gate3TemporalV1;
     l.until=owner.quiet_until(); l.now=owner.lazy_now(); l.cop0=ctx->cop0_status;
+    l.cop0Mask=g_wetrixQuietEnableFree ? ~kWetrixEnableBits : ~0u;
     l.generation=generation; l.verify=verify; ++l.arms; l.ctx=ctx;
 }
 void PS2Runtime::gate3LazyStatV1(R5900Context* ctx) {
     auto& l=m_gate3LazyV1; const uint64_t c=m_gate3ModeledEeCyclesV1;
-    const int why=!l.ctx ? 0 : ctx!=l.ctx ? 1 : c>=l.until ? 2 : ctx->cop0_status!=l.cop0 ? 3 : 4;
+    const int why=!l.ctx ? 0 : ctx!=l.ctx ? 1 : c>=l.until ? 2 : ((ctx->cop0_status^l.cop0)&l.cop0Mask)!=0 ? 3 : 4;
     ++l.miss[why];
 }
 void PS2Runtime::gate3LazyVerifyV1(R5900Context* ctx,uint64_t cycles) {

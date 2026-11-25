@@ -1048,7 +1048,7 @@ public:
     {
         const uint64_t cycles = m_gate3ModeledEeCyclesV1;
         auto& lazy = m_gate3LazyV1;
-        if (__builtin_expect(ctx == lazy.ctx && cycles < lazy.until && ctx->cop0_status == lazy.cop0 &&
+        if (__builtin_expect(ctx == lazy.ctx && cycles < lazy.until && ((ctx->cop0_status ^ lazy.cop0) & lazy.cop0Mask) == 0 &&
                              rrv::guest_time::quiet_generation.load(std::memory_order_relaxed) == lazy.generation &&
                              !lazy.verify, true)) {
             *lazy.now = cycles;
@@ -1064,7 +1064,7 @@ public:
             const uint64_t cycles = m_gate3ModeledEeCyclesV1;
             auto& lazy = m_gate3LazyV1;
             if (__builtin_expect(lazy.verify, false) && ctx == lazy.ctx && cycles < lazy.until &&
-                ctx->cop0_status == lazy.cop0 &&
+                ((ctx->cop0_status ^ lazy.cop0) & lazy.cop0Mask) == 0 &&
                 rrv::guest_time::quiet_generation.load(std::memory_order_relaxed) == lazy.generation) {
                 gate3LazyVerifyV1(ctx, cycles);
                 *lazy.now = cycles;
@@ -1094,7 +1094,7 @@ public:
     {
         const auto& lazy = m_gate3LazyV1;
         generation = rrv::guest_time::quiet_generation.load(std::memory_order_relaxed);
-        if (ctx != lazy.ctx || ctx->cop0_status != lazy.cop0 || generation != lazy.generation || lazy.verify)
+        if (ctx != lazy.ctx || ((ctx->cop0_status ^ lazy.cop0) & lazy.cop0Mask) != 0 || generation != lazy.generation || lazy.verify)
             return 0;
         return lazy.until;
     }
@@ -1351,6 +1351,9 @@ private:
         uint64_t until = 0, generation = 0;
         uint64_t* now = nullptr;
         uint32_t cop0 = 0;
+        // Wetrix fork: the Status bits that must still match cop0 (all, unless the window was
+        // armed with nothing deliverable even with interrupts enabled: then IE/EIE/IM may change).
+        uint32_t cop0Mask = ~0u;
         bool verify = false, stats = false;
         uint64_t arms = 0;
         uint64_t miss[5] = {}; // RRV_GATE4_LAZY_STATS: unarmed, context, deadline, cop0, generation
