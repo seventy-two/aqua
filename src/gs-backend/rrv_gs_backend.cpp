@@ -1076,7 +1076,12 @@ void wetrixTraceGsTransfers(uint32_t pathId, const uint8_t* bytes, uint32_t size
         if (st.qwLeft)
         {
             if (st.flg == 2)
+            {
                 for (int i = 0; i < 16; ++i) { imageHash ^= bytes[off + i]; imageHash *= 1099511628211ull; }
+                if (st.qwLeft == 1 && lines.fetch_add(1) < max)
+                    std::fprintf(stderr, "[gs-img] end bytes_so_far=%llu hash=%016llx\n",
+                                 (unsigned long long)(imageQw * 16), (unsigned long long)imageHash);
+            }
             --st.qwLeft;
             continue;
         }
