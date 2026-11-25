@@ -971,6 +971,22 @@ private:
         }
     }
 
+    // SpuGetKeyStatus for the lowest voice in `bits`, with the driver's own encoding (keyStatus
+    // above): 0 off and silent, 1 on and sounding, 2 off but still sounding (release),
+    // 3 on with the envelope at 0. Aqua Aqua frees a voice on 0 or 3.
+    uint32_t keyStatusOf(uint32_t bits)
+    {
+        const int c = core_;
+        for (int v = 0; v < 24; v++)
+            if ((bits >> v) & 1)
+            {
+                const int16_t envx = int16_t(R(C(c) + 0x10 * v + 0xA));
+                const bool on = (keyMask_[c] >> v) & 1;
+                return on ? (envx ? 1u : 3u) : (envx ? 2u : 0u);
+            }
+        return 0;
+    }
+
     // FUN_157c0: read-modify-write of a 24-bit voice mask (lo, hi&0xFF).
     uint32_t reverbVoiceMask(uint32_t on, uint32_t bits, uint32_t lo, uint32_t hi)
     {
@@ -1827,6 +1843,22 @@ private:
             case 0x0001: spuInit(); break;
             case 0x0002: { const uint32_t prev = uint32_t(core_); core_ = int(arg(1) & 1); ret_ = prev; break; }
             case 0x0005: setKey(arg(1), arg(2)); break;
+            // Aqua Aqua (Wetrix fork): libspu2's plain transfer and key-status calls, which RR5
+            // does not use. Its sample banks go up with SetTransferMode, SetTransferStartAddr,
+            // SpuWrite and IsTransferCompleted(WAIT); voices are polled with GetKeyStatus.
+            case 0x000E: { const uint32_t prev = transferMode_; transferMode_ = arg(1) & 1; ret_ = prev; break; } // SpuSetTransferMode
+            case 0x0010: tsaWord_ = arg(1) >> 1; setTsa(tsaWord_); ret_ = arg(1); break; // SpuSetTransferStartAddr
+            case 0x0011: // SpuWrite(iop address, size): DMA from IOP memory at the transfer start address
+            {
+                const uint32_t n = std::min<uint32_t>(arg(2), 0x1FAFF0u);
+                setTsa(tsaWord_);
+                dmaModeAttr();
+                dmaFromIop(arg(1), n);
+                ret_ = n;
+                break;
+            }
+            case 0x0013: ret_ = 1; break; // SpuIsTransferCompleted: the transfer above is already in the core
+            case 0x101C: ret_ = keyStatusOf(arg(1)); break; // SpuGetKeyStatus(voice bit)
             case 0x0006: ret_ = setReverb(arg(1)); break;
             case 0x0008: { const uint32_t e = (arg(1) >> 17) & 0xF; eeaStore_[core_] = e; W(0x33C + C(core_), uint16_t(e)); break; }
             case 0x000A: setReverbDepth(arg(1), arg(2)); break;

@@ -57,7 +57,8 @@ add_dependencies(Fukami rrv-resource-package-producer)
 # driver (src/audio). Only when the build names the pinned PCSX2 source.
 if(RRV_PCSX2_SOURCE_DIR)
     target_sources(Fukami PRIVATE "${CMAKE_SOURCE_DIR}/src/audio/rspu2_driver.cpp"
-        "${CMAKE_SOURCE_DIR}/src/audio/rspu2_glue.cpp")
+        "${CMAKE_SOURCE_DIR}/src/audio/rspu2_glue.cpp"
+        "${CMAKE_SOURCE_DIR}/src/audio/wetrix_bgm.cpp")
     target_link_libraries(Fukami PRIVATE rrv_pcsx2_spu2)
     target_compile_definitions(Fukami PRIVATE RRV_GATE8_SPU2=1)
     message(STATUS "Gate8 audio: PCSX2 SPU2 from ${RRV_PCSX2_SOURCE_DIR}")

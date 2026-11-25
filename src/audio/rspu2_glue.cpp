@@ -20,6 +20,7 @@
 #include "runtime/ps2_memory.h"
 #include "rrv_audio_rate_control.h"
 #include "rspu2_driver.h"
+#include "wetrix_bgm.h"
 
 #include <algorithm>
 #include <atomic>
@@ -174,6 +175,7 @@ size_t jitterPull(void*, float* stereo, size_t frames)
     for (;;)
     {
         const size_t got = s.driver ? s.driver->pullOutput(chunk, 512) : 0;
+        wetrix::bgm::mix(chunk, got); // Aqua Aqua's music, frame for frame with the driver's output
         for (size_t i = 0; i < got; ++i)
         {
             if (j.count == capacity)
@@ -337,6 +339,22 @@ int onSifCallRpc(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime, uint32_
                  uint32_t sendSize, uint32_t recvBuf, uint32_t recvSize, uint32_t endFunc,
                  uint32_t endParam)
 {
+    if (sid == wetrix::bgm::kSid) // Aqua Aqua's BGM.IRX, answered on the host (wetrix_bgm.h)
+    {
+        static const bool rooted = [] { wetrix::bgm::setDiscRoot(PS2Runtime::getIoPaths().cdRoot); return true; }();
+        (void)rooted;
+        std::vector<uint8_t> send(sendSize), reply(recvSize);
+        if (sendSize)
+            if (const uint8_t* src = getConstMemPtr(rdram, sendBuf))
+                std::memcpy(send.data(), src, sendSize);
+        wetrix::bgm::rpc(rpcNum, send.data(), sendSize, reply.data(), recvSize);
+        if (recvSize)
+            if (uint8_t* dst = getMemPtr(rdram, recvBuf))
+                std::memcpy(dst, reply.data(), recvSize);
+        if (endFunc)
+            std::fprintf(stderr, "[wetrix-bgm] warning: RPC %u end callback 0x%x ignored\n", rpcNum, endFunc);
+        return 1;
+    }
     if (sid != kDriverSid)
         return 0;
     auto& s = state();
@@ -510,6 +528,7 @@ void onService(PS2Runtime* runtime, R5900Context* ctx)
             size_t got;
             while ((got = s.driver->pullOutput(s.wavScratch.data(), 4096)) > 0)
             {
+                wetrix::bgm::mix(s.wavScratch.data(), got);
                 std::fwrite(s.wavScratch.data(), sizeof(float), got * 2, s.wav);
                 s.wavFrames += got;
                 if (got < 4096) break;

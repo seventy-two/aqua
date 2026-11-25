@@ -60,7 +60,7 @@ echo "== product $build"
 host "$root" "python3 scripts/build_product_runtime.py \
     --build-root '$build' --cmake-source-root '$root' \
     --bridge-manifest '$bridge/rrv-pcsx2-gs-bridge-manifest.json' \
-    --parallel $jobs --incremental"
+    --pcsx2-spu2-source '$repo/build-deps/pcsx2-2.8.2' --parallel $jobs --incremental"
 name="wetrix-$commit"
 echo "== package runtime/$name and local/app"
 rm -rf "$repo/runtime/$name"

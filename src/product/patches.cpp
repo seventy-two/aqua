@@ -53,7 +53,7 @@ static void patch_sceGsResetGraph(uint8_t* rdram, R5900Context* ctx, PS2Runtime*
 // src/audio/rspu2_driver.cpp covers Ridge Racer's commands, not these), answer as the driver would:
 // 0x11 (write) returns the size transferred, 0x13 (is the transfer complete) returns 1, and anything
 // else echoes its data, as Fukami's RRV stand-in (src/hle/spu2.cpp) does. No sound comes out.
-static void patch_sceSpu2Remote(uint8_t*, R5900Context* ctx, PS2Runtime* runtime) {
+[[maybe_unused]] static void patch_sceSpu2Remote(uint8_t*, R5900Context* ctx, PS2Runtime* runtime) {
     runtime->gate3ChargeNamedHleV1(ctx, "patch:sceSpu2Remote");
     const uint32_t command = GPR_U32(ctx, 5), data = GPR_U32(ctx, 6), size = GPR_U32(ctx, 7);
     static const bool trace = [] { const char* v = std::getenv("WETRIX_RPC_TRACE"); return v && v[0] == '1'; }();
@@ -448,8 +448,12 @@ void registerPatches(PS2Runtime& runtime)
         runtime.registerFunction(wetrix::kPipeSelect, patch_pipeSelectTrace);
     }
 
-    // sceSpu2Remote: the sound driver stand-in (see above).
+#if !defined(RRV_GATE8_SPU2)
+    // sceSpu2Remote: the sound driver stand-in (see above), for builds without the SPU2 core.
+    // With it (RRV_GATE8_SPU2), the game's own sceSpu2Remote reaches Fukami's host RSPU2DRV
+    // (src/audio/rspu2_driver.cpp) and BGM.IRX's RPCs reach src/audio/wetrix_bgm.cpp.
     runtime.registerFunction(wetrix::sdk::k_sceSpu2Remote, patch_sceSpu2Remote);
+#endif
 
     if (const char* e = std::getenv("RRV_RR5_NATIVE_HOT"); e && e[0] && e[0] != '0')
         rrv_native::registerAll(runtime);
