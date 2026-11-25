@@ -18,6 +18,8 @@ rem The PCSX2 checkout and this clone may be owned by another user (copied from 
 set GIT_CONFIG_COUNT=1
 set GIT_CONFIG_KEY_0=safe.directory
 set GIT_CONFIG_VALUE_0=*
+rem Windows Python's own certificate store can miss an intermediate (CERTIFICATE_VERIFY_FAILED): use certifi's.
+for /f "delims=" %%c in ('python -c "import certifi;print(certifi.where())" 2^>nul') do set "SSL_CERT_FILE=%%c"
 set JOBS=4
 
 echo == SDL
