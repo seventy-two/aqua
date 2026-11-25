@@ -121,3 +121,6 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
 - `ps2xRuntime/src/lib/ps2_runtime.cpp`, `Kernel/Syscalls/Thread.cpp`: the main context and guest
   threads start with a user thread's CP0 Status (IE, IM2, IM3, EIE) instead of 0, so guest INTC
   handlers (Aqua Aqua's VBlank handler) can be delivered.
+- `ps2xRuntime/src/lib/ps2_runtime.cpp`, `gate3_temporal_runtime.inc`: eight 16 KB callback stacks
+  are reserved at the top of the guest heap when the guest sets it up; gate3 callbacks take one
+  before falling back to guestMalloc (RenderWare leaves the shared heap without room for one).

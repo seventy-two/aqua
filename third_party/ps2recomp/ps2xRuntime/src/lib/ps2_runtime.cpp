@@ -2143,9 +2143,55 @@ void PS2Runtime::freeGuestBlockLocked(uint32_t guestAddr)
     coalesceGuestHeapLocked();
 }
 
+// Wetrix fork: stacks for gate3 callbacks (interrupt handlers, alarms) are reserved at the top of the
+// guest heap when the guest sets it up. They came from guestMalloc, which shares the heap with the
+// game; RenderWare takes nearly all of it, so the first VBlank handler found no room for its stack.
+namespace {
+constexpr uint32_t kWetrixCallbackStackSize = 0x4000u;
+constexpr uint32_t kWetrixCallbackStacks = 8u;
+std::mutex g_wetrixCallbackStackMutex;
+uint32_t g_wetrixCallbackStackBase = 0u; // 0: no pool reserved
+uint32_t g_wetrixCallbackStackUsed = 0u; // bit i: stack i in use
+}
+
+uint32_t wetrixAcquireCallbackStack()
+{
+    std::lock_guard<std::mutex> lock(g_wetrixCallbackStackMutex);
+    if (!g_wetrixCallbackStackBase)
+        return 0u;
+    for (uint32_t i = 0; i < kWetrixCallbackStacks; ++i)
+        if (!(g_wetrixCallbackStackUsed & (1u << i)))
+        {
+            g_wetrixCallbackStackUsed |= 1u << i;
+            return g_wetrixCallbackStackBase + i * kWetrixCallbackStackSize;
+        }
+    return 0u;
+}
+
+bool wetrixReleaseCallbackStack(uint32_t stack)
+{
+    std::lock_guard<std::mutex> lock(g_wetrixCallbackStackMutex);
+    if (!g_wetrixCallbackStackBase || stack < g_wetrixCallbackStackBase ||
+        stack >= g_wetrixCallbackStackBase + kWetrixCallbackStacks * kWetrixCallbackStackSize)
+        return false;
+    g_wetrixCallbackStackUsed &= ~(1u << ((stack - g_wetrixCallbackStackBase) / kWetrixCallbackStackSize));
+    return true;
+}
+
 void PS2Runtime::configureGuestHeap(uint32_t guestBase, uint32_t guestLimit)
 {
     std::lock_guard<std::mutex> lock(m_guestHeapMutex);
+    {
+        constexpr uint32_t pool = kWetrixCallbackStackSize * kWetrixCallbackStacks;
+        const uint32_t limit = guestLimit & ~0xFu;
+        if (limit > guestBase + 2u * pool)
+        {
+            guestLimit = limit - pool;
+            std::lock_guard<std::mutex> stackLock(g_wetrixCallbackStackMutex);
+            g_wetrixCallbackStackBase = guestLimit;
+            g_wetrixCallbackStackUsed = 0u;
+        }
+    }
     uint32_t normalizedBase = alignGuestHeapValue(clampGuestHeapBase(guestBase), kGuestHeapDefaultAlignment);
     if (normalizedBase == 0u)
     {

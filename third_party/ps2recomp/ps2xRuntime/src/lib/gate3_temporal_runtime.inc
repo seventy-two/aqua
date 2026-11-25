@@ -743,8 +743,11 @@ void PS2Runtime::gate3RunCallbackV1(R5900Context* interrupted,uint32_t handler,u
     if(!hasFunction(handler))throw std::runtime_error("Gate3 missing admitted callback target");
     m_gate3QuietV1.armed=false;rrv::guest_time::QuietBump();
     const int parent=rrv::guest_time::context_id, child=m_gate3NextCallbackV1--;
-    const uint32_t stack=guestMalloc(0x4000u,16u);
-    struct StackLease { PS2Runtime* owner; uint32_t base; ~StackLease(){ if(base)owner->guestFree(base); } } stackLease{this,stack};
+    // Wetrix fork: the reserved callback stacks first (see configureGuestHeap), then the shared heap.
+    uint32_t stack=wetrixAcquireCallbackStack();
+    if(!stack)stack=guestMalloc(0x4000u,16u);
+    struct StackLease { PS2Runtime* owner; uint32_t base;
+        ~StackLease(){ if(base && !wetrixReleaseCallbackStack(base))owner->guestFree(base); } } stackLease{this,stack};
     if(!stack)throw std::runtime_error("Gate3 callback stack allocation");
     R5900Context callback{};
     callback.cop0_status=interrupted->cop0_status|(irq ? rrv::guest_time::IntcState::kStatusExl : 0);
