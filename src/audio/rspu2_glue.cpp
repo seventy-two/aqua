@@ -348,6 +348,12 @@ int onSifCallRpc(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime, uint32_
             if (const uint8_t* src = getConstMemPtr(rdram, sendBuf))
                 std::memcpy(send.data(), src, sendSize);
         wetrix::bgm::rpc(rpcNum, send.data(), sendSize, reply.data(), recvSize);
+        if (rpcNum == 4 && sendSize >= 4) // SETMASTERVOL: BGM.IRX sets the SPU2's MVOL for everything
+        {
+            uint8_t args[8] = {};
+            std::memcpy(args + 4, send.data(), 4);
+            ensureDriver(runtime).rpc(iopNow(runtime), rrv::rspu2::kHostMasterVolume, args, sizeof(args), nullptr, 0);
+        }
         if (recvSize)
             if (uint8_t* dst = getMemPtr(rdram, recvBuf))
                 std::memcpy(dst, reply.data(), recvSize);

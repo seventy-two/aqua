@@ -287,6 +287,7 @@ private:
     bool idle_ = true;        // drv+0x16bb8 == 1
     uint32_t transferMode_ = 0; // drv+0x16c0c (1 = PIO)
     uint32_t tsaWord_ = 0;    // drv+0x16bac
+    int32_t hostMaster_ = -1; // kHostMasterVolume (Aqua Aqua): MVOL for both cores, -1 = not set
     bool dmaPending_ = false;
     std::vector<uint16_t> dmaRest_; // tail of a > 1 MiB transfer (issued as a continuation)
     bool cbThread_ = false;
@@ -784,6 +785,21 @@ private:
             W(r, 0);
         W(0x33C, 0xE);
         W(0x73C, 0xF);
+        applyHostMaster();
+    }
+
+    // Aqua Aqua's master volume belongs to its music module, BGM.IRX (SpuSetCommonAttr on both
+    // cores); that module runs on the host (src/audio/wetrix_bgm.cpp), which passes the value on
+    // as kHostMasterVolume. Kept across a later SpuInit, which zeroes MVOL.
+    void applyHostMaster()
+    {
+        if (hostMaster_ < 0)
+            return;
+        for (int c = 0; c < 2; c++)
+        {
+            W(0x760 + X(c), uint16_t(hostMaster_));
+            W(0x762 + X(c), uint16_t(hostMaster_));
+        }
     }
 
     void ssInit()
@@ -1859,6 +1875,7 @@ private:
             }
             case 0x0013: ret_ = 1; break; // SpuIsTransferCompleted: the transfer above is already in the core
             case 0x101C: ret_ = keyStatusOf(arg(1)); break; // SpuGetKeyStatus(voice bit)
+            case kHostMasterVolume: hostMaster_ = int32_t(arg(1) & 0xFFFF); applyHostMaster(); break;
             case 0x0006: ret_ = setReverb(arg(1)); break;
             case 0x0008: { const uint32_t e = (arg(1) >> 17) & 0xF; eeaStore_[core_] = e; W(0x33C + C(core_), uint16_t(e)); break; }
             case 0x000A: setReverbDepth(arg(1), arg(2)); break;

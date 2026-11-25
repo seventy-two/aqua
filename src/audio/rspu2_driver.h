@@ -40,6 +40,9 @@ constexpr uint64_t kCyclesPerSample = 768;      // one 48 kHz output frame
 constexpr uint32_t kMirrorOffset = 0x0;         // SpuStEnv mirror inside driver_block
 constexpr uint32_t kEnvSize = 0x188;            // SpuStEnv size
 constexpr uint32_t kDriverBlockSize = 0x200;    // bytes the driver uses at driver_block
+// Host-only command (not a real RSPU2DRV function number): set MVOL on both cores to arg 1 and
+// keep it across SpuInit. Aqua Aqua's master volume comes from its music module (wetrix_bgm.h).
+constexpr uint32_t kHostMasterVolume = 0x7F01;
 
 struct Config
 {
