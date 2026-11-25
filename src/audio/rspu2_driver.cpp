@@ -1867,6 +1867,15 @@ private:
             case 0x0011: // SpuWrite(iop address, size): DMA from IOP memory at the transfer start address
             {
                 const uint32_t n = std::min<uint32_t>(arg(2), 0x1FAFF0u);
+                if (const char* v = std::getenv("WETRIX_SPU_TRACE"); v && v[0] == '1')
+                {
+                    uint32_t nonzero = 0;
+                    for (uint32_t i = 0; i < n; i += 2)
+                        nonzero += peek16(arg(1) + i) != 0;
+                    std::fprintf(stderr, "[wetrix-spu] SpuWrite iop=%x size=%x spu=%x nonzero halfwords=%u first=%04x %04x %04x %04x\n",
+                                 arg(1), n, tsaWord_ << 1, nonzero, peek16(arg(1)), peek16(arg(1) + 2), peek16(arg(1) + 4),
+                                 peek16(arg(1) + 6));
+                }
                 setTsa(tsaWord_);
                 dmaModeAttr();
                 dmaFromIop(arg(1), n);
