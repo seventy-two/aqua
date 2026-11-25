@@ -20,6 +20,8 @@ set GIT_CONFIG_KEY_0=safe.directory
 set GIT_CONFIG_VALUE_0=*
 rem Windows Python's own certificate store can miss an intermediate (CERTIFICATE_VERIFY_FAILED): use certifi's.
 for /f "delims=" %%c in ('python -c "import certifi;print(certifi.where())" 2^>nul') do set "SSL_CERT_FILE=%%c"
+rem lowbuild.ps1 sets _CL_=/MP4 for cl.exe; clang-cl reads _CL_ too and takes /MP4 for a file. Ninja's -j limits jobs.
+set _CL_=
 set JOBS=4
 
 echo == SDL
