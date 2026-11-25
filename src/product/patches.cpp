@@ -18,6 +18,8 @@
 #include "rrv_hle.h"
 
 #include <algorithm>
+#include <chrono>
+#include <thread>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -331,6 +333,21 @@ void registerAll(PS2Runtime& runtime) {
 void registerPatches(PS2Runtime& runtime)
 {
     { const char* trace = std::getenv("RRV_GATE3_SEMANTIC_TRACE"); runtime.gate3SetCdDigestV1(trace && trace[0]); }
+
+    // WETRIX_QUIET_STATS=1: how many instruction checkpoints took the quiet fast path, every 10 s.
+    if (const char* e = std::getenv("WETRIX_QUIET_STATS"); e && e[0] == '1') {
+        static PS2Runtime* rt = &runtime;
+        std::thread([] {
+            uint64_t lastFast = 0, lastFull = 0;
+            for (;;) {
+                std::this_thread::sleep_for(std::chrono::seconds(10));
+                const uint64_t fast = rt->gate3QuietFastV1(), full = rt->gate3QuietFullV1();
+                std::fprintf(stderr, "[quiet] fast=%llu full=%llu (last 10 s)\n",
+                             (unsigned long long)(fast - lastFast), (unsigned long long)(full - lastFull));
+                lastFast = fast; lastFull = full;
+            }
+        }).detach();
+    }
 
     // Aqua Aqua registers a guest INTC handler (AddIntcHandler) and may set alarms. Fukami's runtime
     // delivers both, but refuses them unless bound: Ridge Racer V uses neither, so the paths were only
