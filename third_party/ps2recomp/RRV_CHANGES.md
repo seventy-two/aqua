@@ -144,3 +144,11 @@ Paths are relative to `third_party/ps2recomp/`. "Overlays" are those whose trans
   on the full path).
 - `Kernel/Stubs/MPEG.cpp`: without a game-specific compat layout, `sceMpegIsEnd` reports the end of
   the stream once one picture has been served (no decoder; the movie shows a blank frame).
+- `ps2xRecomp/src/lib/code_generator.cpp`: the one-operand MMI instructions (PABSW, PABSH, PEXEW,
+  PEXCW, PEXEH, PEXCH, PREVH, PROT3W, PCPYH) read rt, as the EE does, not rs (always `$zero` in
+  their encoding), and their shuffles follow the EE manual: PEXEW/PEXEH swap elements 0 and 2,
+  PEXCW/PEXCH swap 1 and 2, PROT3W rotates the low three words, PREVH reverses within each
+  doubleword, PABS saturates. Aqua Aqua builds its colour-scale quadword with
+  `mfc1`/`pexew`/`ppacw`, and the old PEXEW zeroed its y and w (every RenderWare vertex came out
+  with green and alpha 0, so the 3D was invisible). The runtime's `PS2_PEXEW` and `PS2_PROT3W`
+  macros have the old wrong shuffles; generated code no longer uses them.
