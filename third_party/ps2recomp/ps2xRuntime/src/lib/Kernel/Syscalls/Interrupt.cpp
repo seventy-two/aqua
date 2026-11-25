@@ -82,6 +82,11 @@ void gate3DeliverTemporal(uint8_t* rdram,R5900Context* ctx,PS2Runtime* runtime) 
         runtime->gate3RunCallbackV1(ctx,entry.handler,entry.gp,entry.cause,entry.arg,0,true);
         if(runtime->gate3AtCutV1())return;
     }
+    // Wetrix fork: acknowledge each delivered cause again once its handlers have run. The timer's
+    // INTC line is re-asserted while its overflow flag is still set during the handler, which then
+    // clears the flag; without this the stale bit ran the handler again (~12 times per overflow).
+    for(const auto& entry:handlers)
+        if(entry.cause!=2u && entry.cause!=3u)intc.WriteStat(1u<<entry.cause);
 
 }
 int gate3TemporalWait(uint8_t*,R5900Context* ctx,PS2Runtime* runtime,std::function<bool()> ready) {
