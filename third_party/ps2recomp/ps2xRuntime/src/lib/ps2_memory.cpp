@@ -2038,6 +2038,19 @@ bool PS2Memory::writeIORegister(uint32_t address, uint32_t value)
                         ++tagsProcessed;
                         wetrixLastTagUpper = static_cast<uint32_t>(tag) & 0xFFFF0000u;
                         wetrixAnyTag = true;
+                        if (channelBase == 0x10009000u)
+                        {
+                            static const bool wetrixTagTrace = []
+                            {
+                                const char *v = std::getenv("WETRIX_DMA_TRACE");
+                                return v != nullptr && v[0] == '1';
+                            }();
+                            static std::atomic<uint32_t> wetrixTagCount{0};
+                            if (wetrixTagTrace && wetrixTagCount.fetch_add(1, std::memory_order_relaxed) < 4000u)
+                                std::fprintf(stderr, "[vif1-tag] %08x_%08x id=%u irq=%u qwc=%u tadr=%08x\n",
+                                             static_cast<uint32_t>(tag >> 32), static_cast<uint32_t>(tag),
+                                             id, irq ? 1u : 0u, tagQwc, tagAddr);
+                        }
 
                         if (vif0Diag && vif0FirstId == 0xFFFFFFFFu)
                         {

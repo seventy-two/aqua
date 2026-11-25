@@ -432,8 +432,11 @@ bool gate3HasTemporalWake(R5900Context* ctx,PS2Runtime* runtime) {
 
         if (kickProbe)
         {
-            std::fprintf(stderr, "[dma-irq] cause=%u dispatching %zu handler(s):", cause,
-                         handlers.size());
+            uint32_t rwCount = 0u; // Wetrix: RenderWare's DMA packets in flight (gp-0x63FC)
+            if (const uint8_t *p = getMemPtr(rdram, 0x0022CC74u))
+                std::memcpy(&rwCount, p, 4);
+            std::fprintf(stderr, "[dma-irq] cause=%u rwcount=%d dispatching %zu handler(s):", cause,
+                         static_cast<int32_t>(rwCount), handlers.size());
             for (const IrqHandlerInfo &h : handlers)
                 std::fprintf(stderr, " %08x", h.handler);
             std::fprintf(stderr, "\n");
