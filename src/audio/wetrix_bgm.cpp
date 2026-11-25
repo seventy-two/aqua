@@ -211,9 +211,11 @@ void rpc(uint32_t fno, const uint8_t* send, uint32_t sendSize, uint8_t* reply, u
 
 void mix(float* stereo, size_t frames)
 {
+    // WETRIX_BGM_OFF=1: leave the music out (to hear or measure the sound effects alone).
+    static const bool off = [] { const char* v = std::getenv("WETRIX_BGM_OFF"); return v && v[0] == '1'; }();
     auto& p = player();
     std::lock_guard<std::mutex> lock(p.m);
-    if (p.mode != kRunning || !p.file)
+    if (off || p.mode != kRunning || !p.file)
         return;
     const float gain = p.quiet ? 0.0f : (static_cast<float>(p.vol) / 32768.0f) * p.master / 32768.0f;
     for (size_t i = 0; i < frames; ++i)
