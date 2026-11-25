@@ -58,6 +58,7 @@ PS2Recomp is used at the commit in `patches/ps2recomp/BASE`, with the patches in
 | 25 Nov 2026 | Runs at full speed without errors; RenderWare's VU1 microcode runs through the AOT path and the GS receives real draw data, but the screen stays black: the game waits in RenderWare's DMA queue (0x1A7AB0, in-flight count >= 4) after ~365 VIF1 completions |
 | 25 Nov 2026 | Reference: PCSX2 2.8.2 built from source with trace hooks (local/pcsx2-ref, Qt 6.10.1 in /opt/qt, KDDockWidgets in /opt/pcsx2-qt-deps), runs the real game with the user's BIOS. Comparing traces found the DMAC interrupt timing bug (taken inside the kicking CHCR write) |
 | 25 Nov 2026 | Plus a sceSpu2Remote stand-in (the boot sound asserts' BREAK left EXL set): **first picture**, the legal screen, at ~58 s. Capitals missing from the font (as in the spike: upstream of the GS) and the picture magnified/cropped |
+| 25 Nov 2026 | **Legal screen correct** (all glyphs, right scale, fades out on time): the runtime's libgraph stand-ins laid out Ridge Racer's 448-line field-mode buffers, so the second framebuffer overlapped the font atlas's top rows (capitals, digits, punctuation) and the display showed a quarter of the frame. The game's own libgraph display and draw-environment code now runs instead (found by comparing GS register writes and image transfers with the reference) |
 
 ## Next (spike notes)
 
