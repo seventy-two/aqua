@@ -59,6 +59,8 @@ PS2Recomp is used at the commit in `patches/ps2recomp/BASE`, with the patches in
 | 25 Nov 2026 | Reference: PCSX2 2.8.2 built from source with trace hooks (local/pcsx2-ref, Qt 6.10.1 in /opt/qt, KDDockWidgets in /opt/pcsx2-qt-deps), runs the real game with the user's BIOS. Comparing traces found the DMAC interrupt timing bug (taken inside the kicking CHCR write) |
 | 25 Nov 2026 | Plus a sceSpu2Remote stand-in (the boot sound asserts' BREAK left EXL set): **first picture**, the legal screen, at ~58 s. Capitals missing from the font (as in the spike: upstream of the GS) and the picture magnified/cropped |
 | 25 Nov 2026 | **Legal screen correct** (all glyphs, right scale, fades out on time): the runtime's libgraph stand-ins laid out Ridge Racer's 448-line field-mode buffers, so the second framebuffer overlapped the font atlas's top rows (capitals, digits, punctuation) and the display showed a quarter of the frame. The game's own libgraph display and draw-environment code now runs instead (found by comparing GS register writes and image transfers with the reference) |
+| 25 Nov 2026 | Boot speed fixed (interrupt storms: timer handler ~12x per overflow, VBlank handler every checkpoint, quiet checkpoint path never armed): legal screen 10 s, LOADING 20 s, as on PCSX2 |
+| 25 Nov 2026 | Intro movie skipped (no MPEG decoder; open/play/tear-down at 0x14F740/0x14F510/0x14F928): **3DO, Imagineer, Zed Two and Aqua Aqua logos, then the main menu** (~170 s). The 3D space intro renders black |
 
 ## Next (spike notes)
 
