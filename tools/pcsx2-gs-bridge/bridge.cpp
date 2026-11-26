@@ -2517,13 +2517,12 @@ HudScaleV1& HudScale()
     return h;
 }
 
-// Wetrix (RRV_PCSX2_GS_HUD_LINK_OVERLAP=f): two pieces may link only when they belong together.
-// Overlapping boxes must be of similar size and overlap by at least f of the smaller extent on both axes
-// (the playfield map's tiles overlap their neighbours by over 60% each way; a tile under the GAME OVER
-// text does not join it). Side-by-side or stacked boxes must overlap by f
-// across the shared edge and be of similar size along it (within 3:4): a button's caps and middle, a
-// word's letters, the map's tiles. A 64 px map tile 2 px above the 256 px EARTHQUAKE banner is neither,
-// and linking them made the map jump between the left edge and the centre whenever the banner shook.
+// Wetrix (RRV_PCSX2_GS_HUD_LINK_OVERLAP=f): two pieces may link only when they line up. Overlapping or
+// side-by-side pieces must overlap by at least f of the smaller extent on one axis (text on a button or a
+// bar, a button's caps and middle, a word's letters, the playfield map's tiles). Stacked pieces (one above
+// the other, no vertical overlap) must also be of similar width (within 3:4): the playfield map's 64 px
+// corner tile sits 2 px above the 256 px EARTHQUAKE banner, and linking them pulled the map into the
+// banner's centred element whenever they were near each other.
 template <typename A, typename B>
 bool HudAligned(const HudScaleV1& h, const A& p, const B& q)
 {
@@ -2533,15 +2532,11 @@ bool HudAligned(const HudScaleV1& h, const A& p, const B& q)
     const float ox = float(std::min(p.x1, q.x1) - std::max(p.x0, q.x0));
     const float oy = float(std::min(p.y1, q.y1) - std::max(p.y0, q.y0));
     const float pw = float(std::max(1, p.x1 - p.x0)), qw = float(std::max(1, q.x1 - q.x0));
-    const float ph = float(std::max(1, p.y1 - p.y0)), qh = float(std::max(1, q.y1 - q.y0));
-    const float wx = std::min(pw, qw), wy = std::min(ph, qh);
-    if (ox > 0.0f && oy > 0.0f) // overlapping: a piece over a much bigger one (a map tile under GAME OVER) stays apart
-        return ox >= f * wx && oy >= f * wy && wx >= 0.75f * std::max(pw, qw) && wy >= 0.75f * std::max(ph, qh);
-    if (oy > 0.0f) // side by side: share the height
-        return oy >= f * wy && wy >= 0.75f * std::max(ph, qh);
-    if (ox > 0.0f) // stacked: share the width
+    const float wx = std::min(pw, qw);
+    const float wy = float(std::max(1, std::min(p.y1 - p.y0, q.y1 - q.y0)));
+    if (ox > 0.0f && oy <= 0.0f) // stacked
         return ox >= f * wx && wx >= 0.75f * std::max(pw, qw);
-    return false;
+    return ox >= f * wx || oy >= f * wy;
 }
 
 // VSync: cluster this field's 2D pieces into elements for the next field.
