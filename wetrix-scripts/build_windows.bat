@@ -32,7 +32,8 @@ python scripts\build_pcsx2_windows_deps.py || goto :fail
 
 echo == GS bridge
 set "PCSX2_SOURCE_DIR=%ROOT%\build-deps\pcsx2-2.8.2"
-set "PCSX2_GS_BRIDGE_BUILD_DIR=%ROOT%\build\win-bridge"
+rem A new folder whenever the bridge patches change (the bridge is only built when its manifest is missing).
+set "PCSX2_GS_BRIDGE_BUILD_DIR=%ROOT%\build\win-bridge-textures"
 set CMAKE_BUILD_TYPE=Release
 if not exist "%PCSX2_GS_BRIDGE_BUILD_DIR%\rrv-pcsx2-gs-bridge-manifest.json" (
     python scripts\build_pcsx2_gs_bridge.py --jobs %JOBS% || goto :fail
