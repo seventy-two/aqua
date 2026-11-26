@@ -26,6 +26,8 @@
 #include <pthread.h>
 #endif
 
+extern int16_t _spu2mem[0x200000 / sizeof(int16_t)]; // PCSX2 SPU2 RAM (tools/pcsx2-spu2), for WETRIX_KON_TRACE
+
 namespace rrv::rspu2
 {
 namespace
@@ -971,9 +973,20 @@ private:
                 const double t = std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
                 for (int v = 0; v < 24; v++)
                     if ((bits >> v) & 1)
-                        std::fprintf(stderr, "[kon] t=%.2f core=%d v=%d ssa=%05x pitch=%04x\n", t, c, v,
-                                     (unsigned(R(0x1C0 + C(c) + 0xC * v)) << 16 | R(0x1C2 + C(c) + 0xC * v)) & 0xFFFFF,
-                                     unsigned(R(C(c) + 0x10 * v + 0x4)));
+                    {
+                        const unsigned ssa = (unsigned(R(0x1C0 + C(c) + 0xC * v)) << 16 | R(0x1C2 + C(c) + 0xC * v)) & 0xFFFFF;
+                        // FNV-1a of the sample's first 64 bytes (4 ADPCM blocks): the same sound has the same hash
+                        // in the reference PCSX2 (WETRIX_REF_KON), whatever address each driver loaded it at.
+                        uint64_t h = 14695981039346656037ull;
+                        for (unsigned i = 0; i < 32; i++)
+                        {
+                            const uint16_t w = uint16_t(_spu2mem[(ssa + i) & 0xFFFFF]);
+                            h = (h ^ (w & 0xFF)) * 1099511628211ull;
+                            h = (h ^ (w >> 8)) * 1099511628211ull;
+                        }
+                        std::fprintf(stderr, "[kon] t=%.2f core=%d v=%d ssa=%05x pitch=%04x hash=%016llx\n", t, c, v, ssa,
+                                     unsigned(R(C(c) + 0x10 * v + 0x4)), (unsigned long long)h);
+                    }
             }
             W(0x1A0 + C(c), uint16_t(bits));
             W(0x1A2 + C(c), uint16_t(bits >> 16));
