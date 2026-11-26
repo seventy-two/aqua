@@ -2445,6 +2445,7 @@ struct HudScaleV1
     uint32_t zmin = 0xFFFE28u;
     bool edges = true;
     bool race_only = false;   // RRV_PCSX2_GS_HUD_MODE=race
+    bool path1 = false;       // RRV_PCSX2_GS_HUD_PATH1=1 (Wetrix: RenderWare draws its 2D through VU1, at Z 0xFFFF)
     bool race_seen = false;   // this field drew the AA1 rev needle at the far plane
     bool race_active = false; // a recent field did (held for 60 fields)
     uint32_t race_quiet = 0;  // fields since the needle was last drawn
@@ -2485,6 +2486,8 @@ HudScaleV1& HudScale()
             v.edges = false;
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_MODE"); m && std::strcmp(m, "race") == 0)
             v.race_only = true;
+        if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_PATH1"); m && m[0] == '1')
+            v.path1 = true;
         if (v.factor > 0.0f)
             std::fprintf(stderr, "[pcsx2-gs-bridge] HUD un-stretch: far-plane PATH2/3 2D x%.4f, anchored to %s, %s "
                                  "(Z >= 0x%X)\n", static_cast<double>(v.factor), v.edges ? "edges" : "centre",
@@ -2620,7 +2623,7 @@ void HudScaleFieldEnd()
 const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_bytes)
 {
     HudScaleV1& h = HudScale();
-    if (h.factor <= 0.0f || size_bytes == 0u || path == 1u)
+    if (h.factor <= 0.0f || size_bytes == 0u || (path == 1u && !h.path1))
         return bytes;
     h.scratch.assign(bytes, bytes + size_bytes);
     h.pieces.clear();
