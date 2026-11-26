@@ -110,6 +110,15 @@ def validate_metal_source_manifest(path: pathlib.Path, resource_dir: pathlib.Pat
     return data
 
 
+def wetrix_patches() -> list[pathlib.Path]:
+    """Wetrix: the patches scripts/build_pcsx2_gs_bridge.sh stacks after the Linux patch
+    (config/dependencies.lock.toml [[pcsx2_bridge_wetrix_patches]]), in order."""
+    import re  # noqa: PLC0415
+    lock = (ROOT / "config/dependencies.lock.toml").read_text()
+    return [ROOT / m for m in re.findall(
+        r'\[\[pcsx2_bridge_wetrix_patches\]\]\s*\npath = "([^"]+)"', lock)]
+
+
 def reverse_check_patch_stack(source: pathlib.Path, patches: list[pathlib.Path]) -> None:
     """Prove the staged index is exactly HEAD plus `patches` applied in order.
 
@@ -339,7 +348,7 @@ def create_linux(args: argparse.Namespace) -> int:
     linux_patch_hash = sha256(linux_patch)
     if linux_patch_hash != args.linux_bridge_patch_sha256:
         raise RuntimeError("Linux bridge patch does not match its expected SHA-256")
-    source_state = pcsx2_source_state(pcsx2_source, args.pcsx2_commit, patch, [linux_patch])
+    source_state = pcsx2_source_state(pcsx2_source, args.pcsx2_commit, patch, [linux_patch, *wetrix_patches()])
     build = validate_build_cache(build_dir, pcsx2_source, None)
     runtime_resources = inventory(runtime_resource_dir)
     sources = [
