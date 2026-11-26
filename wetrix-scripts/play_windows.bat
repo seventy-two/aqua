@@ -40,6 +40,8 @@ if defined WETRIX_HUD (
     set RRV_PCSX2_GS_HUD_ZMIN=0xFFFF
     set RRV_PCSX2_GS_HUD_ZMAX=0xFFFF
     set RRV_PCSX2_GS_HUD_GAP=2,2
+    set RRV_PCSX2_GS_HUD_LINK_OVERLAP=0.5
+    set RRV_PCSX2_GS_HUD_WIDE_PICTURES=1
 )
 
 set "RRV_GATE3_BOUND_WORKLOAD=%APP%\share\workload\bound-workload.txt"
@@ -58,14 +60,14 @@ if not defined RRV_RR5_NATIVE_HOT set RRV_RR5_NATIVE_HOT=1
 rem Fast loads: no frame pacing while the game reads the disc (0 to load at the PS2's speed).
 if not defined WETRIX_FAST_LOADS set WETRIX_FAST_LOADS=1
 rem Sharper menus and HUD: 4x upscaled replacements of the game's UI textures, if textures\SLUS-20162\replacements
-rem is there (made from your own disc with wetrix-scripts\upscale_textures.py). Bilinear filtering keeps their edges
-rem smooth. Set WETRIX_HD_UI=0 to turn them off.
+rem is there (made from your own disc with wetrix-scripts\upscale_textures.py). They alone are filtered bilinearly,
+rem which keeps their edges smooth. Set WETRIX_HD_UI=0 to turn them off.
 if not defined WETRIX_HD_UI set WETRIX_HD_UI=1
 if "%WETRIX_HD_UI%"=="1" if exist "%HERE%textures\SLUS-20162\replacements" (
     set "RRV_PCSX2_GS_TEXTURES_DIR=%HERE%textures"
     set RRV_PCSX2_GS_TEXTURE_SERIAL=SLUS-20162
     set RRV_PCSX2_GS_LOAD_TEXTURES=1
-    if not defined RRV_PCSX2_GS_TEXTURE_FILTER set RRV_PCSX2_GS_TEXTURE_FILTER=bilinear
+    set RRV_PCSX2_GS_LINEAR_REPLACEMENTS=1
 )
 rem No PATH3-before-VIF1 hold (a Ridge Racer V timing rule): here it let small texture uploads
 rem overtake their own setup, which left the helper character's hat and body black.
