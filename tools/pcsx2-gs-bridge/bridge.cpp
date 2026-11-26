@@ -2443,6 +2443,7 @@ struct HudScaleV1
 {
     float factor = 0.0f;
     uint32_t zmin = 0xFFFE28u;
+    uint32_t zmax = 0xFFFFFFFFu; // RRV_PCSX2_GS_HUD_ZMAX (Wetrix: 2D at exactly 0xFFFF, 3D far strips run to 0xFFFxxx)
     bool edges = true;
     bool race_only = false;   // RRV_PCSX2_GS_HUD_MODE=race
     int32_t gap_x = 24, gap_y = 8; // px: pieces closer than this join one element (RRV_PCSX2_GS_HUD_GAP=<x>[,<y>])
@@ -2484,6 +2485,8 @@ HudScaleV1& HudScale()
         }
         if (const char* z = std::getenv("RRV_PCSX2_GS_HUD_ZMIN"); z && z[0])
             v.zmin = static_cast<uint32_t>(std::strtoul(z, nullptr, 0));
+        if (const char* z = std::getenv("RRV_PCSX2_GS_HUD_ZMAX"); z && z[0])
+            v.zmax = static_cast<uint32_t>(std::strtoul(z, nullptr, 0));
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_ANCHOR"); m && std::strcmp(m, "center") == 0)
             v.edges = false;
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_ANCHOR"); m && std::strcmp(m, "piece") == 0)
@@ -2661,7 +2664,7 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
                           z = kind == 2u ? zz : (zz & 0xffffffu);
                       }
                       const int32_t rx = static_cast<int32_t>(x) - kCentre;
-                      if (z < h.zmin || rx < -(400 << 4) || rx > (400 << 4))
+                      if (z < h.zmin || z > h.zmax || rx < -(400 << 4) || rx > (400 << 4))
                           return;
                       const int32_t ry = static_cast<int32_t>(y) - kCentre;
                       if (h.pieces.empty() || h.pieces.back().tag != tag || h.pieces.back().prim != prim)
