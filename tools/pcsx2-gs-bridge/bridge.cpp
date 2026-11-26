@@ -2869,17 +2869,13 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
             }
         }
     }
-    // Per-piece anchoring (Wetrix): no clustering. A piece left of the middle band keeps its distance to
-    // the left edge, one right of it to the right edge, one in it scales about the centre; pieces on one
-    // side all get the same affine map, so a group (score digits, the water tube) keeps its layout.
-    // Full-width pieces (backgrounds, bars) are left alone.
+    // Per-transfer anchoring (Wetrix, RRV_PCSX2_GS_HUD_ANCHOR=piece): no matching to the previous field's
+    // clusters (they pulled the whole gameplay HUD into one centred element). Every piece goes through the
+    // grouping below: consecutive pieces of a transfer that touch form a group (a button's caps and middle,
+    // the stage thumbnails, the pause panel), and each group is anchored by its own centre, so the score
+    // stays at the left edge and the water tube at the right.
     if (h.per_piece)
-    {
-        for (const auto& pc : h.pieces)
-            if (!(pc.x0 <= -kEdge && pc.x1 >= kEdge))
-                transform_piece(pc, anchor_of(pc.x0, pc.x1, pc.layer), false);
-        return h.scratch.data();
-    }
+        std::fill(match.begin(), match.end(), -1);
     size_t i = 0;
     while (i < h.pieces.size())
     {
