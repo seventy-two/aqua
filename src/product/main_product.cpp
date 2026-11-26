@@ -56,10 +56,6 @@ struct ProductBackend
 
 ProductBackend productBackend()
 {
-    // WETRIX_GS_SOFTWARE=1 (developer): PCSX2's software GS, to tell a hardware-renderer difference
-    // from a difference in the GS command stream. Needs RRV_GS_RENDER_MODE=field.
-    if (const char *software = std::getenv("WETRIX_GS_SOFTWARE"); software && software[0] == '1')
-        return {rrv::gsbackend::RendererKind::Software, "Software"};
 #if defined(__APPLE__)
     return {rrv::gsbackend::RendererKind::Metal, "Metal"};
 #else
