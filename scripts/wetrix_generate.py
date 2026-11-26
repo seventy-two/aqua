@@ -360,6 +360,40 @@ def write_manifests(gen: Path, elf_sha: str, tools: dict[str, Path], config: Pat
     (gen / "source-manifest.json").write_text(json.dumps(source, indent=1) + "\n")
 
 
+# Spin loops the game burns guest time in, waiting for something only an interrupt, DMA completion
+# or the next scheduled event can change. At the back-edge (branch address), when the branch loops
+# again, the generated code skips straight to the end of the Gate-4 lazy window: nothing can happen
+# before it, so the skipped iterations would only have re-read the same memory. Anything that
+# changes state (a DMA kick, an interrupt) bumps the quiet generation, the window closes and no
+# skip happens. Saves the host from executing ~150M spin instructions per guest second.
+SPIN_SKIPS = {
+    # RenderWare's DMA queue wait (sub_001A7AB0): loops while 4 packets are in flight and a busy flag
+    # is set (di; flag |= 4; ei), until the VIF1/GIF completion handlers retire one.
+    0x001A7B58: "RenderWare DMA queue wait",
+}
+SPIN_SKIP_CODE = """            {{ // Wetrix spin skip ({why}): jump to the end of the lazy window (scripts/wetrix_generate.py SPIN_SKIPS)
+                uint64_t spinGeneration = 0;
+                const uint64_t spinLimit = runtime->gate4NativeLimitV1(ctx, spinGeneration);
+                if (spinLimit > runtime->gate4NativeCyclesV1() + 1u)
+                    runtime->gate4NativeCommitV1(ctx, spinLimit - 1u, spinLimit - 1u, true);
+            }}
+"""
+
+
+def apply_spin_skips(output: Path) -> None:
+    """Insert the SPIN_SKIPS code at each listed back-edge of the generated game code."""
+    for branch, why in SPIN_SKIPS.items():
+        marker = f"if (branch_taken_0x{branch:x}) {{\n"
+        # Every function whose range covers the loop has its own copy (overlapping entries).
+        hits = [f for f in sorted(output.glob("sub_*.cpp")) if marker in f.read_text()]
+        if not hits:
+            raise SystemExit(f"spin skip 0x{branch:x}: no generated file has its branch")
+        for hit in hits:
+            text = hit.read_text()
+            hit.write_text(text.replace(marker, marker + SPIN_SKIP_CODE.format(why=why)))
+        say(f"spin skip at 0x{branch:x} ({why}) in {', '.join(h.name for h in hits)}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--elf", type=Path, required=True, help="your SLUS_201.62 (Aqua Aqua, USA)")
@@ -417,6 +451,7 @@ def main() -> int:
         shutil.rmtree(stage)
     shutil.copytree(extract / "output", stage / "output")
     derive_legacy_stubs(stage / "output/ps2_recompiled_stubs.h", stage / "legacy-stubs/ps2_recompiled_stubs.h")
+    apply_spin_skips(stage / "output")
     (stage / "vu").mkdir()
     (stage / "native").mkdir()
     previous = file_times(GEN)
