@@ -23,6 +23,8 @@
 #include "IopCounters.h"
 #include "R3000A.h"
 
+#include <cstdio>
+#include <cstdlib>
 #include <atomic>
 #include <condition_variable>
 #include <deque>
@@ -532,6 +534,15 @@ void core_power_on(rrv_core_state& st)
 	std::memset(_spu2mem, 0, 0x200000);
 	std::memset(_spu2mem + 0x2800, 7, 0x10); // from BIOS reversal. Locks the voices so they don't run free.
 	std::memset(_spu2mem + 0xe870, 7, 0x10); // Loop which gets left over by the BIOS, Megaman X7 relies on it being there.
+	// Wetrix: WETRIX_SPU_DUMP=<path> writes SPU2 RAM (2 MB) there at exit, to inspect the loaded samples.
+	static const bool dumpAtExit = [] {
+		if (std::getenv("WETRIX_SPU_DUMP"))
+			std::atexit([] {
+				if (FILE* f = std::fopen(std::getenv("WETRIX_SPU_DUMP"), "wb")) { std::fwrite(_spu2mem, 1, 0x200000, f); std::fclose(f); }
+			});
+		return true;
+	}();
+	(void)dumpAtExit;
 	st.dc_in[0] = st.dc_in[1] = 0;
 	st.dc_out[0] = st.dc_out[1] = 0;
 	Spdif.Info = 0;
