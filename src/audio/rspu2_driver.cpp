@@ -1893,6 +1893,10 @@ private:
             case 0x0010: tsaWord_ = arg(1) >> 1; setTsa(tsaWord_); ret_ = arg(1); break; // SpuSetTransferStartAddr
             case 0x0011: // SpuWrite(iop address, size): DMA from IOP memory at the transfer start address
             {
+                // One transfer at a time: a new DMA would cut short the one still in flight. Aqua Aqua writes its
+                // 1 MB + 0.8 MB effect bank back to back, and without this the first part (the menu and move
+                // sounds) stayed 96% empty, so those voices played on into other samples.
+                waitFor([&] { return !dmaPending_; });
                 const uint32_t n = std::min<uint32_t>(arg(2), 0x1FAFF0u);
                 if (const char* v = std::getenv("WETRIX_SPU_TRACE"); v && v[0] == '1')
                 {
@@ -1909,7 +1913,7 @@ private:
                 ret_ = n;
                 break;
             }
-            case 0x0013: ret_ = 1; break; // SpuIsTransferCompleted: the transfer above is already in the core
+            case 0x0013: waitFor([&] { return !dmaPending_; }); ret_ = 1; break; // SpuIsTransferCompleted(WAIT)
             case 0x101C: ret_ = keyStatusOf(arg(1)); break; // SpuGetKeyStatus(voice bit)
             case kHostMasterVolume: hostMaster_ = int32_t(arg(1) & 0xFFFF); applyHostMaster(); break;
             case 0x0006: ret_ = setReverb(arg(1)); break;
