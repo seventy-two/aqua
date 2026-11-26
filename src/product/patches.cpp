@@ -16,6 +16,7 @@
 #include "ps2_stubs.h"
 #include "ps2_recompiled_functions.h"
 #include "rrv_hle.h"
+#include "rrv_disc_activity.h"
 
 #include <algorithm>
 #include <chrono>
@@ -86,6 +87,14 @@ static void patch_playMovie(uint8_t*, R5900Context* ctx, PS2Runtime* runtime) {
 // 0x1B88E8 picks the VU1 microcode variant from the pipeline table at 0x21D7C0 using a flag byte
 // and field 0x24 of its argument; logs the argument's first words for the first 40 calls.
 namespace wetrix { constexpr uint32_t kPipeSelect = 0x001B88E8u; } // SLUS_201.62
+// Load-time work: the recursive byte-box subdivision that takes most of each LOADING screen once
+// the files are read. Its top-level calls count as loading activity for fast loads.
+namespace wetrix { constexpr uint32_t kLoadWork = 0x001AF578u; } // SLUS_201.62
+static PS2Runtime::RecompiledFunction g_loadWorkOrig = nullptr;
+static void patch_loadWork(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
+    rrv::noteLoadActivity();
+    g_loadWorkOrig(rdram, ctx, runtime);
+}
 static PS2Runtime::RecompiledFunction g_pipeSelectOrig = nullptr;
 static void patch_pipeSelectTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
     static int n = 0;
@@ -457,6 +466,12 @@ void registerPatches(PS2Runtime& runtime)
 
     if (const char* e = std::getenv("RRV_RR5_NATIVE_HOT"); e && e[0] && e[0] != '0')
         rrv_native::registerAll(runtime);
+
+    // After the native functions, so the wrapper calls whichever version is registered.
+    if (const char* e = std::getenv("WETRIX_FAST_LOADS"); e && e[0] == '1' && runtime.hasFunction(wetrix::kLoadWork)) {
+        g_loadWorkOrig = runtime.lookupFunction(wetrix::kLoadWork);
+        runtime.registerFunction(wetrix::kLoadWork, patch_loadWork);
+    }
 
     if (const char* spec = std::getenv("RRV_FN_HITS"); spec && spec[0]) {
         static const bool dumpAtExit = [] { std::atexit([] { rrvDumpFnHits("exit"); }); return true; }();

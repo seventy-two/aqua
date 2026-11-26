@@ -302,7 +302,7 @@ struct Gate3RealtimePacerV1 {
             return;
         }
         if(fastLoads){
-            const uint32_t reads=rrv::g_discReads.load(std::memory_order_relaxed);
+            const uint32_t reads=rrv::g_loadActivity.load(std::memory_order_relaxed);
             if(reads!=discSeen){
                 discSeen=reads;
                 if(starts>=fastUntil){

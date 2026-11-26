@@ -121,7 +121,7 @@ namespace ps2_stubs
     static void sceCdReadRouted(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime,
                                 bool iopDestination)
     {
-        rrv::noteDiscRead();
+        rrv::noteLoadActivity();
         frontendDiagInit();
         frontendDiagCountSif("sceCdRead");
         frontendDiagInit();
@@ -455,7 +455,7 @@ namespace ps2_stubs
 
     void sceCdReadChain(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        rrv::noteDiscRead();
+        rrv::noteLoadActivity();
         frontendDiagInit();
         frontendDiagCountCd("sceCdReadChain");
         uint32_t chainAddr = getRegU32(ctx, 4);

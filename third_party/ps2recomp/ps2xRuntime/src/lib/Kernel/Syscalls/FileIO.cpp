@@ -167,7 +167,7 @@ namespace ps2_syscalls
 
     void fioRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        rrv::noteDiscRead();
+        rrv::noteLoadActivity();
         int ps2Fd = (int)getRegU32(ctx, 4);   // $a0
         uint32_t bufAddr = getRegU32(ctx, 5); // $a1
         size_t size = getRegU32(ctx, 6);      // $a2
