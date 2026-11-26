@@ -91,6 +91,26 @@ namespace wetrix { constexpr uint32_t kPipeSelect = 0x001B88E8u; } // SLUS_201.6
 // the files are read. One call can last the whole screen: while one is in progress, fast loads
 // leave the game unpaced.
 namespace wetrix { constexpr uint32_t kLoadWork = 0x001AF578u; } // SLUS_201.62
+// Widescreen (Hor+): WETRIX_WIDESCREEN=<w>:<h> widens every RenderWare camera's view window by
+// (w/h)/(4/3) while RwCameraSetViewWindow (0x191510: camera+0x68 view window, +0x70 its reciprocal,
+// then the frustum) runs, so the 3D shows more at the sides at the same height; the caller's RwV2d is
+// restored afterwards. The 4:3 framebuffer is then shown at w:h (RRV_PCSX2_GS_ASPECT).
+namespace wetrix { constexpr uint32_t kRwCameraSetViewWindow = 0x00191510u; } // SLUS_201.62
+static PS2Runtime::RecompiledFunction g_setViewWindowOrig = nullptr;
+static float g_widescreenScale = 1.0f;
+static void patch_setViewWindow(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
+    uint8_t* vw = getMemPtr(rdram, GPR_U32(ctx, 5));
+    float x = 0.0f;
+    if (vw) {
+        std::memcpy(&x, vw, 4);
+        const float wide = x * g_widescreenScale;
+        std::memcpy(vw, &wide, 4);
+    }
+    g_setViewWindowOrig(rdram, ctx, runtime);
+    if (vw)
+        std::memcpy(vw, &x, 4);
+}
+
 // WETRIX_FAST_LOADS=1; asked by the LOADING bar waits in the generated code (scripts/wetrix_generate.py).
 bool wetrixFastLoadsV1() {
     static const bool on = [] { const char* e = std::getenv("WETRIX_FAST_LOADS"); return e && e[0] == '1'; }();
@@ -475,6 +495,16 @@ void registerPatches(PS2Runtime& runtime)
 
     if (const char* e = std::getenv("RRV_RR5_NATIVE_HOT"); e && e[0] && e[0] != '0')
         rrv_native::registerAll(runtime);
+
+    if (const char* w = std::getenv("WETRIX_WIDESCREEN"); w && w[0] && runtime.hasFunction(wetrix::kRwCameraSetViewWindow)) {
+        float rw = 0.0f, rh = 0.0f;
+        if (std::sscanf(w, "%f:%f", &rw, &rh) == 2 && rw > 0.0f && rh > 0.0f && rw / rh > 4.0f / 3.0f) {
+            g_widescreenScale = (rw / rh) / (4.0f / 3.0f);
+            g_setViewWindowOrig = runtime.lookupFunction(wetrix::kRwCameraSetViewWindow);
+            runtime.registerFunction(wetrix::kRwCameraSetViewWindow, patch_setViewWindow);
+            std::fprintf(stderr, "[wetrix] widescreen %s: view windows %.3fx wider\n", w, double(g_widescreenScale));
+        }
+    }
 
     // After the native functions, so the wrapper calls whichever version is registered.
     if (const char* e = std::getenv("WETRIX_FAST_LOADS"); e && e[0] == '1' && runtime.hasFunction(wetrix::kLoadWork)) {
