@@ -566,7 +566,7 @@ def verify(args: argparse.Namespace) -> int:
                 (args.expected_linux_bridge_patch_sha256 is not None and
                  linux_patch.get("sha256") != args.expected_linux_bridge_patch_sha256)):
             problems.append("Linux bridge patch identity mismatch")
-        extra_patches = [linux_patch_path]
+        extra_patches = [linux_patch_path, *wetrix_patches()]
     source_expected = data.get("pcsx2_source", {})
     source_dir = manifest_path(source_expected.get("path", ""))
     if not problems:
