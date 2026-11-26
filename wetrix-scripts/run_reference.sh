@@ -29,6 +29,8 @@ for step in "$@"; do
     shot) ffmpeg -loglevel error -y -f x11grab -video_size 1280x960 -i $disp -frames:v 1 "ref-$at.png" ;;
     key\ *)  [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool key "${action#key }" ;;
     hold\ *) [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool keydown "${action#hold }"; timeout "${WETRIX_HOLD_S:-0.3}" tail -f /dev/null; xdotool keyup "${action#hold }" ;;
+    holdfor\ *) set -- ${action#holdfor }; [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null
+                xdotool keydown "$2"; (timeout "$1" tail -f /dev/null; xdotool keyup "$2") & ;;
   esac
 done
 wait $game
