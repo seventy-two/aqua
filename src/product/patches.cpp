@@ -91,6 +91,11 @@ namespace wetrix { constexpr uint32_t kPipeSelect = 0x001B88E8u; } // SLUS_201.6
 // the files are read. One call can last the whole screen: while one is in progress, fast loads
 // leave the game unpaced.
 namespace wetrix { constexpr uint32_t kLoadWork = 0x001AF578u; } // SLUS_201.62
+// WETRIX_FAST_LOADS=1; asked by the LOADING bar waits in the generated code (scripts/wetrix_generate.py).
+bool wetrixFastLoadsV1() {
+    static const bool on = [] { const char* e = std::getenv("WETRIX_FAST_LOADS"); return e && e[0] == '1'; }();
+    return on;
+}
 static PS2Runtime::RecompiledFunction g_loadWorkOrig = nullptr;
 static void patch_loadWork(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
     struct Active {

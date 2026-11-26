@@ -359,10 +359,20 @@ SPIN_SKIPS = {
     # RenderWare's DMA queue wait (sub_001A7AB0): loops while 4 packets are in flight and a busy flag
     # is set (di; flag |= 4; ei), until the VIF1/GIF completion handlers retire one.
     0x001A7B58: "RenderWare DMA queue wait",
-    # The main loop's frame wait (sub_00108028): rereads a counter the VBlank handler bumps until it
-    # passes the target ($gp-0x77B4 > $v1). Half of each unpaced load was spent here.
-    0x0010803C: "frame-counter wait",
+    # The LOADING screen's bar waits (sub_00107F40 at boot, sub_00107A50): once the load's work is
+    # done, the bar restarts at 0 and the game waits until the per-frame screen handler
+    # (sub_00108548) has filled it ($gp-0x77B4 > 0xC7FFFF, 16.16 progress to 200, about 14 s).
+    0x0010803C: "LOADING bar wait",
+    0x00107C1C: "LOADING bar wait",
 }
+# At the bar waits, fast loads (WETRIX_FAST_LOADS=1, src/product/patches.cpp) fill the bar, so the
+# game goes on as soon as the work is done instead of after the bar's fixed animation.
+FAST_LOAD_BARS = {0x0010803C, 0x00107C1C}
+FAST_LOAD_BAR_CODE = """            {{ // Wetrix fast loads: fill the LOADING bar (scripts/wetrix_generate.py FAST_LOAD_BARS)
+                extern bool wetrixFastLoadsV1();
+                if (wetrixFastLoadsV1()) WRITE32(ADD32(GPR_U32(ctx, 28), 0xFFFF884Cu), 0x00C80000u);
+            }}
+"""
 # Guest functions the native tool rebuilds without per-instruction checkpoints, found by sampling
 # the game thread (wetrix-scripts: gdb stacks during loads and play).
 NATIVE_HOT = [
@@ -387,7 +397,10 @@ def apply_spin_skips(output: Path) -> None:
             raise SystemExit(f"spin skip 0x{branch:x}: no generated file has its branch")
         for hit in hits:
             text = hit.read_text()
-            hit.write_text(text.replace(marker, marker + SPIN_SKIP_CODE.format(why=why)))
+            code = SPIN_SKIP_CODE.format(why=why)
+            if branch in FAST_LOAD_BARS:
+                code = FAST_LOAD_BAR_CODE.format() + code
+            hit.write_text(text.replace(marker, marker + code))
         say(f"spin skip at 0x{branch:x} ({why}) in {', '.join(h.name for h in hits)}")
 
 
