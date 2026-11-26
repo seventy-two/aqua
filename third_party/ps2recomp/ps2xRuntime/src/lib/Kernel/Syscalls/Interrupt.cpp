@@ -1,3 +1,4 @@
+#include <atomic>
 #include "Common.h"
 #include "Interrupt.h"
 #include "runtime/diag_counters.h"
@@ -37,6 +38,8 @@ void gate3RetireCallback(int id, PS2Runtime* runtime) {
     gate3Cancel(id,runtime,true);
     std::lock_guard lock(g_thread_map_mutex);g_threads.erase(id);
 }
+// Wetrix fork: the latest VBlank start seen here, for traces elsewhere (ps2_memory.cpp).
+std::atomic<uint64_t> g_wetrixGuestStarts{0};
 // Wetrix fork: the VBlank generation (owner.starts()) each VBlank cause's handlers were last delivered for.
 static uint64_t s_lastVblankDelivery[2]={UINT64_MAX,UINT64_MAX};
 // Pending INTC causes that a full checkpoint could deliver: an enabled guest handler exists, and for
@@ -77,7 +80,8 @@ void gate3DeliverTemporal(uint8_t* rdram,R5900Context* ctx,PS2Runtime* runtime) 
             handlers.push_back(entry);
         }
       for(const auto& entry:handlers)
-        if(entry.cause==2u||entry.cause==3u)s_lastVblankDelivery[entry.cause-2u]=owner.starts(); }
+        if(entry.cause==2u||entry.cause==3u)s_lastVblankDelivery[entry.cause-2u]=owner.starts();
+        g_wetrixGuestStarts.store(owner.starts(),std::memory_order_relaxed); }
     // Also covers handlers restored by snapshot import, not only AddIntcHandler.
     if(!handlers.empty())runtime->gate3RequireIntcHandlerPolicyV1();
     std::sort(handlers.begin(),handlers.end(),[](const auto&a,const auto&b){

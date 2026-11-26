@@ -7,6 +7,7 @@
 #ifndef RRV_GATE4_QUIET_GENERATION_V1
 #define RRV_GATE4_QUIET_GENERATION_V1
 #include <atomic>
+namespace ps2_syscalls { extern std::atomic<uint64_t> g_wetrixGuestStarts; } // Interrupt.cpp (Wetrix trace)
 #include <cstdint>
 namespace rrv::guest_time {
 // Gate-4 lazy checkpoint: bumped by every change to a checkpoint quiet input.
@@ -1342,7 +1343,9 @@ void PS2Memory::write64(uint32_t address, uint64_t value)
             if (trace && off >= 0x70 && off <= 0xA0 && last[(off - 0x70) / 0x10] != value)
             {
                 last[(off - 0x70) / 0x10] = value;
-                std::fprintf(stderr, "[gs-priv64] %08x <- %016llx\n", address, (unsigned long long)value);
+                std::fprintf(stderr, "[gs-priv64] start=%llu %08x <- %016llx\n",
+                             (unsigned long long)ps2_syscalls::g_wetrixGuestStarts.load(std::memory_order_relaxed), address,
+                             (unsigned long long)value);
             }
         }
         uint64_t *reg = gsRegPtr(gs_regs, address);
