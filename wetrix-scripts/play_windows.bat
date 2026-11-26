@@ -36,6 +36,8 @@ set RRV_VU1GS_EXECUTION=owner-async
 set RRV_GS_RENDER_MODE=full
 rem Fukami's launcher default: no hardware mipmapping (with it, the intro planet shows white holes).
 if not defined RRV_PCSX2_GS_FULL_HWMIPMAP set RRV_PCSX2_GS_FULL_HWMIPMAP=0
+rem Native hot functions (exact; Fukami's launcher default): faster loading screens.
+if not defined RRV_RR5_NATIVE_HOT set RRV_RR5_NATIVE_HOT=1
 set RRV_FUKAMI_CHILD=1
 set "RRV_BOOT_ARGV0=cdrom0:\SLUS_201.62;1"
 "%APP%\Fukami.exe" "%WETRIX_DISC%\SLUS_201.62" 2> "%HERE%last-run.log"

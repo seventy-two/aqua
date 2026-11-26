@@ -291,17 +291,6 @@ def restore_times(root: Path, previous: dict[str, tuple[str, int]]) -> int:
     return kept
 
 
-def smallest_leaf(output: Path) -> int:
-    """Address of the smallest generated function that calls nothing (a harmless native placeholder)."""
-    calls = re.compile(r"lookupFunction|dispatchGuestBranch|ps2_stubs::|ps2_syscalls::|\bsub_[0-9A-F]{8}_0x[0-9a-f]+\(rdram")
-    for path in sorted(output.glob("sub_*.cpp"), key=lambda p: (p.stat().st_size, p.name)):
-        text = path.read_text()
-        body = text[text.index("{"):]
-        if "gate3BeginInstructionV1" in body and not calls.search(body):
-            return int(path.stem.split("_0x")[1], 16)
-    raise SystemExit("no leaf function for the native placeholder")
-
-
 def write_sdk_addresses(config: Path, destination: Path) -> None:
     """constexpr addresses of the SDK functions patches.cpp overrides, from the recompiler config."""
     found = {}
@@ -370,7 +359,15 @@ SPIN_SKIPS = {
     # RenderWare's DMA queue wait (sub_001A7AB0): loops while 4 packets are in flight and a busy flag
     # is set (di; flag |= 4; ei), until the VIF1/GIF completion handlers retire one.
     0x001A7B58: "RenderWare DMA queue wait",
+    # The main loop's frame wait (sub_00108028): rereads a counter the VBlank handler bumps until it
+    # passes the target ($gp-0x77B4 > $v1). Half of each unpaced load was spent here.
+    0x0010803C: "frame-counter wait",
 }
+# Guest functions the native tool rebuilds without per-instruction checkpoints, found by sampling
+# the game thread (wetrix-scripts: gdb stacks during loads and play).
+NATIVE_HOT = [
+    0x001AF578,  # recursive byte-box subdivision: most of the CPU time of each LOADING screen
+]
 SPIN_SKIP_CODE = """            {{ // Wetrix spin skip ({why}): jump to the end of the lazy window (scripts/wetrix_generate.py SPIN_SKIPS)
                 uint64_t spinGeneration = 0;
                 const uint64_t spinLimit = runtime->gate4NativeLimitV1(ctx, spinGeneration);
@@ -462,10 +459,10 @@ def main() -> int:
     run(LOW_PRIORITY + [sys.executable, ROOT / "tools/vu-aot/vu_aot_gen.py", "--elf", elf, "--output", GEN / "vu"])
     run(LOW_PRIORITY + [sys.executable, ROOT / "tools/vu-aot/vu_prog_gen.py", "--elf", elf, "--output", GEN / "vu"])
     write_manifests(GEN, elf_sha, tools, config)
-    # Native hot functions: none chosen yet. The generator (and the C++ table it writes) needs at
-    # least one, so it gets the smallest leaf function.
+    # Native hot functions (exact: the same statements with the per-instruction checkpoint batched,
+    # tools/ee-native/ee_native_gen.py), enabled by RRV_RR5_NATIVE_HOT=1.
     run(LOW_PRIORITY + [sys.executable, ROOT / "tools/ee-native/ee_native_gen.py", "--generation", GEN,
-                        "--output", GEN / "native", f"0x{smallest_leaf(GEN / 'output'):x}"])
+                        "--output", GEN / "native", *(f"0x{a:x}" for a in NATIVE_HOT)])
     write_sdk_addresses(config, GEN / "native/wetrix_sdk_addrs.h")
 
     kept = restore_times(GEN, previous)
