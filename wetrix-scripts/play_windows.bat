@@ -40,6 +40,9 @@ rem Native hot functions (exact; Fukami's launcher default): faster loading scre
 if not defined RRV_RR5_NATIVE_HOT set RRV_RR5_NATIVE_HOT=1
 rem Fast loads: no frame pacing while the game reads the disc (0 to load at the PS2's speed).
 if not defined WETRIX_FAST_LOADS set WETRIX_FAST_LOADS=1
+rem No PATH3-before-VIF1 hold (a Ridge Racer V timing rule): here it let small texture uploads
+rem overtake their own setup, which left the helper character's hat and body black.
+set RRV_GIF_PATH_LATENCY=0
 set RRV_FUKAMI_CHILD=1
 set "RRV_BOOT_ARGV0=cdrom0:\SLUS_201.62;1"
 "%APP%\Fukami.exe" "%WETRIX_DISC%\SLUS_201.62" 2> "%HERE%last-run.log"
