@@ -8,6 +8,7 @@
 # A step is <seconds>:<action>, run in order at that many seconds after launch:
 #   shot          screenshot of the game window -> shot-<seconds>.png
 #   key <name>    tap a key (xdotool names)
+#   holdfor <s> <name>  hold a key for <s> seconds, in the background (later steps keep running)
 #   hold <name>   hold a key for 0.3 s (WETRIX_HOLD_S); at full speed 0.3 s auto-repeats in
 #                 menus: use WETRIX_HOLD_S=0.1. `key` taps are too short for the game to see.
 # Keyboard pad (src/host/rrv_sdl_presentation.cpp): arrows/WASD, space = Cross, c = Circle,
@@ -51,6 +52,8 @@ for step in "${steps[@]}"; do
       fi ;;
     key\ *)  [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool key "${action#key }" ;;
     hold\ *) [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool keydown "${action#hold }"; timeout "${WETRIX_HOLD_S:-0.3}" tail -f /dev/null; xdotool keyup "${action#hold }" ;;
+    holdfor\ *) set -- ${action#holdfor }; [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null
+                xdotool keydown "$2"; (timeout "$1" tail -f /dev/null; xdotool keyup "$2") & ;;
   esac
 done
 wait $game; echo "exit=$?" >> run.log
