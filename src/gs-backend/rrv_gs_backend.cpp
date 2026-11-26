@@ -1102,7 +1102,8 @@ void wetrixTraceGsTransfers(uint32_t pathId, const uint8_t* bytes, uint32_t size
             static long vtxLines = 0;
             const bool vtx = vtxAfter >= 0 &&
                 std::chrono::steady_clock::now() - vtxStart >= std::chrono::seconds(vtxAfter > 1 ? vtxAfter : 0);
-            if (vtx && imageIndex >= 0 && vtxLines < 6000)
+            static const long vtxMax = [] { const char* v = std::getenv("WETRIX_GS_VTX_MAX"); return v ? std::atol(v) : 6000L; }();
+            if (vtx && imageIndex >= 0 && vtxLines < vtxMax)
             {
                 uint32_t w[4]; std::memcpy(w, bytes + off, 16);
                 const char* name = nullptr;
