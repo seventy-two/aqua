@@ -25,6 +25,23 @@ if not defined RRV_PCSX2_GS_FULL_SCALE set RRV_PCSX2_GS_FULL_SCALE=5
 if not defined RRV_WINDOW_FULLSCREEN set RRV_WINDOW_FULLSCREEN=1
 if not defined RRV_WINDOW_SIZE set RRV_WINDOW_SIZE=1280x960
 
+rem Widescreen: WETRIX_ASPECT=16:9, 16:10 or 21:9 (play-ultrawide.bat sets 21:9). The 3D shows more at the
+rem sides (Hor+); the HUD keeps its shape, pinned to the screen edges in play; menus stay centred.
+if not defined WETRIX_ASPECT set WETRIX_ASPECT=4:3
+set WETRIX_HUD=
+if "%WETRIX_ASPECT%"=="21:9" set WETRIX_HUD=0.5714286
+if "%WETRIX_ASPECT%"=="16:9" set WETRIX_HUD=0.75
+if "%WETRIX_ASPECT%"=="16:10" set WETRIX_HUD=0.8333333
+if defined WETRIX_HUD (
+    set WETRIX_WIDESCREEN=%WETRIX_ASPECT%
+    set RRV_PCSX2_GS_ASPECT=%WETRIX_ASPECT%
+    set RRV_PCSX2_GS_HUD_SCALE=%WETRIX_HUD%
+    set RRV_PCSX2_GS_HUD_PATH1=1
+    set RRV_PCSX2_GS_HUD_ZMIN=0xFFFF
+    set RRV_PCSX2_GS_HUD_ZMAX=0xFFFF
+    set RRV_PCSX2_GS_HUD_GAP=2,2
+)
+
 set "RRV_GATE3_BOUND_WORKLOAD=%APP%\share\workload\bound-workload.txt"
 set "RRV_GATE3_MC_ROOT=%HERE%saves"
 set RRV_GATE3_MC_PERSISTENT=1
