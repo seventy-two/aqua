@@ -2446,6 +2446,7 @@ struct HudScaleV1
     uint32_t zmax = 0xFFFFFFFFu; // RRV_PCSX2_GS_HUD_ZMAX (Wetrix: 2D at exactly 0xFFFF, 3D far strips run to 0xFFFxxx)
     bool edges = true;
     bool race_only = false;   // RRV_PCSX2_GS_HUD_MODE=race
+    float link_overlap = 0.0f; // RRV_PCSX2_GS_HUD_LINK_OVERLAP=<f>: linked pieces must overlap by f of the smaller extent on one axis
     int32_t gap_x = 24, gap_y = 8; // px: pieces closer than this join one element (RRV_PCSX2_GS_HUD_GAP=<x>[,<y>])
     bool per_piece = false;   // RRV_PCSX2_GS_HUD_ANCHOR=piece (Wetrix): each piece anchored by its own centre
     bool path1 = false;       // RRV_PCSX2_GS_HUD_PATH1=1 (Wetrix: RenderWare draws its 2D through VU1, at Z 0xFFFF)
@@ -2493,6 +2494,8 @@ HudScaleV1& HudScale()
             v.per_piece = true;
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_MODE"); m && std::strcmp(m, "race") == 0)
             v.race_only = true;
+        if (const char* o = std::getenv("RRV_PCSX2_GS_HUD_LINK_OVERLAP"); o && o[0])
+            v.link_overlap = std::strtof(o, nullptr);
         if (const char* g = std::getenv("RRV_PCSX2_GS_HUD_GAP"); g && g[0])
         {
             int gx = 24, gy = 8;
@@ -2509,6 +2512,22 @@ HudScaleV1& HudScale()
         return v;
     }();
     return h;
+}
+
+// Wetrix (RRV_PCSX2_GS_HUD_LINK_OVERLAP): two pieces may link only if, on one axis, they overlap by at
+// least that share of the smaller one's extent. Tiles of the playfield map overlap their neighbours by
+// over 60% and a button's caps line up with its middle, but a map tile only clips a corner of the
+// "EARTHQUAKE" banner's box (about 20%), which otherwise pulled the map into one centred element with it.
+template <typename A, typename B>
+bool HudAligned(const HudScaleV1& h, const A& p, const B& q)
+{
+    if (h.link_overlap <= 0.0f)
+        return true;
+    const float ox = float(std::min(p.x1, q.x1) - std::max(p.x0, q.x0));
+    const float oy = float(std::min(p.y1, q.y1) - std::max(p.y0, q.y0));
+    const float wx = float(std::max(1, std::min(p.x1 - p.x0, q.x1 - q.x0)));
+    const float wy = float(std::max(1, std::min(p.y1 - p.y0, q.y1 - q.y0)));
+    return ox >= h.link_overlap * wx || oy >= h.link_overlap * wy;
 }
 
 // VSync: cluster this field's 2D pieces into elements for the next field.
@@ -2573,7 +2592,7 @@ void HudScaleFieldEnd()
                 continue;
             const int32_t gx = std::max(q.x0 - p.x1, p.x0 - q.x1);
             const int32_t gy = std::max(q.y0 - p.y1, p.y0 - q.y1);
-            if (gx <= kGapX && gy <= kGapY)
+            if (gx <= kGapX && gy <= kGapY && HudAligned(h, p, q))
                 links.push_back({std::max(gx, 3 * gy), static_cast<uint32_t>(a), static_cast<uint32_t>(b)});
         }
     const bool guard = h.race_active;
@@ -2912,6 +2931,8 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
             if (h.race_active && pc.layer != h.pieces[i].layer)
                 break; // race: the group does not cross a layer change
             if (pc.x0 - x1 > kGapX || x0 - pc.x1 > kGapX || pc.y0 - y1 > kGapY || y0 - pc.y1 > kGapY)
+                break;
+            if (!HudAligned(h, HudScaleV1::Box{x0, x1, y0, y1}, HudScaleV1::Box{pc.x0, pc.x1, pc.y0, pc.y1}))
                 break;
             // Race: do not grow the group across an edge and the middle band
             // (the same rule as the clustering in HudScaleFieldEnd).
