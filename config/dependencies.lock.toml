@@ -93,11 +93,11 @@ sha256 = "0c8f3b557effdc829b86d4fb72caaf71807dad6a31e11ef1ba184e5e187c8528"
 # Stacked last on Windows here, and last on Linux (scripts/build_pcsx2_gs_bridge.sh, pcsx2_bridge_wetrix_patches).
 [[pcsx2_bridge_windows_patches]]
 path = "tools/patches/pcsx2-gs-bridge-wetrix-textures.patch"
-sha256 = "fef226d4c9ed6090984e4ccfd748453200756160708b2703115b5b078dc51091"
+sha256 = "b941c4f21c42dead63ac97082ecfc086b8dd4fb19da1edcb162e7e5e110188ac"
 
 [[pcsx2_bridge_wetrix_patches]]
 path = "tools/patches/pcsx2-gs-bridge-wetrix-textures.patch"
-sha256 = "fef226d4c9ed6090984e4ccfd748453200756160708b2703115b5b078dc51091"
+sha256 = "b941c4f21c42dead63ac97082ecfc086b8dd4fb19da1edcb162e7e5e110188ac"
 
 [[pcsx2_gt_capture_patches]]
 path = "tools/patches/pcsx2-gt-capture.patch"

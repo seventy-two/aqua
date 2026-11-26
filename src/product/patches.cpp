@@ -99,6 +99,23 @@ namespace wetrix { constexpr uint32_t kRwCameraSetViewWindow = 0x00191510u; } //
 static PS2Runtime::RecompiledFunction g_setViewWindowOrig = nullptr;
 static float g_widescreenScale = 1.0f;
 static void patch_setViewWindow(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
+    // WETRIX_WIDESCREEN_SKIP=<hex camera>[,...] (developer): leave those cameras at 4:3.
+    static const std::vector<uint32_t> skip = [] {
+        std::vector<uint32_t> v;
+        if (const char* e = std::getenv("WETRIX_WIDESCREEN_SKIP"))
+            for (const char* p = e; *p;) {
+                char* end = nullptr;
+                const unsigned long a = std::strtoul(p, &end, 16);
+                if (end == p) break;
+                v.push_back(uint32_t(a));
+                p = *end == ',' ? end + 1 : end;
+            }
+        return v;
+    }();
+    if (std::find(skip.begin(), skip.end(), GPR_U32(ctx, 4)) != skip.end()) {
+        g_setViewWindowOrig(rdram, ctx, runtime);
+        return;
+    }
     uint8_t* vw = getMemPtr(rdram, GPR_U32(ctx, 5));
     float x = 0.0f;
     if (vw) {

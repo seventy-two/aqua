@@ -1,3 +1,23 @@
+diff --git a/pcsx2/GS/Renderers/HW/GSRendererHW.cpp b/pcsx2/GS/Renderers/HW/GSRendererHW.cpp
+index da3bca8..56c6e91 100644
+--- a/pcsx2/GS/Renderers/HW/GSRendererHW.cpp
++++ b/pcsx2/GS/Renderers/HW/GSRendererHW.cpp
+@@ -8255,6 +8255,15 @@ __ri void GSRendererHW::EmulateTextureSampler(const GSTextureCache::Target* rt,
+ 	const bool trilinear_manual = need_mipmap && GSConfig.HWMipmap;
+ 
+ 	bool bilinear = m_vt.IsLinear();
++	// RRV (Wetrix): RRV_PCSX2_GS_LINEAR_REPLACEMENTS=1 samples replacement textures bilinearly. They are
++	// several times the size of the originals, and the game's point sampling then aliases their edges;
++	// forcing bilinear for every draw instead seams the 3D texture atlases (characters, sky).
++	static const bool rrv_linear_replacements = [] {
++		const char* v = std::getenv("RRV_PCSX2_GS_LINEAR_REPLACEMENTS");
++		return v && v[0] == '1';
++	}();
++	if (rrv_linear_replacements && tex->m_from_hash_cache && tex->m_from_hash_cache->is_replacement)
++		bilinear = true;
+ 	int trilinear = 0;
+ 	bool trilinear_auto = false; // Generate mipmaps if needed (basic).
+ 	switch (GSConfig.TriFilter)
 diff --git a/pcsx2/GS/Renderers/HW/GSTextureReplacements.cpp b/pcsx2/GS/Renderers/HW/GSTextureReplacements.cpp
 index 41c98ca..5c92a07 100644
 --- a/pcsx2/GS/Renderers/HW/GSTextureReplacements.cpp

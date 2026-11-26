@@ -2446,6 +2446,7 @@ struct HudScaleV1
     uint32_t zmax = 0xFFFFFFFFu; // RRV_PCSX2_GS_HUD_ZMAX (Wetrix: 2D at exactly 0xFFFF, 3D far strips run to 0xFFFxxx)
     bool edges = true;
     bool race_only = false;   // RRV_PCSX2_GS_HUD_MODE=race
+    bool wide_pictures = false; // RRV_PCSX2_GS_HUD_WIDE_PICTURES=1: full-width textured 2D keeps its 4:3 shape, centred
     float link_overlap = 0.0f; // RRV_PCSX2_GS_HUD_LINK_OVERLAP=<f>: linked pieces must overlap by f of the smaller extent on one axis
     int32_t gap_x = 24, gap_y = 8; // px: pieces closer than this join one element (RRV_PCSX2_GS_HUD_GAP=<x>[,<y>])
     bool per_piece = false;   // RRV_PCSX2_GS_HUD_ANCHOR=piece (Wetrix): each piece anchored by its own centre
@@ -2494,6 +2495,8 @@ HudScaleV1& HudScale()
             v.per_piece = true;
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_MODE"); m && std::strcmp(m, "race") == 0)
             v.race_only = true;
+        if (const char* w = std::getenv("RRV_PCSX2_GS_HUD_WIDE_PICTURES"); w && w[0] == '1')
+            v.wide_pictures = true;
         if (const char* o = std::getenv("RRV_PCSX2_GS_HUD_LINK_OVERLAP"); o && o[0])
             v.link_overlap = std::strtof(o, nullptr);
         if (const char* g = std::getenv("RRV_PCSX2_GS_HUD_GAP"); g && g[0])
@@ -2916,6 +2919,8 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
             const auto& el = h.prev_elements[static_cast<size_t>(match[i])];
             if (!el.full_width)
                 transform_piece(h.pieces[i], el.anchor, el.pin);
+            else if (h.wide_pictures && ((h.pieces[i].prim >> 4) & 1u))
+                transform_piece(h.pieces[i], 0, false); // a full-screen picture (the LOADING screen): 4:3, centred
             ++i;
             continue;
         }
@@ -2946,6 +2951,8 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
         if (!spans || j - i > 1)
             for (size_t k = i; k < j; ++k)
                 transform_piece(h.pieces[k], spans ? 0 : anchor_of(x0, x1, h.pieces[i].layer), spans);
+        else if (h.wide_pictures && ((h.pieces[i].prim >> 4) & 1u))
+            transform_piece(h.pieces[i], 0, false); // a full-screen picture (the LOADING screen): 4:3, centred
         i = j;
     }
     return h.scratch.data();
