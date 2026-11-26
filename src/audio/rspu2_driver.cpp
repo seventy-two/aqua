@@ -964,6 +964,17 @@ private:
         const int c = core_;
         if (on == 1)
         {
+            // WETRIX_KON_TRACE=1: each key-on's voices with their sample start address (SSA) and pitch.
+            static const bool konTrace = [] { const char* v = std::getenv("WETRIX_KON_TRACE"); return v && v[0] == '1'; }();
+            if (konTrace)
+            {
+                const double t = std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
+                for (int v = 0; v < 24; v++)
+                    if ((bits >> v) & 1)
+                        std::fprintf(stderr, "[kon] t=%.2f core=%d v=%d ssa=%05x pitch=%04x\n", t, c, v,
+                                     (unsigned(R(0x1C0 + C(c) + 0xC * v)) << 16 | R(0x1C2 + C(c) + 0xC * v)) & 0xFFFFF,
+                                     unsigned(R(C(c) + 0x10 * v + 0x4)));
+            }
             W(0x1A0 + C(c), uint16_t(bits));
             W(0x1A2 + C(c), uint16_t(bits >> 16));
             keyMask_[c] |= bits;
