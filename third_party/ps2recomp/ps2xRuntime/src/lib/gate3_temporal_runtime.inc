@@ -304,6 +304,10 @@ struct Gate3RealtimePacerV1 {
         }
         if(fastLoads){
             const uint32_t reads=rrv::g_loadActivity.load(std::memory_order_relaxed);
+            if(starts%60==0&&std::getenv("WETRIX_FAST_LOADS_TRACE"))
+                std::fprintf(stderr,"[gate3] fast loads: start %llu activity %u active %d unpaced until %llu\n",
+                    (unsigned long long)starts,reads,rrv::g_loadWorkActive.load(std::memory_order_relaxed),
+                    (unsigned long long)fastUntil);
             if(reads!=discSeen||rrv::g_loadWorkActive.load(std::memory_order_relaxed)>0){
                 discSeen=reads;
                 if(starts>=fastUntil){
