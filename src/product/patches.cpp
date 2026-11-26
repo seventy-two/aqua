@@ -88,11 +88,15 @@ static void patch_playMovie(uint8_t*, R5900Context* ctx, PS2Runtime* runtime) {
 // and field 0x24 of its argument; logs the argument's first words for the first 40 calls.
 namespace wetrix { constexpr uint32_t kPipeSelect = 0x001B88E8u; } // SLUS_201.62
 // Load-time work: the recursive byte-box subdivision that takes most of each LOADING screen once
-// the files are read. Its top-level calls count as loading activity for fast loads.
+// the files are read. One call can last the whole screen: while one is in progress, fast loads
+// leave the game unpaced.
 namespace wetrix { constexpr uint32_t kLoadWork = 0x001AF578u; } // SLUS_201.62
 static PS2Runtime::RecompiledFunction g_loadWorkOrig = nullptr;
 static void patch_loadWork(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
-    rrv::noteLoadActivity();
+    struct Active {
+        Active() { rrv::g_loadWorkActive.fetch_add(1, std::memory_order_relaxed); }
+        ~Active() { rrv::g_loadWorkActive.fetch_sub(1, std::memory_order_relaxed); rrv::noteLoadActivity(); }
+    } active;
     g_loadWorkOrig(rdram, ctx, runtime);
 }
 static PS2Runtime::RecompiledFunction g_pipeSelectOrig = nullptr;

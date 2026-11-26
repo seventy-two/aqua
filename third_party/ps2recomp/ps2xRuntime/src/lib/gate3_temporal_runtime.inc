@@ -225,7 +225,8 @@ struct Gate3RealtimePacerV1 {
     // RRV_GATE3_FAST_FORWARD=N: the first N starts run unpaced, then pacing
     // anchors (replay debugging: reach a scene fast, then watch it live).
     uint64_t fastForward=0,starts=0;
-    // Fast loads (Wetrix, WETRIX_FAST_LOADS=1): while the game has read the disc in the last
+    // Fast loads (Wetrix, WETRIX_FAST_LOADS=1): while the game is in its load-time work, or has
+    // read the disc, in the last
     // kFastLoadStarts starts, the pacer does not wait, so a LOADING screen runs as fast as the host
     // can. Host-only like every wait here: the guest sees the same fields and cycle counts. The
     // first paced start after it re-anchors. Audio made meanwhile goes to the 200 ms jitter
@@ -303,7 +304,7 @@ struct Gate3RealtimePacerV1 {
         }
         if(fastLoads){
             const uint32_t reads=rrv::g_loadActivity.load(std::memory_order_relaxed);
-            if(reads!=discSeen){
+            if(reads!=discSeen||rrv::g_loadWorkActive.load(std::memory_order_relaxed)>0){
                 discSeen=reads;
                 if(starts>=fastUntil){
                     ++fastSpells;

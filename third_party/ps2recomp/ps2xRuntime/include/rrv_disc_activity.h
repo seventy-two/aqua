@@ -10,4 +10,7 @@ namespace rrv
 {
     inline std::atomic<uint32_t> g_loadActivity{0};
     inline void noteLoadActivity() { g_loadActivity.fetch_add(1, std::memory_order_relaxed); }
+    // Guest calls of the load-time work in progress: one such call can last a whole LOADING
+    // screen (its guest thread is switched out each frame and resumes inside it).
+    inline std::atomic<int> g_loadWorkActive{0};
 }
