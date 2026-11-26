@@ -106,6 +106,17 @@ static void patch_setViewWindow(uint8_t* rdram, R5900Context* ctx, PS2Runtime* r
         const float wide = x * g_widescreenScale;
         std::memcpy(vw, &wide, 4);
     }
+    {
+        static const bool trace = [] { const char* t = std::getenv("WETRIX_WIDESCREEN_TRACE"); return t && t[0] == '1'; }();
+        static int lines = 0;
+        if (trace && vw && lines < 400) {
+            float y = 0.0f;
+            std::memcpy(&y, vw + 4, 4);
+            ++lines;
+            std::fprintf(stderr, "[wetrix] view window camera=%08x x=%.4f y=%.4f ra=%08x\n", GPR_U32(ctx, 4), double(x),
+                         double(y), GPR_U32(ctx, 31));
+        }
+    }
     g_setViewWindowOrig(rdram, ctx, runtime);
     if (vw)
         std::memcpy(vw, &x, 4);
