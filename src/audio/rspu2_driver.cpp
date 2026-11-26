@@ -1469,6 +1469,9 @@ private:
                 tsaWord_ = base >> 1;
                 // SpuWrite
                 const uint32_t n = std::min<uint32_t>(vabTotal_[uid], 0x1FAFF0);
+                if (const char* v = std::getenv("WETRIX_SPU_TRACE"); v && v[0] == '1')
+                    std::fprintf(stderr, "[wetrix-spu] VabTransBody id=%d iop=%x size=%x spu word=%x..%x\n", int(uid), body, n,
+                                 tsaWord_, tsaWord_ + n / 2);
                 setTsa(tsaWord_);
                 dmaModeAttr();
                 dmaFromIop(body, n);
