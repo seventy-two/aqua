@@ -2445,6 +2445,7 @@ struct HudScaleV1
     uint32_t zmin = 0xFFFE28u;
     bool edges = true;
     bool race_only = false;   // RRV_PCSX2_GS_HUD_MODE=race
+    int32_t gap_x = 24, gap_y = 8; // px: pieces closer than this join one element (RRV_PCSX2_GS_HUD_GAP=<x>[,<y>])
     bool per_piece = false;   // RRV_PCSX2_GS_HUD_ANCHOR=piece (Wetrix): each piece anchored by its own centre
     bool path1 = false;       // RRV_PCSX2_GS_HUD_PATH1=1 (Wetrix: RenderWare draws its 2D through VU1, at Z 0xFFFF)
     bool race_seen = false;   // this field drew the AA1 rev needle at the far plane
@@ -2489,6 +2490,13 @@ HudScaleV1& HudScale()
             v.per_piece = true;
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_MODE"); m && std::strcmp(m, "race") == 0)
             v.race_only = true;
+        if (const char* g = std::getenv("RRV_PCSX2_GS_HUD_GAP"); g && g[0])
+        {
+            int gx = 24, gy = 8;
+            const int n = std::sscanf(g, "%d,%d", &gx, &gy);
+            if (n >= 1 && gx >= 0)
+                v.gap_x = gx, v.gap_y = n == 2 && gy >= 0 ? gy : gx;
+        }
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_PATH1"); m && m[0] == '1')
             v.path1 = true;
         if (v.factor > 0.0f)
@@ -2516,7 +2524,8 @@ void HudScaleFieldEnd()
     ++h.fields;
     h.race_active = active;
     h.race_seen = false;
-    constexpr int32_t kGapX = 24 << 4, kGapY = 8 << 4, kEdge = 312 << 4, kHalf = 320 << 4, kMiddle = 107 << 4;
+    const int32_t kGapX = h.gap_x << 4, kGapY = h.gap_y << 4;
+    constexpr int32_t kEdge = 312 << 4, kHalf = 320 << 4, kMiddle = 107 << 4;
     const size_t n = h.field_pieces.size();
     std::vector<uint32_t> parent(n);
     for (size_t k = 0; k < n; ++k)
@@ -2680,7 +2689,8 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
                       if (addr == 0x14u || addr == 0x15u)
                           h.mmag[addr - 0x14u] = static_cast<uint8_t>((data[0] >> 5) & 1u);
                   });
-    constexpr int32_t kGapX = 24 << 4, kGapY = 8 << 4, kEdge = 312 << 4, kHalf = 320 << 4, kMiddle = 107 << 4;
+    const int32_t kGapX = h.gap_x << 4, kGapY = h.gap_y << 4;
+    constexpr int32_t kEdge = 312 << 4, kHalf = 320 << 4, kMiddle = 107 << 4;
     // Draw-order layers (arrival order across transfers): a full-width piece
     // is numbered with the count of full-width pieces before it, so it closes
     // the layer below it and everything drawn after it is one layer higher.
