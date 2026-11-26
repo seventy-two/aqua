@@ -21,7 +21,8 @@ mkdir -p "$work"
 # One persistent checkout and build directory: each run checks out COMMIT there and ninja rebuilds
 # only what changed (a fresh clone recompiles all ~19,000 generated files, about 40 minutes).
 root="$work/linux-root"
-bridge="${WETRIX_BRIDGE_DIR:-$work/linux-bridge}"
+# A new directory whenever the bridge patches change (the build is skipped while a manifest exists).
+bridge="${WETRIX_BRIDGE_DIR:-$work/linux-bridge-textures}"
 build="$root/build-product-linux-x86_64"
 jobs="${WETRIX_JOBS:-4}"
 

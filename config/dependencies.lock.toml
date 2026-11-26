@@ -89,6 +89,16 @@ sha256 = "082891426cefdda4d40150c35931fecd1cb7814bfb7726b3f0b71626db88c122"
 path = "tools/patches/pcsx2-gs-bridge-windows-d3d11.patch"
 sha256 = "0c8f3b557effdc829b86d4fb72caaf71807dad6a31e11ef1ba184e5e187c8528"
 
+# Wetrix: texture dumping and replacement without a VM (RRV_PCSX2_GS_TEXTURE_SERIAL names the folder).
+# Stacked last on Windows here, and last on Linux (scripts/build_pcsx2_gs_bridge.sh, pcsx2_bridge_wetrix_patches).
+[[pcsx2_bridge_windows_patches]]
+path = "tools/patches/pcsx2-gs-bridge-wetrix-textures.patch"
+sha256 = "fef226d4c9ed6090984e4ccfd748453200756160708b2703115b5b078dc51091"
+
+[[pcsx2_bridge_wetrix_patches]]
+path = "tools/patches/pcsx2-gs-bridge-wetrix-textures.patch"
+sha256 = "fef226d4c9ed6090984e4ccfd748453200756160708b2703115b5b078dc51091"
+
 [[pcsx2_gt_capture_patches]]
 path = "tools/patches/pcsx2-gt-capture.patch"
 sha256 = "6bc6d4f361e4ec4af04f15a812706e43b85e8a294df753624a6ba676cb3920a7"

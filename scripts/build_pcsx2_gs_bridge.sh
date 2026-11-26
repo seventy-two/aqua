@@ -51,6 +51,21 @@ if [[ $(uname -s) == Linux ]]; then
     fi
     clean_source_suffix="$clean_source_suffix-${linux_patch_sha256:0:12}"
 fi
+# Wetrix: one more patch, stacked last (texture dumping and replacement without a VM).
+wetrix_patch_file="$root_dir/tools/patches/pcsx2-gs-bridge-wetrix-textures.patch"
+wetrix_patch_sha256=
+if [[ $(uname -s) == Linux ]]; then
+    wetrix_patch_sha256=$(sha256sum "$wetrix_patch_file" | awk '{ print $1 }')
+    locked_wetrix_patch_sha256=$(awk '
+        $0 == "[[pcsx2_bridge_wetrix_patches]]" { in_patch = 1; next }
+        in_patch && /^sha256 = / { gsub(/"/, "", $3); print $3; exit }
+    ' "$lock_file")
+    if [[ "$locked_wetrix_patch_sha256" != "$wetrix_patch_sha256" ]]; then
+        echo "error: $wetrix_patch_file does not match its locked SHA-256" >&2
+        exit 1
+    fi
+    clean_source_suffix="$clean_source_suffix-${wetrix_patch_sha256:0:12}"
+fi
 clean_source_dir=${PCSX2_GS_BRIDGE_CLEAN_SOURCE_DIR:-"$build_parent/$(basename "$build_dir")-source-$clean_source_suffix"}
 cmake_arch_args=()
 python3 "$root_dir/scripts/prepare_dependencies.py" --verify-patches
@@ -167,6 +182,10 @@ git -C "$clean_source_dir" apply --index "$assembled_patch"
 if [[ -n "$linux_patch_sha256" ]]; then
     git -C "$clean_source_dir" apply --check --cached "$linux_patch_file"
     git -C "$clean_source_dir" apply --index "$linux_patch_file"
+fi
+if [[ -n "$wetrix_patch_sha256" ]]; then
+    git -C "$clean_source_dir" apply --check --cached "$wetrix_patch_file"
+    git -C "$clean_source_dir" apply --index "$wetrix_patch_file"
 fi
 git -C "$clean_source_dir" diff --cached --check
 

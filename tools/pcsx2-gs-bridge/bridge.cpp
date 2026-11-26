@@ -1881,6 +1881,24 @@ extern "C" RrvPcsx2GsBridge* rrv_pcsx2_gs_bridge_create(
             options.TextureFiltering = BiFiltering::Forced_But_Sprite;
         std::fprintf(stderr, "[pcsx2-gs-bridge] texture filter=%s\n", filter);
     }
+    // Wetrix: PCSX2's texture dumping and replacement (hardware renderers). RRV_PCSX2_GS_TEXTURES_DIR is
+    // EmuFolders::Textures; RRV_PCSX2_GS_TEXTURE_SERIAL names the game's folder in it (there is no VM to ask);
+    // RRV_PCSX2_GS_DUMP_TEXTURES=1 writes <dir>/<serial>/dumps/*.png, RRV_PCSX2_GS_LOAD_TEXTURES=1 reads
+    // <dir>/<serial>/replacements/. Host-only: the guest and the GS command stream are unchanged.
+    if (const char* dir = std::getenv("RRV_PCSX2_GS_TEXTURES_DIR"); dir && dir[0] != '\0')
+    {
+        EmuFolders::Textures = dir;
+        options.DumpReplaceableTextures = EnvFlag("RRV_PCSX2_GS_DUMP_TEXTURES", false);
+        options.DumpReplaceableMipmaps = options.DumpReplaceableTextures;
+        options.DumpTexturesWithFMVActive = options.DumpReplaceableTextures;
+        options.DumpDirectTextures = options.DumpReplaceableTextures;
+        options.DumpPaletteTextures = options.DumpReplaceableTextures;
+        options.LoadTextureReplacements = EnvFlag("RRV_PCSX2_GS_LOAD_TEXTURES", false);
+        options.PrecacheTextureReplacements = options.LoadTextureReplacements;
+        std::fprintf(stderr, "[pcsx2-gs-bridge] textures dir=%s serial=%s dump=%u load=%u\n", dir,
+                     std::getenv("RRV_PCSX2_GS_TEXTURE_SERIAL") ? std::getenv("RRV_PCSX2_GS_TEXTURE_SERIAL") : "",
+                     options.DumpReplaceableTextures ? 1u : 0u, options.LoadTextureReplacements ? 1u : 0u);
+    }
     if (direct_requested)
     {
         options.FXAA = EnvFlag("RRV_PCSX2_GS_FXAA", false);
