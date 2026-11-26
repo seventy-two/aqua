@@ -1,5 +1,6 @@
 #include "Common.h"
 #include "SIF.h"
+#include "rrv_disc_activity.h"
 #include "../Syscalls/RPC.h"
 
 #include <map>
@@ -607,6 +608,7 @@ namespace ps2_stubs
     void sceSifLoadIopHeap(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         (void)runtime;
+        rrv::noteDiscRead();
         const uint32_t pathAddr = getRegU32(ctx, 4), addr = getRegU32(ctx, 5);
         std::string guest;
         for (uint32_t i = 0; i < 256; ++i)

@@ -22,6 +22,7 @@
 #include "Kernel/Stubs/GS.h"
 #include "Kernel/Stubs/MPEG.h"
 #include "rrv_sdl_audio.h"
+#include "rrv_disc_activity.h" // fast loads (gate3_temporal_runtime.inc)
 
 #include <iostream>
 #include <fstream>

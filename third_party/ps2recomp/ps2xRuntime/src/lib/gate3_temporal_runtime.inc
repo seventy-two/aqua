@@ -225,6 +225,15 @@ struct Gate3RealtimePacerV1 {
     // RRV_GATE3_FAST_FORWARD=N: the first N starts run unpaced, then pacing
     // anchors (replay debugging: reach a scene fast, then watch it live).
     uint64_t fastForward=0,starts=0;
+    // Fast loads (Wetrix, WETRIX_FAST_LOADS=1): while the game has read the disc in the last
+    // kFastLoadStarts starts, the pacer does not wait, so a LOADING screen runs as fast as the host
+    // can. Host-only like every wait here: the guest sees the same fields and cycle counts. The
+    // first paced start after it re-anchors. Audio made meanwhile goes to the 200 ms jitter
+    // buffer, which drops the oldest (src/audio/rspu2_glue.cpp), so no delay remains afterwards.
+    static constexpr uint64_t kFastLoadStarts=60; // one second
+    bool fastLoads=false;
+    uint32_t discSeen=0;
+    uint64_t fastUntil=0,fastStarts=0,fastSpells=0;
     bool precise=true;
     void SleepUntil(Clock::time_point due){
 #if defined(_WIN32)
@@ -264,6 +273,7 @@ struct Gate3RealtimePacerV1 {
         }
         spin=std::chrono::milliseconds(spinMs);
         if(const char* c=std::getenv("RRV_GATE3_REALTIME_PRECISE");c&&c[0]=='0'&&!c[1])precise=false;
+        if(const char* c=std::getenv("WETRIX_FAST_LOADS");c&&c[0]=='1'&&!c[1])fastLoads=true;
         if(const char* c=std::getenv("RRV_DISPLAY_LOCK");c&&c[0]=='1'&&!c[1]){lock=true;held=true;tries=1;periodNum=kLockPeriodNum;}
         if(!enabled)return;
         std::fprintf(stderr,"[gate3] real-time pacing: 60000/1001 effective starts per host second, catch-up %lld ms, spin %ld ms\n",
@@ -271,9 +281,12 @@ struct Gate3RealtimePacerV1 {
         if(lock)std::fprintf(stderr,"[gate3] display lock: the pacer caps the game at %.2f starts per host second; the display's sync paces it\n",
             double(kPeriodDen)*1e9/double(kLockPeriodNum));
         if(fastForward)std::fprintf(stderr,"[gate3] fast-forward: unpaced until start %llu\n",(unsigned long long)fastForward);
+        if(fastLoads)std::fprintf(stderr,"[gate3] fast loads: unpaced while the disc is being read\n");
         static const bool atExit=[]{std::atexit([]{const auto& p=gate3RealtimePacerV1();
             if(p.enabled)std::fprintf(stderr,"[gate3] pacer waits=%llu late=%llu reanchors=%llu\n",
                 (unsigned long long)p.waits,(unsigned long long)p.late,(unsigned long long)p.reanchors);
+            if(p.enabled&&p.fastLoads)std::fprintf(stderr,"[gate3] fast loads: %llu spells, %llu unpaced starts\n",
+                (unsigned long long)p.fastSpells,(unsigned long long)p.fastStarts);
             if(p.enabled&&p.lock)std::fprintf(stderr,"[gate3] display lock: tried %llu, released %llu (nothing held the game), %s at exit\n",
                 (unsigned long long)p.tries,(unsigned long long)p.releases,p.held?"held by the display":"at the game's own rate");});return true;}();
         (void)atExit;
@@ -287,6 +300,19 @@ struct Gate3RealtimePacerV1 {
             if(starts==fastForward)std::fprintf(stderr,"[gate3] fast-forward reached start %llu; pacing from here\n",
                 (unsigned long long)starts);
             return;
+        }
+        if(fastLoads){
+            const uint32_t reads=rrv::g_discReads.load(std::memory_order_relaxed);
+            if(reads!=discSeen){
+                discSeen=reads;
+                if(starts>=fastUntil){
+                    ++fastSpells;
+                    if(std::getenv("WETRIX_FAST_LOADS_TRACE"))
+                        std::fprintf(stderr,"[gate3] fast load from start %llu\n",(unsigned long long)starts);
+                }
+                fastUntil=starts+kFastLoadStarts;
+            }
+            if(starts<fastUntil){++fastStarts;anchored=false;return;}
         }
         const auto now=Clock::now();
         if(!anchored){anchored=true;anchor=now;n=0;if(held)anchor-=Lead();return;}

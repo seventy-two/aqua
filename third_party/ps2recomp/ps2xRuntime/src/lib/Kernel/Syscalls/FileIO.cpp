@@ -1,5 +1,6 @@
 #include "Common.h"
 #include "FileIO.h"
+#include "rrv_disc_activity.h"
 
 namespace ps2_syscalls
 {
@@ -166,6 +167,7 @@ namespace ps2_syscalls
 
     void fioRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
+        rrv::noteDiscRead();
         int ps2Fd = (int)getRegU32(ctx, 4);   // $a0
         uint32_t bufAddr = getRegU32(ctx, 5); // $a1
         size_t size = getRegU32(ctx, 6);      // $a2
