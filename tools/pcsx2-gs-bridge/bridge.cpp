@@ -2445,6 +2445,7 @@ struct HudScaleV1
     uint32_t zmin = 0xFFFE28u;
     bool edges = true;
     bool race_only = false;   // RRV_PCSX2_GS_HUD_MODE=race
+    bool per_piece = false;   // RRV_PCSX2_GS_HUD_ANCHOR=piece (Wetrix): each piece anchored by its own centre
     bool path1 = false;       // RRV_PCSX2_GS_HUD_PATH1=1 (Wetrix: RenderWare draws its 2D through VU1, at Z 0xFFFF)
     bool race_seen = false;   // this field drew the AA1 rev needle at the far plane
     bool race_active = false; // a recent field did (held for 60 fields)
@@ -2484,6 +2485,8 @@ HudScaleV1& HudScale()
             v.zmin = static_cast<uint32_t>(std::strtoul(z, nullptr, 0));
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_ANCHOR"); m && std::strcmp(m, "center") == 0)
             v.edges = false;
+        if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_ANCHOR"); m && std::strcmp(m, "piece") == 0)
+            v.per_piece = true;
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_MODE"); m && std::strcmp(m, "race") == 0)
             v.race_only = true;
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_PATH1"); m && m[0] == '1')
@@ -2865,6 +2868,17 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
                 match[k] = static_cast<int32_t>(e);
             }
         }
+    }
+    // Per-piece anchoring (Wetrix): no clustering. A piece left of the middle band keeps its distance to
+    // the left edge, one right of it to the right edge, one in it scales about the centre; pieces on one
+    // side all get the same affine map, so a group (score digits, the water tube) keeps its layout.
+    // Full-width pieces (backgrounds, bars) are left alone.
+    if (h.per_piece)
+    {
+        for (const auto& pc : h.pieces)
+            if (!(pc.x0 <= -kEdge && pc.x1 >= kEdge))
+                transform_piece(pc, anchor_of(pc.x0, pc.x1, pc.layer), false);
+        return h.scratch.data();
     }
     size_t i = 0;
     while (i < h.pieces.size())
