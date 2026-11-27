@@ -2457,6 +2457,10 @@ struct HudScaleV1
     // stay on their edges whatever else is drawn. Menus (no tube) keep the clustering, which keeps buttons
     // drawn in separate transfers together.
     bool play_mode = false, play_seen = false, play_active = false;
+    // Groups anchored in play mode (box and anchor), this field and the previous one: a group lying mostly
+    // inside a bigger one takes its anchor (the lit letters of the EARTHQUAKE meter over the faint word).
+    struct PlayBox { int32_t x0, x1, y0, y1, anchor; };
+    std::vector<PlayBox> play_cur, play_prev;
     uint32_t play_quiet = 1000;
     std::unordered_map<uint64_t, std::array<uint16_t, 3>> votes; // left, centre, right
     bool wide_pictures = false; // RRV_PCSX2_GS_HUD_WIDE_PICTURES=1: full-width textured 2D keeps its 4:3 shape, centred
@@ -2575,6 +2579,8 @@ void HudScaleFieldEnd()
     h.play_quiet = h.play_seen ? 0u : h.play_quiet + 1u;
     h.play_active = h.play_mode && h.play_quiet < 60u;
     h.play_seen = false;
+    h.play_prev.swap(h.play_cur);
+    h.play_cur.clear();
     const int32_t kGapX = h.gap_x << 4, kGapY = h.gap_y << 4;
     constexpr int32_t kEdge = 312 << 4, kHalf = 320 << 4, kMiddle = 107 << 4;
     const size_t n = h.field_pieces.size();
@@ -2997,9 +3003,27 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
             y0 = std::min(y0, pc.y0); y1 = std::max(y1, pc.y1);
         }
         const bool spans = x0 <= -kEdge && x1 >= kEdge;
+        int32_t group_anchor = spans ? 0 : anchor_of(x0, x1, h.pieces[i].layer);
+        if (h.play_active && !spans)
+        {
+            const int64_t area = int64_t(x1 - x0) * (y1 - y0);
+            int64_t host_area = 0;
+            for (const auto* list : {&h.play_prev, &h.play_cur})
+                for (const auto& b : *list)
+                {
+                    const int64_t barea = int64_t(b.x1 - b.x0) * (b.y1 - b.y0);
+                    const int64_t ox = std::min(x1, b.x1) - std::max(x0, b.x0), oy = std::min(y1, b.y1) - std::max(y0, b.y0);
+                    if (ox > 0 && oy > 0 && ox * oy * 5 >= area * 4 && barea * 2 >= area * 3 && barea > host_area)
+                    {
+                        host_area = barea;
+                        group_anchor = b.anchor;
+                    }
+                }
+            h.play_cur.push_back({x0, x1, y0, y1, group_anchor});
+        }
         if (!spans || j - i > 1)
             for (size_t k = i; k < j; ++k)
-                transform_piece(h.pieces[k], spans ? 0 : anchor_of(x0, x1, h.pieces[i].layer), spans);
+                transform_piece(h.pieces[k], group_anchor, spans);
         else if (h.wide_pictures && ((h.pieces[i].prim >> 4) & 1u))
             transform_piece(h.pieces[i], 0, false); // a full-screen picture (the LOADING screen): 4:3, centred
         i = j;
