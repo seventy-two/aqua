@@ -1,3 +1,4 @@
+#include <string>
 #include <chrono>
 // Based on Blackline Interactive implementation
 #include "ps2_syscalls.h"
@@ -361,6 +362,47 @@ void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
     rrv::gate4::OwnerScope gate4Owner(rrv::gate4::OwnerKind::Vif1Data, sizeBytes);
     if (!data || !m_gsVRAM || sizeBytes == 0u)
         return;
+
+    // WETRIX_VIF1_DUMP=<path>:<start s>:<length ms> (native-renderer survey): every VIF1 transfer in that window of
+    // host time since the first one, as records of u32 tag, u32 size, u64 ns, bytes. Tag 'CODE' is VU1 micro memory
+    // at the window's start, 'VIF1' a transfer. Read by wetrix-scripts/vif1_survey.py.
+    {
+        struct Vif1Dump { std::FILE *f = nullptr; uint64_t startNs = 0, endNs = 0; bool on = false, opened = false;
+                          std::chrono::steady_clock::time_point t0; };
+        static Vif1Dump d = [] {
+            Vif1Dump x;
+            const char *v = std::getenv("WETRIX_VIF1_DUMP");
+            if (!v || !*v) return x;
+            std::string spec(v);
+            const size_t b = spec.rfind(':'), a = b == std::string::npos ? b : spec.rfind(':', b - 1);
+            if (a == std::string::npos) return x;
+            x.startNs = uint64_t(std::strtod(spec.substr(a + 1, b - a - 1).c_str(), nullptr) * 1e9);
+            x.endNs = x.startNs + uint64_t(std::strtod(spec.substr(b + 1).c_str(), nullptr) * 1e6);
+            x.f = std::fopen(spec.substr(0, a).c_str(), "wb");
+            x.on = x.f != nullptr;
+            x.t0 = std::chrono::steady_clock::now();
+            return x;
+        }();
+        if (d.on)
+        {
+            const uint64_t ns = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now() - d.t0).count());
+            auto rec = [&](const char *tag, const void *bytes, uint32_t n) {
+                std::fwrite(tag, 1, 4, d.f); std::fwrite(&n, 4, 1, d.f); std::fwrite(&ns, 8, 1, d.f);
+                std::fwrite(bytes, 1, n, d.f);
+            };
+            if (ns >= d.startNs && ns < d.endNs)
+            {
+                if (!d.opened && m_vu1Code) { rec("CODE", m_vu1Code, PS2_VU1_CODE_SIZE); d.opened = true; }
+                rec("VIF1", data, sizeBytes);
+            }
+            else if (ns >= d.endNs)
+            {
+                std::fclose(d.f); d.on = false;
+                std::fprintf(stderr, "[vif1-dump] closed at %.3f s\n", ns / 1e9);
+            }
+        }
+    }
 
 
 
