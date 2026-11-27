@@ -159,9 +159,9 @@ static void patch_camTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtim
     camTraceOrig()[fn](rdram, ctx, runtime);
 }
 
-// WETRIX_DT_TRACE=1 (developer): after each call of the frame-time function 0x1104B0, log the timer words it
-// reads (T0-based times at gp-0x75E4 / gp-0x75E0 / gp-0x7834, the overflow word at gp-0x61B8) and the
-// float results at gp-0x7658 and gp-0x78B4, for the first 20000 calls.
+// WETRIX_DT_TRACE=1 (developer): after each call of the frame-time function 0x110428, log the timer words it
+// reads (T0-based times at gp-0x7674 / gp-0x7670 / gp-0x77FC, the overflow word at gp-0x6238) and the
+// float results at gp-0x76D8 and gp-0x787C, for the first 20000 calls.
 static PS2Runtime::RecompiledFunction g_dtOrig = nullptr;
 static void patch_dtTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
     g_dtOrig(rdram, ctx, runtime);
@@ -171,8 +171,8 @@ static void patch_dtTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime
     const uint32_t gp = GPR_U32(ctx, 28);
     auto u32 = [&](int off) { uint32_t v = 0; if (uint8_t* p = getMemPtr(rdram, gp + off)) std::memcpy(&v, p, 4); return v; };
     auto f32 = [&](int off) { float v = 0; if (uint8_t* p = getMemPtr(rdram, gp + off)) std::memcpy(&v, p, 4); return v; };
-    std::fprintf(stderr, "[dt] n=%d start=%08x end=%08x base=%08x hi=%08x dt=%g el=%g k=%g,%g\n", lines, u32(-0x75E4), u32(-0x75E0),
-                 u32(-0x7834), u32(-0x61B8), double(f32(-0x7658)), double(f32(-0x78B4)), double(f32(-0x7EE4)), double(f32(-0x7EE0)));
+    std::fprintf(stderr, "[dt] n=%d start=%08x end=%08x base=%08x hi=%08x dt=%g el=%g k=%g,%g\n", lines, u32(-0x7674), u32(-0x7670),
+                 u32(-0x77FC), u32(-0x6238), double(f32(-0x76D8)), double(f32(-0x787C)), double(f32(-0x7EE4)), double(f32(-0x7EE0)));
 }
 
 // WETRIX_FAST_LOADS=1; asked by the LOADING bar waits in the generated code (scripts/wetrix_generate.py).
@@ -570,9 +570,9 @@ void registerPatches(PS2Runtime& runtime)
         }
     }
 
-    if (const char* e = std::getenv("WETRIX_DT_TRACE"); e && e[0] == '1' && runtime.hasFunction(0x1104B0u)) {
-        g_dtOrig = runtime.lookupFunction(0x1104B0u);
-        runtime.registerFunction(0x1104B0u, patch_dtTrace);
+    if (const char* e = std::getenv("WETRIX_DT_TRACE"); e && e[0] == '1' && runtime.hasFunction(0x110428u)) {
+        g_dtOrig = runtime.lookupFunction(0x110428u);
+        runtime.registerFunction(0x110428u, patch_dtTrace);
     }
 
     if (const char* e = std::getenv("WETRIX_CAM_TRACE"); e && e[0])
