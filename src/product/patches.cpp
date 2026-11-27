@@ -176,7 +176,7 @@ static void patch_dtTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime
 }
 
 // WETRIX_FN_TRACE=<hex>[,<hex>...] (developer): log $ra, $a0-$a2, $f12 and the 12 floats at $a1 at each call of
-// those functions, 60000 lines at most. WETRIX_FN_TRACE_AFTER=<hex>: only once that function has been called.
+// those functions and $v0, $v1, $f0 on return, 60000 lines at most. WETRIX_FN_TRACE_AFTER=<hex>: only once that function has been called.
 static std::map<uint32_t, PS2Runtime::RecompiledFunction>& fnTraceOrig() { static std::map<uint32_t, PS2Runtime::RecompiledFunction> m; return m; }
 static std::atomic<bool> g_fnTraceOn{false};
 static PS2Runtime::RecompiledFunction g_fnTraceAfterOrig = nullptr;
@@ -192,12 +192,18 @@ static void patch_fnTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime
         float f[12] = {};
         if (uint8_t* p = getMemPtr(rdram, GPR_U32(ctx, 5))) std::memcpy(f, p, sizeof f);
         float f12; std::memcpy(&f12, &ctx->f[12], 4);
-        std::fprintf(stderr, "[fn] %06x ra=%06x a0=%08x a1=%08x a2=%08x f12=%g |", fn, GPR_U32(ctx, 31), GPR_U32(ctx, 4),
-                     GPR_U32(ctx, 5), GPR_U32(ctx, 6), double(f12));
+        std::fprintf(stderr, "[fn] %06x ra=%06x a0=%016llx a1=%016llx a2=%08x f12=%g |", fn, GPR_U32(ctx, 31),
+                     (unsigned long long)GPR_U64(ctx, 4), (unsigned long long)GPR_U64(ctx, 5), GPR_U32(ctx, 6), double(f12));
         for (float v : f) std::fprintf(stderr, " %g", double(v));
         std::fputc('\n', stderr);
     }
     fnTraceOrig()[fn](rdram, ctx, runtime);
+    if (g_fnTraceOn.load(std::memory_order_relaxed) && lines < 60000) {
+        ++lines;
+        float f0; std::memcpy(&f0, &ctx->f[0], 4);
+        std::fprintf(stderr, "[fn] %06x ret v0=%016llx v1=%016llx f0=%g\n", fn, (unsigned long long)GPR_U64(ctx, 2),
+                     (unsigned long long)GPR_U64(ctx, 3), double(f0));
+    }
 }
 
 // WETRIX_FAST_LOADS=1; asked by the LOADING bar waits in the generated code (scripts/wetrix_generate.py).
