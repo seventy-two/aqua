@@ -2451,7 +2451,7 @@ struct HudScaleV1
     // 32 px square its centre falls in, so a group that joins or splits for a few fields
     // (the playfield map and the EARTHQUAKE banner shaking on a landing) does not jump between anchors.
     bool sticky = false;
-    std::unordered_map<uint64_t, std::array<uint8_t, 3>> votes; // left, centre, right
+    std::unordered_map<uint64_t, std::array<uint16_t, 3>> votes; // left, centre, right
     bool wide_pictures = false; // RRV_PCSX2_GS_HUD_WIDE_PICTURES=1: full-width textured 2D keeps its 4:3 shape, centred
     float link_overlap = 0.0f; // RRV_PCSX2_GS_HUD_LINK_OVERLAP=<f>: linked pieces must overlap by f of the smaller extent on one axis
     int32_t gap_x = 24, gap_y = 8; // px: pieces closer than this join one element (RRV_PCSX2_GS_HUD_GAP=<x>[,<y>])
@@ -2751,16 +2751,21 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
     // team-colour and class-select menus); textured pictures keep their shape.
     const auto transform_piece = [&](const HudScaleV1::Piece& pc, int32_t anchor_now, bool pin) {
         int32_t anchor = anchor_now;
-        if (h.sticky && !pin)
+        if (h.sticky)
         {
-            // Keyed by the screen area of the piece's centre (32 px squares), so a piece drawn somewhere new
-            // inside an area (the map's tiles light up in different places) takes that area's usual anchor.
+            // Keyed by the screen area of the piece's centre (32 px squares) and its size (16 px steps): a
+            // piece drawn somewhere new inside an area (the map's tiles light up in different places) takes
+            // that area's usual anchor, while a menu piece of another size there (the stage-select bar's
+            // left end) keeps its own votes. Also for pinned pieces: a group that briefly spans the screen
+            // (the map joined to a full-width piece) otherwise centred the map regardless of its history.
             const auto b = [](int32_t v) { return static_cast<uint64_t>(static_cast<uint16_t>(((v >> 4) + 1024) / 32)); };
-            const uint64_t key = b((pc.x0 + pc.x1) / 2) | (b((pc.y0 + pc.y1) / 2) << 16);
+            const auto sz = [](int32_t v) { return static_cast<uint64_t>(static_cast<uint16_t>(std::max(0, v >> 4) / 16)); };
+            const uint64_t key = b((pc.x0 + pc.x1) / 2) | (b((pc.y0 + pc.y1) / 2) << 16) |
+                                 (sz(pc.x1 - pc.x0) << 32) | (sz(pc.y1 - pc.y0) << 48);
             auto& v = h.votes[key];
             const int now = anchor_now < 0 ? 0 : anchor_now > 0 ? 2 : 1;
             for (int k = 0; k < 3; ++k)
-                v[k] = k == now ? static_cast<uint8_t>(std::min(120, v[k] + 1)) : static_cast<uint8_t>(v[k] > 0 ? v[k] - 1 : 0);
+                v[k] = k == now ? static_cast<uint16_t>(std::min(600, v[k] + 1)) : static_cast<uint16_t>(v[k] > 0 ? v[k] - 1 : 0);
             const int best = v[0] >= v[1] && v[0] >= v[2] ? 0 : v[2] >= v[1] ? 2 : 1;
             anchor = best == 0 ? -kHalf : best == 2 ? kHalf : 0;
             if (h.votes.size() > 20000)
