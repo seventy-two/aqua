@@ -3013,7 +3013,10 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
                 {
                     const int64_t barea = int64_t(b.x1 - b.x0) * (b.y1 - b.y0);
                     const int64_t ox = std::min(x1, b.x1) - std::max(x0, b.x0), oy = std::min(y1, b.y1) - std::max(y0, b.y0);
-                    if (ox > 0 && oy > 0 && ox * oy * 5 >= area * 4 && barea * 2 >= area * 3 && barea > host_area)
+                    // Inside: at least 80% of its width within the bigger box's and 30% of its height
+                    // overlapping it (the lit letters grow taller than the word while they animate).
+                    if (ox > 0 && oy > 0 && ox * 5 >= int64_t(x1 - x0) * 4 && oy * 10 >= int64_t(y1 - y0) * 3 &&
+                        barea * 2 >= area * 3 && barea > host_area)
                     {
                         host_area = barea;
                         group_anchor = b.anchor;
