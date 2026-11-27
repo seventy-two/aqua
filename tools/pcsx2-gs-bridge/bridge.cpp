@@ -2451,6 +2451,11 @@ struct HudScaleV1
     // 32 px square its centre falls in, so a group that joins or splits for a few fields
     // (the playfield map and the EARTHQUAKE banner shaking on a landing) does not jump between anchors.
     bool sticky = false;
+    // RRV_PCSX2_GS_HUD_CENTRE_BOX=x0,x1,y0,y1 (px from the screen centre, y down): a piece whose centre
+    // lies in it is always centred (Wetrix: the EARTHQUAKE meter, whose lit letters grow one by one and
+    // would otherwise follow the left edge while only the first ones are lit).
+    bool centre_box = false;
+    int32_t cb_x0 = 0, cb_x1 = 0, cb_y0 = 0, cb_y1 = 0;
     // RRV_PCSX2_GS_HUD_PLAY=1 (Wetrix): while the gameplay HUD is up (a field drew the water tube, a tall
     // narrow 2D piece at the right edge, in the last 60 fields) pieces skip the previous-field clusters and
     // are grouped only within their transfer, then anchored by their own centre: the score, map and tube
@@ -2512,6 +2517,15 @@ HudScaleV1& HudScale()
             v.per_piece = true;
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_MODE"); m && std::strcmp(m, "race") == 0)
             v.race_only = true;
+        if (const char* c = std::getenv("RRV_PCSX2_GS_HUD_CENTRE_BOX"); c && c[0])
+        {
+            int a = 0, b = 0, cc = 0, d = 0;
+            if (std::sscanf(c, "%d,%d,%d,%d", &a, &b, &cc, &d) == 4 && a < b && cc < d)
+            {
+                v.centre_box = true;
+                v.cb_x0 = a << 4; v.cb_x1 = b << 4; v.cb_y0 = cc << 4; v.cb_y1 = d << 4;
+            }
+        }
         if (const char* t = std::getenv("RRV_PCSX2_GS_HUD_PLAY"); t && t[0] == '1')
             v.play_mode = true;
         if (const char* t = std::getenv("RRV_PCSX2_GS_HUD_STICKY"); t && t[0] == '1')
@@ -2769,7 +2783,15 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
     // team-colour and class-select menus); textured pictures keep their shape.
     const auto transform_piece = [&](const HudScaleV1::Piece& pc, int32_t anchor_now, bool pin) {
         int32_t anchor = anchor_now;
-        if (h.sticky)
+        if (h.centre_box)
+        {
+            const int32_t cx = (pc.x0 + pc.x1) / 2, cy = (pc.y0 + pc.y1) / 2;
+            if (cx >= h.cb_x0 && cx <= h.cb_x1 && cy >= h.cb_y0 && cy <= h.cb_y1)
+                anchor = anchor_now = 0;
+        }
+        if (h.sticky && !(h.centre_box && anchor == 0 && anchor_now == 0 &&
+                          (pc.x0 + pc.x1) / 2 >= h.cb_x0 && (pc.x0 + pc.x1) / 2 <= h.cb_x1 &&
+                          (pc.y0 + pc.y1) / 2 >= h.cb_y0 && (pc.y0 + pc.y1) / 2 <= h.cb_y1))
         {
             // Keyed by the screen area of the piece's centre (32 px squares) and its size (16 px steps): a
             // piece drawn somewhere new inside an area (the map's tiles light up in different places) takes
