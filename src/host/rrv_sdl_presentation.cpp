@@ -56,6 +56,57 @@
 #include <string_view>
 #include <vector>
 
+// RRV_TEST_PAD_SCRIPT (testing, e.g. hidden-desktop runs with no keyboard): "<s>:<button>:<held s>,..." holds
+// the keyboard pad's <button> (start, select, cross, circle, square, triangle, up, down, left, right, l1, r1)
+// from <s> seconds after the first pad sample for <held s> seconds.
+#include <chrono>
+#include <cstdlib>
+#include <string>
+#include <vector>
+static uint32_t testPadScriptButtons()
+{
+    struct Step { double at, held; uint32_t button; };
+    static const std::vector<Step> steps = [] {
+        std::vector<Step> v;
+        const char *e = std::getenv("RRV_TEST_PAD_SCRIPT");
+        if (!e)
+            return v;
+        std::string text(e);
+        size_t pos = 0;
+        while (pos < text.size())
+        {
+            size_t end = text.find(',', pos);
+            if (end == std::string::npos)
+                end = text.size();
+            const std::string item = text.substr(pos, end - pos);
+            pos = end + 1;
+            const size_t c1 = item.find(':'), c2 = item.find(':', c1 == std::string::npos ? 0 : c1 + 1);
+            if (c1 == std::string::npos || c2 == std::string::npos)
+                continue;
+            const std::string name = item.substr(c1 + 1, c2 - c1 - 1);
+            static const std::pair<const char *, uint32_t> names[] = {
+                {"start", HostPadButtonStart}, {"select", HostPadButtonSelect}, {"cross", HostPadButtonCross},
+                {"circle", HostPadButtonCircle}, {"square", HostPadButtonSquare}, {"triangle", HostPadButtonTriangle},
+                {"up", HostPadButtonUp}, {"down", HostPadButtonDown}, {"left", HostPadButtonLeft},
+                {"right", HostPadButtonRight}, {"l1", HostPadButtonL1}, {"r1", HostPadButtonR1}};
+            for (const auto &n : names)
+                if (name == n.first)
+                    v.push_back({std::atof(item.substr(0, c1).c_str()), std::atof(item.substr(c2 + 1).c_str()), n.second});
+        }
+        return v;
+    }();
+    if (steps.empty())
+        return 0u;
+    static const auto start = std::chrono::steady_clock::now();
+    const double t = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    uint32_t held = 0u;
+    for (const Step &step : steps)
+        if (t >= step.at && t < step.at + step.held)
+            held |= step.button;
+    return held;
+}
+
+
 namespace
 {
 bool diagnosticsEnabled()
@@ -421,6 +472,7 @@ public:
         set(HostPadButtonR2, SDL_SCANCODE_RSHIFT);
         set(HostPadButtonStart, SDL_SCANCODE_RETURN);
         set(HostPadButtonSelect, SDL_SCANCODE_TAB);
+        m_keyboardButtons |= testPadScriptButtons();
 
         if (first.controller)
         {

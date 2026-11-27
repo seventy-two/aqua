@@ -104,13 +104,27 @@ def main() -> int:
     ap.add_argument("replacements", type=pathlib.Path)
     ap.add_argument("names", nargs="+")
     ap.add_argument("--scale", type=float, default=4.0)
+    ap.add_argument("--tile", action="store_true",
+                    help="repeating textures (the playfield ground): upscale a 3x3 tiling and keep the middle, so "
+                         "the edges still meet without a seam")
     args = ap.parse_args()
     args.replacements.mkdir(parents=True, exist_ok=True)
     for name in args.names:
         image = Image.open(args.dumps / name).convert("RGBA")
         key = pathlib.Path(name).stem
-        colour = upscale(bleed(image), args.scale, key + "-rgb")
-        alpha = upscale(image.getchannel("A").convert("RGB"), args.scale, key + "-a").convert("L")
+        work = image
+        if args.tile:
+            work = Image.new("RGBA", (image.width * 3, image.height * 3))
+            for ty in range(3):
+                for tx in range(3):
+                    work.paste(image, (tx * image.width, ty * image.height))
+        colour = upscale(bleed(work), args.scale, key + "-rgb")
+        alpha = upscale(work.getchannel("A").convert("RGB"), args.scale, key + "-a").convert("L")
+        if args.tile:
+            w, h = colour.width // 3, colour.height // 3
+            colour = colour.crop((w, h, 2 * w, 2 * h))
+            aw, ah = alpha.width // 3, alpha.height // 3
+            alpha = alpha.crop((aw, ah, 2 * aw, 2 * ah))
         alpha = alpha.resize(colour.size, Image.LANCZOS) if alpha.size != colour.size else alpha
         # PS2 alpha runs 0..128 (128 = opaque) and the GS blends with it doubled above that; RTX sharpening
         # overshoots, so no texel may end up more opaque than the original's most opaque one.
