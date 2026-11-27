@@ -175,6 +175,31 @@ static void patch_dtTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime
                  u32(-0x77FC), u32(-0x6238), double(f32(-0x76D8)), double(f32(-0x787C)), double(f32(-0x7EE4)), double(f32(-0x7EE0)));
 }
 
+// WETRIX_FN_TRACE=<hex>[,<hex>...] (developer): log $ra, $a0-$a2, $f12 and the 12 floats at $a1 at each call of
+// those functions, 60000 lines at most. WETRIX_FN_TRACE_AFTER=<hex>: only once that function has been called.
+static std::map<uint32_t, PS2Runtime::RecompiledFunction>& fnTraceOrig() { static std::map<uint32_t, PS2Runtime::RecompiledFunction> m; return m; }
+static std::atomic<bool> g_fnTraceOn{false};
+static PS2Runtime::RecompiledFunction g_fnTraceAfterOrig = nullptr;
+static void patch_fnTraceAfter(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
+    if (!g_fnTraceOn.exchange(true)) std::fprintf(stderr, "[fn] trace on\n");
+    g_fnTraceAfterOrig(rdram, ctx, runtime);
+}
+static void patch_fnTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
+    const uint32_t fn = ctx->pc;
+    static int lines = 0;
+    if (g_fnTraceOn.load(std::memory_order_relaxed) && lines < 60000) {
+        ++lines;
+        float f[12] = {};
+        if (uint8_t* p = getMemPtr(rdram, GPR_U32(ctx, 5))) std::memcpy(f, p, sizeof f);
+        float f12; std::memcpy(&f12, &ctx->f[12], 4);
+        std::fprintf(stderr, "[fn] %06x ra=%06x a0=%08x a1=%08x a2=%08x f12=%g |", fn, GPR_U32(ctx, 31), GPR_U32(ctx, 4),
+                     GPR_U32(ctx, 5), GPR_U32(ctx, 6), double(f12));
+        for (float v : f) std::fprintf(stderr, " %g", double(v));
+        std::fputc('\n', stderr);
+    }
+    fnTraceOrig()[fn](rdram, ctx, runtime);
+}
+
 // WETRIX_FAST_LOADS=1; asked by the LOADING bar waits in the generated code (scripts/wetrix_generate.py).
 bool wetrixFastLoadsV1() {
     static const bool on = [] { const char* e = std::getenv("WETRIX_FAST_LOADS"); return e && e[0] == '1'; }();
@@ -567,6 +592,27 @@ void registerPatches(PS2Runtime& runtime)
             g_setViewWindowOrig = runtime.lookupFunction(wetrix::kRwCameraSetViewWindow);
             runtime.registerFunction(wetrix::kRwCameraSetViewWindow, patch_setViewWindow);
             std::fprintf(stderr, "[wetrix] widescreen %s: view windows %.3fx wider\n", w, double(g_widescreenScale));
+        }
+    }
+
+    if (const char* e = std::getenv("WETRIX_FN_TRACE"); e && e[0]) {
+        for (const char* p = e; *p;) {
+            char* end = nullptr;
+            const uint32_t addr = uint32_t(std::strtoul(p, &end, 16));
+            if (end == p) break;
+            if (runtime.hasFunction(addr)) {
+                fnTraceOrig()[addr] = runtime.lookupFunction(addr);
+                runtime.registerFunction(addr, patch_fnTrace);
+            }
+            p = *end == ',' ? end + 1 : end;
+        }
+        const char* after = std::getenv("WETRIX_FN_TRACE_AFTER");
+        const uint32_t a = after ? uint32_t(std::strtoul(after, nullptr, 16)) : 0;
+        if (a && runtime.hasFunction(a)) {
+            g_fnTraceAfterOrig = runtime.lookupFunction(a);
+            runtime.registerFunction(a, patch_fnTraceAfter);
+        } else {
+            g_fnTraceOn = true;
         }
     }
 
