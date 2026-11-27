@@ -13,6 +13,7 @@
 #include "canonical_receipt.h"
 #endif
 
+#include "common/Console.h"
 #include "common/FileSystem.h"
 #include "common/FPControl.h"
 #include "common/MemorySettingsInterface.h"
@@ -1291,6 +1292,18 @@ extern "C" RrvPcsx2GsBridge* rrv_pcsx2_gs_bridge_create(
 
     std::fprintf(stderr, "[pcsx2-gs-bridge] renderer=%s (%s)\n", renderer_name,
                  Pcsx2Config::GSOptions::GetRendererName(renderer));
+
+    // RRV_PCSX2_GS_LOG=1 (or error, warning, info, dev): PCSX2's own log on stderr, off by default. It is the only
+    // place a failed GSopen says why (no adapter, no swap chain, a missing Vulkan feature).
+    if (const char* level = std::getenv("RRV_PCSX2_GS_LOG"); level && level[0] && std::strcmp(level, "0") != 0)
+    {
+        LOGLEVEL l = LOGLEVEL_INFO;
+        if (std::strcmp(level, "error") == 0) l = LOGLEVEL_ERROR;
+        else if (std::strcmp(level, "warning") == 0) l = LOGLEVEL_WARNING;
+        else if (std::strcmp(level, "dev") == 0) l = LOGLEVEL_DEV;
+        Log::SetConsoleOutputLevel(l);
+        std::fprintf(stderr, "[pcsx2-gs-bridge] PCSX2 log level=%d\n", static_cast<int>(l));
+    }
 
     Pcsx2Config::GSOptions options{};
     options.Renderer = renderer;
