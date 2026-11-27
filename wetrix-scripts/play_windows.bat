@@ -42,6 +42,7 @@ if defined WETRIX_HUD (
     set RRV_PCSX2_GS_HUD_GAP=2,2
     set RRV_PCSX2_GS_HUD_LINK_OVERLAP=0.5
     set RRV_PCSX2_GS_HUD_WIDE_PICTURES=1
+    set RRV_PCSX2_GS_HUD_STICKY=1
 )
 
 set "RRV_GATE3_BOUND_WORKLOAD=%APP%\share\workload\bound-workload.txt"

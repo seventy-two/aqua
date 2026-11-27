@@ -31,6 +31,7 @@
 
 #include <algorithm>
 #include <array>
+#include <unordered_map>
 #include <atomic>
 #include <cfloat>
 #include <chrono>
@@ -2446,6 +2447,11 @@ struct HudScaleV1
     uint32_t zmax = 0xFFFFFFFFu; // RRV_PCSX2_GS_HUD_ZMAX (Wetrix: 2D at exactly 0xFFFF, 3D far strips run to 0xFFFxxx)
     bool edges = true;
     bool race_only = false;   // RRV_PCSX2_GS_HUD_MODE=race
+    // RRV_PCSX2_GS_HUD_STICKY=1 (Wetrix): each piece's anchor is voted over recent fields, keyed by where
+    // it sits (16 px buckets of its box) and its PRIM, so a group that joins or splits for a few fields
+    // (the playfield map and the EARTHQUAKE banner shaking on a landing) does not jump between anchors.
+    bool sticky = false;
+    std::unordered_map<uint64_t, std::array<uint8_t, 3>> votes; // left, centre, right
     bool wide_pictures = false; // RRV_PCSX2_GS_HUD_WIDE_PICTURES=1: full-width textured 2D keeps its 4:3 shape, centred
     float link_overlap = 0.0f; // RRV_PCSX2_GS_HUD_LINK_OVERLAP=<f>: linked pieces must overlap by f of the smaller extent on one axis
     int32_t gap_x = 24, gap_y = 8; // px: pieces closer than this join one element (RRV_PCSX2_GS_HUD_GAP=<x>[,<y>])
@@ -2495,6 +2501,8 @@ HudScaleV1& HudScale()
             v.per_piece = true;
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_MODE"); m && std::strcmp(m, "race") == 0)
             v.race_only = true;
+        if (const char* t = std::getenv("RRV_PCSX2_GS_HUD_STICKY"); t && t[0] == '1')
+            v.sticky = true;
         if (const char* w = std::getenv("RRV_PCSX2_GS_HUD_WIDE_PICTURES"); w && w[0] == '1')
             v.wide_pictures = true;
         if (const char* o = std::getenv("RRV_PCSX2_GS_HUD_LINK_OVERLAP"); o && o[0])
@@ -2741,7 +2749,21 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
     // vertex on or past the screen edge stays there (menu backgrounds, info
     // boxes and bars keep running edge to edge; measured on the entry,
     // team-colour and class-select menus); textured pictures keep their shape.
-    const auto transform_piece = [&](const HudScaleV1::Piece& pc, int32_t anchor, bool pin) {
+    const auto transform_piece = [&](const HudScaleV1::Piece& pc, int32_t anchor_now, bool pin) {
+        int32_t anchor = anchor_now;
+        if (h.sticky && !pin)
+        {
+            const auto b = [](int32_t v) { return static_cast<uint64_t>(static_cast<uint16_t>((v >> 4) / 16)); };
+            const uint64_t key = b(pc.x0) | (b(pc.x1) << 16) | (b(pc.y0) << 32) | (static_cast<uint64_t>(pc.prim & 0x7FFu) << 48);
+            auto& v = h.votes[key];
+            const int now = anchor_now < 0 ? 0 : anchor_now > 0 ? 2 : 1;
+            for (int k = 0; k < 3; ++k)
+                v[k] = k == now ? static_cast<uint8_t>(std::min(120, v[k] + 1)) : static_cast<uint8_t>(v[k] > 0 ? v[k] - 1 : 0);
+            const int best = v[0] >= v[1] && v[0] >= v[2] ? 0 : v[2] >= v[1] ? 2 : 1;
+            anchor = best == 0 ? -kHalf : best == 2 ? kHalf : 0;
+            if (h.votes.size() > 20000)
+                h.votes.clear();
+        }
         // A textured sprite counts as a panel when it stretches its texture
         // (more than 1.5 px per texel across): the grey menu info box is one;
         // pictures such as the team-colour cards map about 1:1 and keep shape.
