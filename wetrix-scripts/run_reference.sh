@@ -3,7 +3,8 @@
 # 4 low-priority cores, no audio, and follow a timed script of key presses and screenshots.
 #   wetrix-scripts/run_reference.sh <out dir> <seconds> [step...]
 # A step is <seconds> or <seconds>:shot (screenshot -> ref-<seconds>.png), <seconds>:key <name> or
-# <seconds>:hold <name> (xdotool names; held 0.3 s). The pad keys match run_product.sh: arrows,
+# <seconds>:hold <name> (xdotool names; held 0.3 s),
+# <seconds>:rec <s> (video -> rec-<seconds>.mp4). The pad keys match run_product.sh: arrows,
 # space = Cross, c = Circle, z = Square, x = Triangle, Return = Start, Tab = Select (bound in
 # [Pad1] of build/bin/inis/PCSX2.ini).
 # Trace: WETRIX_REF_TRACE=1 (and WETRIX_REF_TRACE_MAX) in the environment; output in <out>/ref.log.
@@ -27,6 +28,7 @@ for step in "$@"; do
   win=$(xdotool search --onlyvisible --name 'Aqua|PCSX2' 2>/dev/null | tail -1)
   case "$action" in
     shot) ffmpeg -loglevel error -y -f x11grab -video_size 1280x960 -i $disp -frames:v 1 "ref-$at.png" ;;
+    rec\ *) nice -n 19 taskset -c 0-3 ffmpeg -loglevel error -y -f x11grab -framerate 30 -video_size 1280x960 -i $disp -t "${action#rec }" -c:v libx264 -preset ultrafast -crf 18 "rec-$at.mp4" & ;;
     key\ *)  [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool key "${action#key }" ;;
     hold\ *) [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool keydown "${action#hold }"; timeout "${WETRIX_HOLD_S:-0.3}" tail -f /dev/null; xdotool keyup "${action#hold }" ;;
     holdfor\ *) set -- ${action#holdfor }; [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null

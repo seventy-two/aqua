@@ -8,6 +8,7 @@
 # A step is <seconds>:<action>, run in order at that many seconds after launch:
 #   shot          screenshot of the game window -> shot-<seconds>.png
 #   key <name>    tap a key (xdotool names)
+#   rec <s>       record <s> seconds of the window at 30 fps -> rec-<seconds>.mp4 (in the background)
 #   holdfor <s> <name>  hold a key for <s> seconds, in the background (later steps keep running)
 #   hold <name>   hold a key for 0.3 s (WETRIX_HOLD_S); at full speed 0.3 s auto-repeats in
 #                 menus: use WETRIX_HOLD_S=0.1. `key` taps are too short for the game to see.
@@ -50,6 +51,10 @@ for step in "${steps[@]}"; do
       else
         ffmpeg -loglevel error -y -f x11grab -video_size "$screen" -i $disp -frames:v 1 "shot-$at.png"
       fi ;;
+    rec\ *)
+      geo=(-video_size "$screen" -i $disp)
+      if [ -n "$win" ]; then eval "$(xdotool getwindowgeometry --shell "$win")"; geo=(-video_size "${WIDTH}x${HEIGHT}" -i "$disp+$X,$Y"); fi
+      nice -n 19 taskset -c 0-3 ffmpeg -loglevel error -y -f x11grab -framerate 30 "${geo[@]}" -t "${action#rec }" -c:v libx264 -preset ultrafast -crf 18 "rec-$at.mp4" & ;;
     key\ *)  [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool key "${action#key }" ;;
     hold\ *) [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null; xdotool keydown "${action#hold }"; timeout "${WETRIX_HOLD_S:-0.3}" tail -f /dev/null; xdotool keyup "${action#hold }" ;;
     holdfor\ *) set -- ${action#holdfor }; [ -n "$win" ] && xdotool windowfocus "$win" 2>/dev/null
