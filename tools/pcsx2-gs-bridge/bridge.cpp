@@ -2777,7 +2777,9 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
                           if (seen.size() < 4000 && seen.insert({z, prim, rx >> 4, ryl >> 4}).second)
                               std::fprintf(stderr, "[hud-wide] path=%u z=%08x prim=%03x x=%d y=%d\n", path, z, prim, rx >> 4, ryl >> 4);
                       }
-                      const bool pic_z = (prim & 7u) == 6u && ((prim >> 4) & 1u) &&
+                      // Outside play (_MENU_CENTRE) untextured sprites too: the LOADING bar's progress block.
+                      const bool pic_z = (prim & 7u) == 6u &&
+                          (((prim >> 4) & 1u) || (h.menu_centre && h.play_mode && !h.play_active)) &&
                           std::find(h.picture_z.begin(), h.picture_z.end(), z) != h.picture_z.end();
                       if ((!pic_z && (z < h.zmin || z > h.zmax)) || rx < -(400 << 4) || rx > (400 << 4))
                           return;
