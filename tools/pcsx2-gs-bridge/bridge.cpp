@@ -1301,7 +1301,11 @@ extern "C" RrvPcsx2GsBridge* rrv_pcsx2_gs_bridge_create(
         if (std::strcmp(level, "error") == 0) l = LOGLEVEL_ERROR;
         else if (std::strcmp(level, "warning") == 0) l = LOGLEVEL_WARNING;
         else if (std::strcmp(level, "dev") == 0) l = LOGLEVEL_DEV;
-        Log::SetConsoleOutputLevel(l);
+        // Host output, not console output: on Windows the console writer uses WriteConsoleW, which writes
+        // nothing when stderr is a file (play.bat's last-run.log).
+        Log::SetHostOutputLevel(l, [](LOGLEVEL, ConsoleColors, std::string_view message) {
+            std::fprintf(stderr, "[pcsx2] %.*s\n", static_cast<int>(message.size()), message.data());
+        });
         std::fprintf(stderr, "[pcsx2-gs-bridge] PCSX2 log level=%d\n", static_cast<int>(l));
     }
 

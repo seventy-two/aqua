@@ -22,7 +22,7 @@ mkdir -p "$work"
 # only what changed (a fresh clone recompiles all ~19,000 generated files, about 40 minutes).
 root="$work/linux-root"
 # A new directory whenever the bridge patches change (the build is skipped while a manifest exists).
-bridge="${WETRIX_BRIDGE_DIR:-$work/linux-bridge-hud23}"
+bridge="${WETRIX_BRIDGE_DIR:-$work/linux-bridge-hud24}"
 build="$root/build-product-linux-x86_64"
 jobs="${WETRIX_JOBS:-4}"
 
