@@ -45,6 +45,7 @@ if defined WETRIX_HUD (
     set RRV_PCSX2_GS_HUD_STICKY=1
     set RRV_PCSX2_GS_HUD_PLAY=1
     set RRV_PCSX2_GS_HUD_CENTRE_BOX=-135,135,72,125
+    set RRV_PCSX2_GS_HUD_PIVOT_BOX=240,330,-40,100,287
 )
 
 set "RRV_GATE3_BOUND_WORKLOAD=%APP%\share\workload\bound-workload.txt"

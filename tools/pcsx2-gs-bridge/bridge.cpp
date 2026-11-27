@@ -2456,6 +2456,11 @@ struct HudScaleV1
     // would otherwise follow the left edge while only the first ones are lit).
     bool centre_box = false;
     int32_t cb_x0 = 0, cb_x1 = 0, cb_y0 = 0, cb_y1 = 0;
+    // RRV_PCSX2_GS_HUD_PIVOT_BOX=x0,x1,y0,y1,px: a piece whose centre lies in the box is narrowed about x = px
+    // instead of its edge (Wetrix: the water tube, whose helper is a 3D camera drawing into a fixed viewport
+    // centred at x 287, so the tube must stay centred there for him to stand in it).
+    bool pivot_box = false;
+    int32_t pb_x0 = 0, pb_x1 = 0, pb_y0 = 0, pb_y1 = 0, pb_px = 0;
     // RRV_PCSX2_GS_HUD_PLAY=1 (Wetrix): while the gameplay HUD is up (a field drew the water tube, a tall
     // narrow 2D piece at the right edge, in the last 60 fields) pieces skip the previous-field clusters and
     // are grouped only within their transfer, then anchored by their own centre: the score, map and tube
@@ -2524,6 +2529,15 @@ HudScaleV1& HudScale()
             {
                 v.centre_box = true;
                 v.cb_x0 = a << 4; v.cb_x1 = b << 4; v.cb_y0 = cc << 4; v.cb_y1 = d << 4;
+            }
+        }
+        if (const char* c = std::getenv("RRV_PCSX2_GS_HUD_PIVOT_BOX"); c && c[0])
+        {
+            int a = 0, b = 0, cc = 0, d = 0, e = 0;
+            if (std::sscanf(c, "%d,%d,%d,%d,%d", &a, &b, &cc, &d, &e) == 5 && a < b && cc < d)
+            {
+                v.pivot_box = true;
+                v.pb_x0 = a << 4; v.pb_x1 = b << 4; v.pb_y0 = cc << 4; v.pb_y1 = d << 4; v.pb_px = e << 4;
             }
         }
         if (const char* t = std::getenv("RRV_PCSX2_GS_HUD_PLAY"); t && t[0] == '1')
@@ -2783,13 +2797,23 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
     // team-colour and class-select menus); textured pictures keep their shape.
     const auto transform_piece = [&](const HudScaleV1::Piece& pc, int32_t anchor_now, bool pin) {
         int32_t anchor = anchor_now;
-        if (h.centre_box)
+        bool pivoted = false;
+        if (h.pivot_box)
+        {
+            const int32_t cx = (pc.x0 + pc.x1) / 2, cy = (pc.y0 + pc.y1) / 2;
+            if (cx >= h.pb_x0 && cx <= h.pb_x1 && cy >= h.pb_y0 && cy <= h.pb_y1)
+            {
+                anchor = h.pb_px; // a fixed pivot: no voting (it is not one of left, centre, right)
+                pivoted = true;
+            }
+        }
+        if (h.centre_box && !pivoted)
         {
             const int32_t cx = (pc.x0 + pc.x1) / 2, cy = (pc.y0 + pc.y1) / 2;
             if (cx >= h.cb_x0 && cx <= h.cb_x1 && cy >= h.cb_y0 && cy <= h.cb_y1)
                 anchor = anchor_now = 0;
         }
-        if (h.sticky && !(h.centre_box && anchor == 0 && anchor_now == 0 &&
+        if (h.sticky && !pivoted && !(h.centre_box && anchor == 0 && anchor_now == 0 &&
                           (pc.x0 + pc.x1) / 2 >= h.cb_x0 && (pc.x0 + pc.x1) / 2 <= h.cb_x1 &&
                           (pc.y0 + pc.y1) / 2 >= h.cb_y0 && (pc.y0 + pc.y1) / 2 <= h.cb_y1))
         {
