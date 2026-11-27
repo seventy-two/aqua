@@ -80,4 +80,5 @@ rem overtake their own setup, which left the helper character's hat and body bla
 set RRV_GIF_PATH_LATENCY=0
 set RRV_FUKAMI_CHILD=1
 set "RRV_BOOT_ARGV0=cdrom0:\SLUS_201.62;1"
-"%APP%\Fukami.exe" "%WETRIX_DISC%\SLUS_201.62" 2> "%HERE%last-run.log"
+rem Both streams go to the log: with stdout unset, PCSX2 attaches to this console and reopens stderr onto it.
+"%APP%\Fukami.exe" "%WETRIX_DISC%\SLUS_201.62" > "%HERE%last-run.log" 2>&1
