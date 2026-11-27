@@ -2447,8 +2447,8 @@ struct HudScaleV1
     uint32_t zmax = 0xFFFFFFFFu; // RRV_PCSX2_GS_HUD_ZMAX (Wetrix: 2D at exactly 0xFFFF, 3D far strips run to 0xFFFxxx)
     bool edges = true;
     bool race_only = false;   // RRV_PCSX2_GS_HUD_MODE=race
-    // RRV_PCSX2_GS_HUD_STICKY=1 (Wetrix): each piece's anchor is voted over recent fields, keyed by where
-    // it sits (16 px buckets of its box) and its PRIM, so a group that joins or splits for a few fields
+    // RRV_PCSX2_GS_HUD_STICKY=1 (Wetrix): each piece's anchor is voted over recent fields, keyed by the
+    // 32 px square its centre falls in, so a group that joins or splits for a few fields
     // (the playfield map and the EARTHQUAKE banner shaking on a landing) does not jump between anchors.
     bool sticky = false;
     std::unordered_map<uint64_t, std::array<uint8_t, 3>> votes; // left, centre, right
@@ -2753,8 +2753,10 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
         int32_t anchor = anchor_now;
         if (h.sticky && !pin)
         {
-            const auto b = [](int32_t v) { return static_cast<uint64_t>(static_cast<uint16_t>((v >> 4) / 16)); };
-            const uint64_t key = b(pc.x0) | (b(pc.x1) << 16) | (b(pc.y0) << 32) | (static_cast<uint64_t>(pc.prim & 0x7FFu) << 48);
+            // Keyed by the screen area of the piece's centre (32 px squares), so a piece drawn somewhere new
+            // inside an area (the map's tiles light up in different places) takes that area's usual anchor.
+            const auto b = [](int32_t v) { return static_cast<uint64_t>(static_cast<uint16_t>(((v >> 4) + 1024) / 32)); };
+            const uint64_t key = b((pc.x0 + pc.x1) / 2) | (b((pc.y0 + pc.y1) / 2) << 16);
             auto& v = h.votes[key];
             const int now = anchor_now < 0 ? 0 : anchor_now > 0 ? 2 : 1;
             for (int k = 0; k < 3; ++k)
