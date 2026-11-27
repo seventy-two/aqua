@@ -139,6 +139,26 @@ static void patch_setViewWindow(uint8_t* rdram, R5900Context* ctx, PS2Runtime* r
         std::memcpy(vw, &x, 4);
 }
 
+// WETRIX_CAM_TRACE=<hex>[,<hex>...] (developer): log $a0 and the RwCamera view window (+0x68, +0x6C) and view
+// offset (+0x78, +0x7C) at each call of those functions, for the first 400 calls.
+static std::map<uint32_t, PS2Runtime::RecompiledFunction>& camTraceOrig() { static std::map<uint32_t, PS2Runtime::RecompiledFunction> m; return m; }
+static void patch_camTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime* runtime) {
+    const uint32_t fn = ctx->pc;
+    static int lines = 0;
+    if (lines < 400) {
+        ++lines;
+        const uint32_t cam = GPR_U32(ctx, 4);
+        float f[4] = {};
+        if (uint8_t* p = getMemPtr(rdram, cam)) {
+            std::memcpy(&f[0], p + 0x68, 4); std::memcpy(&f[1], p + 0x6C, 4);
+            std::memcpy(&f[2], p + 0x78, 4); std::memcpy(&f[3], p + 0x7C, 4);
+        }
+        std::fprintf(stderr, "[cam] fn=%08x a0=%08x vw=%.4f,%.4f off=%.4f,%.4f ra=%08x\n", fn, cam, double(f[0]), double(f[1]),
+                     double(f[2]), double(f[3]), GPR_U32(ctx, 31));
+    }
+    camTraceOrig()[fn](rdram, ctx, runtime);
+}
+
 // WETRIX_FAST_LOADS=1; asked by the LOADING bar waits in the generated code (scripts/wetrix_generate.py).
 bool wetrixFastLoadsV1() {
     static const bool on = [] { const char* e = std::getenv("WETRIX_FAST_LOADS"); return e && e[0] == '1'; }();
@@ -533,6 +553,18 @@ void registerPatches(PS2Runtime& runtime)
             std::fprintf(stderr, "[wetrix] widescreen %s: view windows %.3fx wider\n", w, double(g_widescreenScale));
         }
     }
+
+    if (const char* e = std::getenv("WETRIX_CAM_TRACE"); e && e[0])
+        for (const char* p = e; *p;) {
+            char* end = nullptr;
+            const uint32_t addr = uint32_t(std::strtoul(p, &end, 16));
+            if (end == p) break;
+            if (runtime.hasFunction(addr)) {
+                camTraceOrig()[addr] = runtime.lookupFunction(addr);
+                runtime.registerFunction(addr, patch_camTrace);
+            }
+            p = *end == ',' ? end + 1 : end;
+        }
 
     // After the native functions, so the wrapper calls whichever version is registered.
     if (const char* e = std::getenv("WETRIX_FAST_LOADS"); e && e[0] == '1' && runtime.hasFunction(wetrix::kLoadWork)) {
