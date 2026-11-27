@@ -2451,6 +2451,13 @@ struct HudScaleV1
     // 32 px square its centre falls in, so a group that joins or splits for a few fields
     // (the playfield map and the EARTHQUAKE banner shaking on a landing) does not jump between anchors.
     bool sticky = false;
+    // RRV_PCSX2_GS_HUD_PLAY=1 (Wetrix): while the gameplay HUD is up (a field drew the water tube, a tall
+    // narrow 2D piece at the right edge, in the last 60 fields) pieces skip the previous-field clusters and
+    // are grouped only within their transfer, then anchored by their own centre: the score, map and tube
+    // stay on their edges whatever else is drawn. Menus (no tube) keep the clustering, which keeps buttons
+    // drawn in separate transfers together.
+    bool play_mode = false, play_seen = false, play_active = false;
+    uint32_t play_quiet = 1000;
     std::unordered_map<uint64_t, std::array<uint16_t, 3>> votes; // left, centre, right
     bool wide_pictures = false; // RRV_PCSX2_GS_HUD_WIDE_PICTURES=1: full-width textured 2D keeps its 4:3 shape, centred
     float link_overlap = 0.0f; // RRV_PCSX2_GS_HUD_LINK_OVERLAP=<f>: linked pieces must overlap by f of the smaller extent on one axis
@@ -2501,6 +2508,8 @@ HudScaleV1& HudScale()
             v.per_piece = true;
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_MODE"); m && std::strcmp(m, "race") == 0)
             v.race_only = true;
+        if (const char* t = std::getenv("RRV_PCSX2_GS_HUD_PLAY"); t && t[0] == '1')
+            v.play_mode = true;
         if (const char* t = std::getenv("RRV_PCSX2_GS_HUD_STICKY"); t && t[0] == '1')
             v.sticky = true;
         if (const char* w = std::getenv("RRV_PCSX2_GS_HUD_WIDE_PICTURES"); w && w[0] == '1')
@@ -2563,6 +2572,9 @@ void HudScaleFieldEnd()
     ++h.fields;
     h.race_active = active;
     h.race_seen = false;
+    h.play_quiet = h.play_seen ? 0u : h.play_quiet + 1u;
+    h.play_active = h.play_mode && h.play_quiet < 60u;
+    h.play_seen = false;
     const int32_t kGapX = h.gap_x << 4, kGapY = h.gap_y << 4;
     constexpr int32_t kEdge = 312 << 4, kHalf = 320 << 4, kMiddle = 107 << 4;
     const size_t n = h.field_pieces.size();
@@ -2912,6 +2924,8 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
     {
         const auto& pc = h.pieces[k];
         h.field_pieces.push_back({pc.x0, pc.x1, pc.y0, pc.y1, pc.layer});
+        if (h.play_mode && pc.x0 >= (240 << 4) && pc.x1 <= (330 << 4) && pc.y1 - pc.y0 >= (80 << 4))
+            h.play_seen = true; // the water tube
         int64_t best = 0;
         int64_t best_area = 0;
         for (size_t e = 0; e < h.prev_elements.size(); ++e)
@@ -2944,7 +2958,7 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
     // grouping below: consecutive pieces of a transfer that touch form a group (a button's caps and middle,
     // the stage thumbnails, the pause panel), and each group is anchored by its own centre, so the score
     // stays at the left edge and the water tube at the right.
-    if (h.per_piece)
+    if (h.per_piece || h.play_active)
         std::fill(match.begin(), match.end(), -1);
     size_t i = 0;
     while (i < h.pieces.size())
