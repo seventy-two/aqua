@@ -2813,9 +2813,12 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
                   });
     const int32_t kGapX = h.gap_x << 4, kGapY = h.gap_y << 4;
     constexpr int32_t kEdge = 312 << 4, kHalf = 320 << 4, kMiddle = 107 << 4;
-    // Pieces let in by RRV_PCSX2_GS_HUD_PICTURE_Z stay only when they cover the screen's width.
+    // Pieces let in by RRV_PCSX2_GS_HUD_PICTURE_Z stay only when they cover the screen's width, or outside play
+    // with _MENU_CENTRE, where the whole picture keeps its 4:3 layout (the LOADING bar's progress block is drawn
+    // at the picture's depth).
+    const bool menu_layout = h.menu_centre && h.play_mode && !h.play_active;
     h.pieces.erase(std::remove_if(h.pieces.begin(), h.pieces.end(), [&](const HudScaleV1::Piece& pc) {
-                       return pc.picture_z && !(pc.x0 <= -kEdge && pc.x1 >= kEdge);
+                       return pc.picture_z && !menu_layout && !(pc.x0 <= -kEdge && pc.x1 >= kEdge);
                    }), h.pieces.end());
     // Draw-order layers (arrival order across transfers): a full-width piece
     // is numbered with the count of full-width pieces before it, so it closes
