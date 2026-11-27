@@ -56,6 +56,7 @@
 #include <string_view>
 #include <vector>
 
+#include <SDL.h>
 // RRV_TEST_PAD_SCRIPT (testing, e.g. hidden-desktop runs with no keyboard): "<s>:<button>:<held s>,..." holds
 // the keyboard pad's <button> (start, select, cross, circle, square, triangle, up, down, left, right, l1, r1)
 // from <s> seconds after the first pad sample for <held s> seconds.
@@ -95,10 +96,21 @@ static uint32_t testPadScriptButtons()
         }
         return v;
     }();
-    if (steps.empty())
-        return 0u;
     static const auto start = std::chrono::steady_clock::now();
     const double t = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    // RRV_TEST_EXIT_AFTER_S=<s> (testing): quit as if the window were closed, <s> seconds after the first pad
+    // sample, so a hidden run ends cleanly and prints its exit statistics.
+    static const double exit_after = [] { const char *e = std::getenv("RRV_TEST_EXIT_AFTER_S"); return e ? std::atof(e) : 0.0; }();
+    static bool exit_sent = false;
+    if (exit_after > 0.0 && t >= exit_after && !exit_sent)
+    {
+        exit_sent = true;
+        SDL_Event quit{};
+        quit.type = SDL_QUIT;
+        SDL_PushEvent(&quit);
+    }
+    if (steps.empty())
+        return 0u;
     uint32_t held = 0u;
     for (const Step &step : steps)
         if (t >= step.at && t < step.at + step.held)
@@ -482,7 +494,9 @@ public:
                                 m_keyboardButtons, controller.pressedButtons,
                                 rrv::m2ppad::SelectedSource::Controller);
 #else
-            first.cachedState = menuGateLocked(first, controllerStateLocked(first));
+            HostPadState pad = controllerStateLocked(first);
+            pad.pressedButtons |= testPadScriptButtons(); // RRV_TEST_PAD_SCRIPT also with a controller connected
+            first.cachedState = menuGateLocked(first, pad);
             first.cachedCapabilities = controllerCapabilitiesLocked(first);
 #endif
             return;
