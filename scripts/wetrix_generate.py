@@ -47,7 +47,12 @@ PATCHED_SDK_FUNCTIONS = ("sceGsResetGraph", "sceSpu2Remote")
 UNSTUBBED_SDK_FUNCTIONS = ("sceGsSetDefDispEnv", "sceGsPutDispEnv", "sceGsSetDefDBuffDc", "sceGsSwapDBuffDc",
                            # their helpers, so the real code above gets real results
                            "sceGsSetDefDrawEnv", "sceGsSetDefDrawEnv2", "sceGsSetDefClear", "sceGsPutDrawEnv",
-                           "sceGszbufaddr")
+                           "sceGszbufaddr",
+                           # libm's double functions: the game is built with software doubles (in and out in
+                           # 64-bit integer registers), and the stand-ins take and return single floats in the
+                           # FPU registers. exp's stand-in returned its argument, so the GAME OVER letters'
+                           # wobble, 1 + exp(-t/8) (0.5 + 0.5 cos 40t), grew without end and filled the screen.
+                           "exp", "pow", "ceil", "fabs")
 
 DATA_SECTIONS = {".data", ".rodata", ".sdata", ".lit4", ".vudata"}
 
