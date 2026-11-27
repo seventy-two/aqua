@@ -48,6 +48,8 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#include <set>
+#include <tuple>
 
 #if defined(_WIN32)
 #include "common/RedtapeWindows.h"
@@ -2444,6 +2446,9 @@ struct HudScaleV1
 {
     float factor = 0.0f;
     uint32_t zmin = 0xFFFE28u;
+    // RRV_PCSX2_GS_HUD_PICTURE_Z=<z>[,<z>...] (Wetrix): a full-width textured sprite drawn at one of these depths is
+    // also a full-screen picture (with _WIDE_PICTURES: kept 4:3, centred); other pieces at them are left alone.
+    std::vector<uint32_t> picture_z;
     uint32_t zmax = 0xFFFFFFFFu; // RRV_PCSX2_GS_HUD_ZMAX (Wetrix: 2D at exactly 0xFFFF, 3D far strips run to 0xFFFxxx)
     bool edges = true;
     bool race_only = false;   // RRV_PCSX2_GS_HUD_MODE=race
@@ -2491,7 +2496,7 @@ struct HudScaleV1
     int32_t race_x = 0, race_y = 0;
     gifwalk::PathState state[4];
     std::vector<uint8_t> scratch;
-    struct Piece { uint64_t tag; uint32_t prim; int32_t x0, x1, y0, y1; uint32_t first, count; uint32_t layer = 0; };
+    struct Piece { uint64_t tag; uint32_t prim; int32_t x0, x1, y0, y1; uint32_t first, count; uint32_t layer = 0; bool picture_z = false; };
     std::vector<Piece> pieces;
     // TEX1 MMAG per context as last written on PATH2/3 by A+D (0 nearest, 1 linear, 2 not seen yet).
     uint8_t mmag[2] = {2, 2};
@@ -2520,6 +2525,16 @@ HudScaleV1& HudScale()
             v.zmin = static_cast<uint32_t>(std::strtoul(z, nullptr, 0));
         if (const char* z = std::getenv("RRV_PCSX2_GS_HUD_ZMAX"); z && z[0])
             v.zmax = static_cast<uint32_t>(std::strtoul(z, nullptr, 0));
+        if (const char* z = std::getenv("RRV_PCSX2_GS_HUD_PICTURE_Z"); z && z[0])
+            for (const char* p = z; *p;)
+            {
+                char* end = nullptr;
+                const unsigned long value = std::strtoul(p, &end, 0);
+                if (end == p)
+                    break;
+                v.picture_z.push_back(static_cast<uint32_t>(value));
+                p = *end == ',' ? end + 1 : end;
+            }
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_ANCHOR"); m && std::strcmp(m, "center") == 0)
             v.edges = false;
         if (const char* m = std::getenv("RRV_PCSX2_GS_HUD_ANCHOR"); m && std::strcmp(m, "piece") == 0)
@@ -2752,11 +2767,27 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
                           z = kind == 2u ? zz : (zz & 0xffffffu);
                       }
                       const int32_t rx = static_cast<int32_t>(x) - kCentre;
-                      if (z < h.zmin || z > h.zmax || rx < -(400 << 4) || rx > (400 << 4))
+                      // RRV_PCSX2_GS_HUD_LOG_WIDE=1 (developer): each new (z, prim, x, y) of a sprite vertex at or past
+                      // the screen's left edge, to see how full-screen pictures are drawn.
+                      static const bool log_wide = [] { const char* e = std::getenv("RRV_PCSX2_GS_HUD_LOG_WIDE"); return e && e[0] == '1'; }();
+                      if (log_wide && (prim & 7u) == 6u && rx <= -(300 << 4))
+                      {
+                          static std::set<std::tuple<uint32_t, uint32_t, int32_t, int32_t>> seen;
+                          const int32_t ryl = static_cast<int32_t>(y) - kCentre;
+                          if (seen.size() < 4000 && seen.insert({z, prim, rx >> 4, ryl >> 4}).second)
+                              std::fprintf(stderr, "[hud-wide] path=%u z=%08x prim=%03x x=%d y=%d\n", path, z, prim, rx >> 4, ryl >> 4);
+                      }
+                      const bool pic_z = (prim & 7u) == 6u && ((prim >> 4) & 1u) &&
+                          std::find(h.picture_z.begin(), h.picture_z.end(), z) != h.picture_z.end();
+                      if ((!pic_z && (z < h.zmin || z > h.zmax)) || rx < -(400 << 4) || rx > (400 << 4))
                           return;
                       const int32_t ry = static_cast<int32_t>(y) - kCentre;
-                      if (h.pieces.empty() || h.pieces.back().tag != tag || h.pieces.back().prim != prim)
+                      if (h.pieces.empty() || h.pieces.back().tag != tag || h.pieces.back().prim != prim ||
+                          h.pieces.back().picture_z != pic_z)
+                      {
                           h.pieces.push_back({tag, prim, rx, rx, ry, ry, static_cast<uint32_t>(h.verts.size()), 0});
+                          h.pieces.back().picture_z = pic_z;
+                      }
                       auto& pc = h.pieces.back();
                       pc.x0 = std::min(pc.x0, rx); pc.x1 = std::max(pc.x1, rx);
                       pc.y0 = std::min(pc.y0, ry); pc.y1 = std::max(pc.y1, ry);
@@ -2782,6 +2813,10 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
                   });
     const int32_t kGapX = h.gap_x << 4, kGapY = h.gap_y << 4;
     constexpr int32_t kEdge = 312 << 4, kHalf = 320 << 4, kMiddle = 107 << 4;
+    // Pieces let in by RRV_PCSX2_GS_HUD_PICTURE_Z stay only when they cover the screen's width.
+    h.pieces.erase(std::remove_if(h.pieces.begin(), h.pieces.end(), [&](const HudScaleV1::Piece& pc) {
+                       return pc.picture_z && !(pc.x0 <= -kEdge && pc.x1 >= kEdge);
+                   }), h.pieces.end());
     // Draw-order layers (arrival order across transfers): a full-width piece
     // is numbered with the count of full-width pieces before it, so it closes
     // the layer below it and everything drawn after it is one layer higher.
