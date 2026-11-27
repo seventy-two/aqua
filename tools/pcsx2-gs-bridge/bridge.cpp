@@ -2467,6 +2467,10 @@ struct HudScaleV1
     // stay on their edges whatever else is drawn. Menus (no tube) keep the clustering, which keeps buttons
     // drawn in separate transfers together.
     bool play_mode = false, play_seen = false, play_active = false;
+    // RRV_PCSX2_GS_HUD_MENU_CENTRE=1 (Wetrix, with _PLAY): outside play (no water tube for a second) every
+    // 2D piece keeps the 4:3 layout, centred. The menus are 4:3 compositions; anchored piece by piece, the
+    // right column of the Options panels and the end of the Select bar went to the right edge of the screen.
+    bool menu_centre = false;
     // Groups anchored in play mode (box and anchor), this field and the previous one: a group lying mostly
     // inside a bigger one takes its anchor (the lit letters of the EARTHQUAKE meter over the faint word).
     struct PlayBox { int32_t x0, x1, y0, y1, anchor; };
@@ -2542,6 +2546,8 @@ HudScaleV1& HudScale()
         }
         if (const char* t = std::getenv("RRV_PCSX2_GS_HUD_PLAY"); t && t[0] == '1')
             v.play_mode = true;
+        if (const char* t = std::getenv("RRV_PCSX2_GS_HUD_MENU_CENTRE"); t && t[0] == '1')
+            v.menu_centre = true;
         if (const char* t = std::getenv("RRV_PCSX2_GS_HUD_STICKY"); t && t[0] == '1')
             v.sticky = true;
         if (const char* w = std::getenv("RRV_PCSX2_GS_HUD_WIDE_PICTURES"); w && w[0] == '1')
@@ -2798,7 +2804,13 @@ const uint8_t* HudScaleApply(uint32_t path, const uint8_t* bytes, uint32_t size_
     const auto transform_piece = [&](const HudScaleV1::Piece& pc, int32_t anchor_now, bool pin) {
         int32_t anchor = anchor_now;
         bool pivoted = false;
-        if (h.pivot_box)
+        const bool in_menu = h.menu_centre && h.play_mode && !h.play_active;
+        if (in_menu)
+        {
+            anchor = anchor_now = 0;
+            pivoted = true; // no pivot, centre box or votes: the whole picture keeps its 4:3 layout
+        }
+        else if (h.pivot_box)
         {
             const int32_t cx = (pc.x0 + pc.x1) / 2, cy = (pc.y0 + pc.y1) / 2;
             if (cx >= h.pb_x0 && cx <= h.pb_x1 && cy >= h.pb_y0 && cy <= h.pb_y1)
