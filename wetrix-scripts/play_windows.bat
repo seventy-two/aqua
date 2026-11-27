@@ -55,9 +55,11 @@ set "RRV_GATE3_MC_ROOT=%HERE%saves"
 set RRV_GATE3_MC_PERSISTENT=1
 set RRV_GATE3_LIVE_PAD=1
 if not defined RRV_GATE3_REALTIME set RRV_GATE3_REALTIME=1
-set RRV_PCSX2_GS_VSYNC=1
+if not defined RRV_PCSX2_GS_VSYNC set RRV_PCSX2_GS_VSYNC=1
 set RRV_GS_EXECUTION=worker-sync
 set RRV_VU1GS_EXECUTION=owner-async
+rem VU1 (geometry) and the GS on two threads: VU1 is the heaviest work, so it gets a core of its own.
+if not defined RRV_VU1GS_SPLIT set RRV_VU1GS_SPLIT=1
 set RRV_GS_RENDER_MODE=full
 rem Fukami's launcher default: no hardware mipmapping (with it, the intro planet shows white holes).
 if not defined RRV_PCSX2_GS_FULL_HWMIPMAP set RRV_PCSX2_GS_FULL_HWMIPMAP=0
