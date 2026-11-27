@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0+
 // Contains logic adapted from PCSX2 (GPL-3.0+); the upstream revision, file and function of each adaptation
 // are cited at the adapted code and in third_party/ps2recomp/RRV_CHANGES.md. Rest: PS2Recomp (GPL-3.0).
+#include <atomic>
+extern std::atomic<bool> g_wetrixDropKick;
 #include "ps2_syscalls.h"
 #include "runtime/ps2_vu1.h"
 #include "runtime/ps2_gs_gpu.h"
@@ -3831,6 +3833,8 @@ RRV_SIMD_INLINE void VU1Interpreter::execLowerT(uint32_t instr, uint8_t *vuData,
                 }
             }
 
+            if (g_wetrixDropKick.load(std::memory_order_relaxed))
+                return; // WETRIX_DROP_KIND (ps2_vif1_interpreter.cpp)
             if (addr + totalBytes <= dataSize)
             {
                 if (memory)

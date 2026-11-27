@@ -357,6 +357,27 @@ void rrvVif1UnpackDispatch(uint8_t *vu1Data, const uint8_t *srcBase, const uint8
 }
 } // namespace
 
+// WETRIX_DROP_KIND=rw|custom|setup (native-renderer survey): VU1 still runs every batch, but the GS packets the
+// batches of that kind send (XGKICK, ps2_vu1.cpp) are dropped, to see on screen what each kind draws. A batch's kind
+// comes from its UNPACKs since the previous MSCAL/MSCNT: rw has V3-32 positions, custom only V4-32 at 0 (>= 64
+// quadwords), setup a V4-32 at 0x3F9.
+std::atomic<bool> g_wetrixDropKick{false};
+namespace {
+int wetrixDropKind()
+{
+    static const int k = [] {
+        const char *v = std::getenv("WETRIX_DROP_KIND");
+        if (!v) return 0;
+        if (!std::strcmp(v, "rw")) return 1;
+        if (!std::strcmp(v, "custom")) return 2;
+        if (!std::strcmp(v, "setup")) return 3;
+        return 0;
+    }();
+    return k;
+}
+thread_local int t_wetrixBatchKind = 0;
+} // namespace
+
 void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
 {
     rrv::gate4::OwnerScope gate4Owner(rrv::gate4::OwnerKind::Vif1Data, sizeBytes);
@@ -492,6 +513,13 @@ void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
         // DIRECTHL) and the small state codes do not start a batch, and the
         // chain begins armed because no kick has happened yet — which is where
         // hardware drains the head of the PATH3 chain before the first XGKICK.
+        if (wetrixDropKind() && opcode >= 0x60)
+        {
+            const uint32_t vn = (opcode >> 2) & 3u, vl = opcode & 3u, dst = imm & 0x3FFu, n = num ? num : 256u;
+            if (vn == 2u && vl == 0u) t_wetrixBatchKind = 1;
+            else if (vn == 3u && vl == 0u && dst == 0x3F9u && t_wetrixBatchKind == 0) t_wetrixBatchKind = 3;
+            else if (vn == 3u && vl == 0u && dst == 0u && n >= 64u && t_wetrixBatchKind == 0) t_wetrixBatchKind = 2;
+        }
         if (opcode == VIF_MPG || opcode >= 0x60)
             stallFollowsKick = false;
         if (opcode == VIF_MSCAL || opcode == VIF_MSCALF || opcode == VIF_MSCNT)
@@ -621,7 +649,10 @@ void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
             if (carDmaCommand)
                 ps2_diag::beginCarDmaVu1Scope(m_carDmaVifDiagChain, cmdPos);
             if (m_vu1MscalCallback)
+                g_wetrixDropKick.store(wetrixDropKind() != 0 && t_wetrixBatchKind == wetrixDropKind(), std::memory_order_relaxed);
                 m_vu1MscalCallback(startPC, vif1_regs.itop, vuTop);
+                g_wetrixDropKick.store(false, std::memory_order_relaxed);
+                t_wetrixBatchKind = 0;
             if (carDmaCommand)
             {
                 carVu1Result = ps2_diag::endCarDmaVu1Scope();
@@ -658,7 +689,10 @@ void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
             if (carDmaCommand)
                 ps2_diag::beginCarDmaVu1Scope(m_carDmaVifDiagChain, cmdPos);
             if (m_vu1MscntCallback)
+                g_wetrixDropKick.store(wetrixDropKind() != 0 && t_wetrixBatchKind == wetrixDropKind(), std::memory_order_relaxed);
                 m_vu1MscntCallback(vif1_regs.itop, vuTop);
+                g_wetrixDropKick.store(false, std::memory_order_relaxed);
+                t_wetrixBatchKind = 0;
             if (carDmaCommand)
             {
                 carVu1Result = ps2_diag::endCarDmaVu1Scope();
