@@ -31,6 +31,52 @@
 #define RRV_VU_HLE_X86 0
 #endif
 
+// What a hand-written loop reads and writes, copied out of a program's Regs and back (hleIn / hleOut, constant
+// indices) so that the Regs themselves never escape the generated function and stay in host registers.
+struct HleIo
+{
+    f32x4 vf[32];
+    int32_t vi[16];
+    float q;
+    uint32_t branchTarget;
+};
+// Constant indices only (template recursion, as loadVf / storeVf): an index the compiler cannot resolve would put
+// the whole Regs in memory, which made the generated programs several times slower.
+template <uint32_t VF, uint32_t VI, unsigned K = 0u>
+static RRV_SIMD_INLINE void hleCopy(HleIo &io, Regs &r, bool in)
+{
+    if constexpr (K < 32u && ((VF >> K) & 1u) != 0u)
+    {
+        if (in)
+            io.vf[K] = r.vf[K];
+        else
+            r.vf[K] = io.vf[K];
+    }
+    if constexpr (K < 16u && ((VI >> K) & 1u) != 0u)
+    {
+        if (in)
+            io.vi[K] = r.vi[K];
+        else
+            r.vi[K] = io.vi[K];
+    }
+    if constexpr (K + 1u < 32u)
+        hleCopy<VF, VI, K + 1u>(io, r, in);
+}
+template <uint32_t VF, uint32_t VI>
+static RRV_SIMD_INLINE void hleIn(HleIo &io, Regs &r)
+{
+    hleCopy<VF, VI>(io, r, true);
+    io.q = r.q;
+    io.branchTarget = r.branchTarget;
+}
+template <uint32_t VF, uint32_t VI>
+static RRV_SIMD_INLINE void hleOut(Regs &r, HleIo &io)
+{
+    hleCopy<VF, VI>(io, r, false);
+    r.q = io.q;
+    r.branchTarget = io.branchTarget;
+}
+
 // Tests (-DRRV_VU_HLE_COUNT) count the calls that reached a loop with work to do and the ones that ran it.
 #if defined(RRV_VU_HLE_COUNT)
 static inline uint64_t hleReached = 0, hleRan = 0, hleIters = 0;
@@ -79,7 +125,7 @@ static RRV_SIMD_INLINE uint32_t hleBits(__m128 v, unsigned k)
     _mm_store_si128(reinterpret_cast<__m128i *>(t), _mm_castps_si128(v));
     return t[k];
 }
-static RRV_SIMD_INLINE void hleSetLane(Regs &r, unsigned reg, unsigned k, uint32_t bits)
+static RRV_SIMD_INLINE void hleSetLane(HleIo &r, unsigned reg, unsigned k, uint32_t bits)
 {
     alignas(16) uint32_t t[4];
     rrv::simd::storeu_u(t, rrv::simd::as_u(r.vf[reg]));
@@ -94,7 +140,15 @@ static RRV_SIMD_INLINE void hleSetLane(Regs &r, unsigned reg, unsigned k, uint32
 // colour * vf28, XYZ = (xyz * q * vf30 + vf29) in 12.4; the triangle's back-face test sets the ADC bit of C.
 // The loop is software pipelined: A and B of the next triangle are read and transformed in this one, so the loop
 // head holds A's and B's values (Q, vf08, vf09, vf15, vf16, vf22, vf23, vf27, vf06) and the two pointers.
-static uint32_t hleRwOut12(Regs &r, uint8_t *vuData, uint32_t dm, uint32_t headPc, uint32_t budget)
+// Reads vf01-04, 14, 21, 28-30, vi07, 08, 10, 11, 14; writes Q, vf06, 08, 09, 15, 16, 22, 23, 27, vi10, 11 and the
+// branch target (the hook in vu_prog_gen.py copies exactly these).
+// Out of line: inlined, it made the generated programs around it several times slower (their registers spilled).
+#if defined(_MSC_VER) && !defined(__clang__)
+__declspec(noinline)
+#else
+__attribute__((noinline))
+#endif
+static uint32_t hleRwOut12(HleIo &r, uint8_t *vuData, uint32_t dm, uint32_t headPc, uint32_t budget)
 {
 #if RRV_VU_HLE_X86
     constexpr uint32_t kSlots = 57u;

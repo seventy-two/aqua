@@ -404,15 +404,19 @@ def emit_slot(p: Program, label: int, pc: int, delay: bool, analysis: bool, vf: 
 # Hand-written SIMD loops (src/vu-aot/rrv_vu_hle_rw.inc): SHA-1 of a loop's instruction words, from its head,
 # to the function that runs all but its last iteration there and the loop's length in slots. The hash, not the
 # words: the microcode is the game's. Called at the head label of every program that contains the loop.
+# The masks are the registers the function reads and writes (bit k = vfk / vik), copied through a Prog::HleIo.
 HLE_LOOPS = {
-    'dcd801a91bb4c1533d62ec8aa91df6eec496c25e': ('hleRwOut12', 57),  # RenderWare triangle-list output (image 12)
+    # RenderWare triangle-list output (image 12)
+    'dcd801a91bb4c1533d62ec8aa91df6eec496c25e': ('hleRwOut12', 57, 0x78E1C35E, 0x4D80),
 }
 
 
 def hle_hook(p: Program, label: int) -> str | None:
-    for digest, (fn, slots) in HLE_LOOPS.items():
+    for digest, (fn, slots, vf, vi) in HLE_LOOPS.items():
         if label + slots * 8 <= p.end and hashlib.sha1(p.image[label:label + slots * 8]).hexdigest() == digest:
-            return fn
+            return (f'    {{\n        P::HleIo io;\n        P::hleIn<0x{vf:08x}u, 0x{vi:04x}u>(io, r);\n'
+                    f'        n += P::{fn}(io, vuData, dm, base + 0x{label - p.low:04x}u, maxSlots - n);\n'
+                    f'        P::hleOut<0x{vf:08x}u, 0x{vi:04x}u>(r, io);\n    }}\n')
     return None
 
 
@@ -422,9 +426,9 @@ def emit_program(p: Program, analysis: bool) -> str:
     slot the program reaches: `base` is where that slot is loaded."""
     vf, vi = p.masks()
     low = p.low
-    # A program that calls a hand-written loop passes its Regs by reference, so they live in memory: the indexed
-    # flag line (one store per slot that needs it) is then cheaper than the shift.
-    indexed = any(hle_hook(p, label) for label in p.segments)
+    # The indexed flag line is for a program whose Regs live in memory; none do now (the hand-written loops work
+    # on a copy, Prog::HleIo), so every program has the shift.
+    indexed = False
     snap_ring = ', P::kRingSnap' if indexed else ''
     out = ['static uint32_t NAME(VU1Interpreter &vu, uint8_t *const vuData, const uint32_t dm, '
            'const uint32_t base, const uint32_t maxSlots, uint32_t &ended)\n{\n',
@@ -440,7 +444,7 @@ def emit_program(p: Program, analysis: bool) -> str:
         out.append(f'L_{label - low:04x}:\n    RRV_VU_PROG_SEG(INDEX, 0x{label - low:04x}u);\n')
         hook = hle_hook(p, label)
         if hook:
-            out.append(f'    n += P::{hook}(r, vuData, dm, base + 0x{label - low:04x}u, maxSlots - n);\n')
+            out.append(hook)
         if ran:
             out.append(f'    if (RRV_VU_UNLIKELY(n + {len(ran)}u > maxSlots))\n    {{\n'
                        f'        bpc = base + 0x{label - low:04x}u;\n        goto L_out;\n    }}\n'
