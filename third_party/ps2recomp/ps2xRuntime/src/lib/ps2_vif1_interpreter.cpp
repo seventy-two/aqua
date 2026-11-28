@@ -217,13 +217,23 @@ namespace
 // docs/evidence/GATE5_STEAMDECK_PROFILE_2026-10-02.md, has VIF UNPACK at 2.1 ms
 // per field in the heavy race scenes). tests/gate4_vif_unpack_tests.cpp compares
 // the two paths.
-template <uint32_t VL, int COMPONENTS, bool ZEXT, bool QUIRK, bool CONTIG>
+// The write mask of a masked UNPACK in MODE 0, per write cycle (min(cycle, 3)) and field: the lanes taken from
+// the data (`data` all ones), kept (`old` all ones), or filled with ROW / COL[cycle] (`fill`, zero elsewhere).
+struct RrvVif1MaskTable
+{
+    uint32_t data[4][4];
+    uint32_t old[4][4];
+    uint32_t fill[4][4];
+};
+
+template <uint32_t VL, int COMPONENTS, bool ZEXT, bool QUIRK, bool CONTIG, bool MASKED>
 __attribute__((noinline)) void rrvVif1UnpackRun(uint8_t *vu1Data, const uint8_t *srcBase, const uint8_t *data,
                                                 uint32_t sizeBytes, uint32_t writeVectorCount, uint32_t vuAddr,
-                                                uint32_t cl, uint32_t wl)
+                                                uint32_t cl, uint32_t wl, const RrvVif1MaskTable *mask)
 {
     constexpr uint32_t kCompBytes = VL == 0u ? 4u : VL == 1u ? 2u : VL == 2u ? 1u : 2u;
     constexpr uint32_t kBytesPerVector = VL == 3u ? 2u : static_cast<uint32_t>(COMPONENTS) * kCompBytes;
+    uint32_t cycle = 0u; // i % wl
     for (uint32_t i = 0; i < writeVectorCount; ++i)
     {
         const uint32_t destVec = CONTIG ? ((vuAddr + i) & 0x3FFu)
@@ -294,6 +304,16 @@ __attribute__((noinline)) void rrvVif1UnpackRun(uint8_t *vu1Data, const uint8_t 
             else
                 v[3] = 0u;
         }
+        if constexpr (MASKED)
+        {
+            uint32_t o[4];
+            std::memcpy(o, vu1Data + destOff, sizeof(o));
+            const uint32_t m = cycle > 3u ? 3u : cycle;
+            for (int f = 0; f < 4; ++f)
+                v[f] = (v[f] & mask->data[m][f]) | (o[f] & mask->old[m][f]) | mask->fill[m][f];
+            if (++cycle == wl)
+                cycle = 0u;
+        }
         std::memcpy(vu1Data + destOff, v, sizeof(v));
     }
 }
@@ -301,24 +321,32 @@ __attribute__((noinline)) void rrvVif1UnpackRun(uint8_t *vu1Data, const uint8_t 
 template <uint32_t VL, int COMPONENTS>
 void rrvVif1UnpackSelect(uint8_t *vu1Data, const uint8_t *srcBase, const uint8_t *data, uint32_t sizeBytes,
                          uint32_t writeVectorCount, uint32_t vuAddr, uint32_t cl, uint32_t wl, bool zeroExtend,
-                         bool quirk)
+                         bool quirk, const RrvVif1MaskTable *mask)
 {
-    const unsigned key = (zeroExtend ? 1u : 0u) | (quirk ? 2u : 0u) | (cl == wl ? 4u : 0u);
+    const unsigned key = (zeroExtend ? 1u : 0u) | (quirk ? 2u : 0u) | (cl == wl ? 4u : 0u) | (mask ? 8u : 0u);
     switch (key)
     {
-#define RRV_VIF1_UNPACK_CASE(K, Z, Q, C)                                                              \
-    case K:                                                                                           \
-        rrvVif1UnpackRun<VL, COMPONENTS, Z, Q, C>(vu1Data, srcBase, data, sizeBytes, writeVectorCount, \
-                                                   vuAddr, cl, wl);                                    \
+#define RRV_VIF1_UNPACK_CASE(K, Z, Q, C, M)                                                              \
+    case K:                                                                                              \
+        rrvVif1UnpackRun<VL, COMPONENTS, Z, Q, C, M>(vu1Data, srcBase, data, sizeBytes, writeVectorCount, \
+                                                      vuAddr, cl, wl, mask);                              \
         break;
-        RRV_VIF1_UNPACK_CASE(0u, false, false, false)
-        RRV_VIF1_UNPACK_CASE(1u, true, false, false)
-        RRV_VIF1_UNPACK_CASE(2u, false, true, false)
-        RRV_VIF1_UNPACK_CASE(3u, true, true, false)
-        RRV_VIF1_UNPACK_CASE(4u, false, false, true)
-        RRV_VIF1_UNPACK_CASE(5u, true, false, true)
-        RRV_VIF1_UNPACK_CASE(6u, false, true, true)
-        RRV_VIF1_UNPACK_CASE(7u, true, true, true)
+        RRV_VIF1_UNPACK_CASE(0u, false, false, false, false)
+        RRV_VIF1_UNPACK_CASE(1u, true, false, false, false)
+        RRV_VIF1_UNPACK_CASE(2u, false, true, false, false)
+        RRV_VIF1_UNPACK_CASE(3u, true, true, false, false)
+        RRV_VIF1_UNPACK_CASE(4u, false, false, true, false)
+        RRV_VIF1_UNPACK_CASE(5u, true, false, true, false)
+        RRV_VIF1_UNPACK_CASE(6u, false, true, true, false)
+        RRV_VIF1_UNPACK_CASE(7u, true, true, true, false)
+        RRV_VIF1_UNPACK_CASE(8u, false, false, false, true)
+        RRV_VIF1_UNPACK_CASE(9u, true, false, false, true)
+        RRV_VIF1_UNPACK_CASE(10u, false, true, false, true)
+        RRV_VIF1_UNPACK_CASE(11u, true, true, false, true)
+        RRV_VIF1_UNPACK_CASE(12u, false, false, true, true)
+        RRV_VIF1_UNPACK_CASE(13u, true, false, true, true)
+        RRV_VIF1_UNPACK_CASE(14u, false, true, true, true)
+        RRV_VIF1_UNPACK_CASE(15u, true, true, true, true)
 #undef RRV_VIF1_UNPACK_CASE
     default:
         break;
@@ -328,14 +356,14 @@ void rrvVif1UnpackSelect(uint8_t *vu1Data, const uint8_t *srcBase, const uint8_t
 // `vl` 0..3 and `components` 1..4 (the fast path takes VL 3 only as V4-5).
 void rrvVif1UnpackDispatch(uint8_t *vu1Data, const uint8_t *srcBase, const uint8_t *data, uint32_t sizeBytes,
                            uint32_t writeVectorCount, uint32_t vuAddr, uint32_t cl, uint32_t wl, uint32_t vl,
-                           int components, bool zeroExtend, bool quirk)
+                           int components, bool zeroExtend, bool quirk, const RrvVif1MaskTable *mask)
 {
     switch ((vl << 3) | static_cast<uint32_t>(components))
     {
 #define RRV_VIF1_UNPACK_FORMAT(VL, N)                                                                  \
     case ((VL) << 3) | (N):                                                                            \
         rrvVif1UnpackSelect<VL, N>(vu1Data, srcBase, data, sizeBytes, writeVectorCount, vuAddr, cl, wl, \
-                                   zeroExtend, quirk);                                                 \
+                                   zeroExtend, quirk, mask);                                           \
         break;
         RRV_VIF1_UNPACK_FORMAT(0u, 1)
         RRV_VIF1_UNPACK_FORMAT(0u, 2)
@@ -649,10 +677,12 @@ void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
             if (carDmaCommand)
                 ps2_diag::beginCarDmaVu1Scope(m_carDmaVifDiagChain, cmdPos);
             if (m_vu1MscalCallback)
+            {
                 g_wetrixDropKick.store(wetrixDropKind() != 0 && t_wetrixBatchKind == wetrixDropKind(), std::memory_order_relaxed);
                 m_vu1MscalCallback(startPC, vif1_regs.itop, vuTop);
                 g_wetrixDropKick.store(false, std::memory_order_relaxed);
-                t_wetrixBatchKind = 0;
+            }
+            t_wetrixBatchKind = 0;
             if (carDmaCommand)
             {
                 carVu1Result = ps2_diag::endCarDmaVu1Scope();
@@ -689,10 +719,12 @@ void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
             if (carDmaCommand)
                 ps2_diag::beginCarDmaVu1Scope(m_carDmaVifDiagChain, cmdPos);
             if (m_vu1MscntCallback)
+            {
                 g_wetrixDropKick.store(wetrixDropKind() != 0 && t_wetrixBatchKind == wetrixDropKind(), std::memory_order_relaxed);
                 m_vu1MscntCallback(vif1_regs.itop, vuTop);
                 g_wetrixDropKick.store(false, std::memory_order_relaxed);
-                t_wetrixBatchKind = 0;
+            }
+            t_wetrixBatchKind = 0;
             if (carDmaCommand)
             {
                 carVu1Result = ps2_diag::endCarDmaVu1Scope();
@@ -889,18 +921,31 @@ void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
                     const char *v = std::getenv("RRV_VU_MATRIX_TRACE");
                     return v && v[0] && v[0] != '0';
                 }();
-                // Gate-4 G4-8 fast path: no mask, MODE 0, CL >= WL, handled
-                // format. Writes exactly the lanes the generic loop below
-                // would; any other case falls through to it unchanged.
-                if (g_rrvVif1UnpackFastV1 && !maskEnable && (vif1_regs.mode & 3u) == 0u && cl >= wl &&
+                // Gate-4 G4-8 fast path: MODE 0, CL >= WL, handled format, with
+                // or without the write mask (RenderWare masks most of its
+                // vertex UNPACKs: 70 % of the vectors in Aqua Aqua's play).
+                // Writes exactly the lanes the generic loop below would; any
+                // other case falls through to it unchanged.
+                if (g_rrvVif1UnpackFastV1 && (vif1_regs.mode & 3u) == 0u && cl >= wl &&
                     (vl != 3u || vn == 3u) && !gate4MatrixTrace)
                 {
                     const bool quirk = vifUnpackHwQuirkEnabled() && vl != 3u;
+                    RrvVif1MaskTable maskTable;
+                    if (maskEnable)
+                        for (uint32_t m = 0u; m < 4u; ++m)
+                            for (uint32_t f = 0u; f < 4u; ++f)
+                            {
+                                const uint32_t spec = (vif1_regs.mask >> ((m * 4u + f) * 2u)) & 3u;
+                                maskTable.data[m][f] = spec == 0u ? ~0u : 0u;
+                                maskTable.old[m][f] = spec == 3u ? ~0u : 0u;
+                                maskTable.fill[m][f] = spec == 1u ? vif1_regs.row[f] : spec == 2u ? vif1_regs.col[m] : 0u;
+                            }
                     // One instance of the loop per format (rrvVif1UnpackRun above):
                     // the per-vector tests on VL, the component count, the sign
-                    // extension, the quirk and CL == WL are decided here, once.
+                    // extension, the quirk, CL == WL and the mask are decided here, once.
                     rrvVif1UnpackDispatch(m_vu1Data, srcBase, data, sizeBytes, writeVectorCount, vuAddr, cl, wl,
-                                          static_cast<uint32_t>(vl), components, zeroExtend, quirk);
+                                          static_cast<uint32_t>(vl), components, zeroExtend, quirk,
+                                          maskEnable ? &maskTable : nullptr);
                 }
                 else
                 {

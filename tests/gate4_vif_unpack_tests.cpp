@@ -28,8 +28,8 @@ Result run(bool fast, const std::vector<uint8_t>& vuInit, const VIFRegisters& re
 
 int main() {
     std::mt19937_64 rng(0x6a4e5d0c0ffeeull);
-    int cases = 0, fastEligible = 0;
-    for (int iter = 0; iter < 1500; ++iter) {
+    int cases = 0, fastEligible = 0, fastMasked = 0;
+    for (int iter = 0; iter < 4000; ++iter) {
         std::vector<uint8_t> vuInit(PS2_VU1_DATA_SIZE);
         for (auto& b : vuInit) b = static_cast<uint8_t>(rng());
         VIFRegisters regs{};
@@ -39,14 +39,16 @@ int main() {
         auto put32 = [&](uint32_t w) { for (int i = 0; i < 4; ++i) stream.push_back(static_cast<uint8_t>(w >> (8 * i))); };
         const int commands = 1 + static_cast<int>(rng() % 4);
         for (int c = 0; c < commands; ++c) {
-            const bool plain = (rng() % 3) != 0; // bias towards fast-path eligible streams
+            // Bias towards fast-path eligible streams (MODE 0, CL >= WL), half of them masked as RenderWare's are.
+            const uint32_t kind = static_cast<uint32_t>(rng() % 6);
+            const bool plain = kind < 4, maskedPlain = kind >= 2 && kind < 4;
             uint32_t cl = 1 + rng() % 4, wl = 1 + rng() % 4;
             if (plain && cl < wl) std::swap(cl, wl);
             put32((0x01u << 24) | (wl << 8) | cl);                          // STCYCL
             put32((0x05u << 24) | (plain ? 0u : static_cast<uint32_t>(rng() % 4))); // STMOD
-            if (!plain) { put32(0x20u << 24); put32(static_cast<uint32_t>(rng())); } // STMASK
+            if (!plain || maskedPlain) { put32(0x20u << 24); put32(static_cast<uint32_t>(rng())); } // STMASK
             const uint32_t vn = rng() % 4, vl = rng() % 4;
-            const bool mask = !plain && (rng() & 1);
+            const bool mask = maskedPlain || (!plain && (rng() & 1));
             const uint32_t num = 1 + rng() % 40;
             const uint32_t imm = static_cast<uint32_t>(rng() & 0xC3FFu);    // addr, USN, FLG
             put32(((0x60u | (mask ? 0x10u : 0u) | (vn << 2) | vl) << 24) | (num << 16) | imm);
@@ -57,7 +59,7 @@ int main() {
             if (cl < wl) src = (num / wl) * cl + std::min(num % wl, cl);
             const uint32_t bytes = ((src * ((bits + 7) / 8)) + 3) & ~3u;
             for (uint32_t i = 0; i < bytes; ++i) stream.push_back(static_cast<uint8_t>(rng()));
-            if (plain && vl != 3 && cl >= wl) ++fastEligible;
+            if (plain && (vl != 3 || vn == 3) && cl >= wl) { ++fastEligible; if (mask) ++fastMasked; }
         }
         if (rng() & 1) for (int i = 0; i < 4; ++i) stream.push_back(static_cast<uint8_t>(rng())); // trailing bytes
         const Result generic = run(false, vuInit, regs, stream);
@@ -69,6 +71,7 @@ int main() {
         ++cases;
     }
     g_rrvVif1UnpackFastV1 = true;
-    std::printf("PASS vif-unpack-fast-equals-generic cases=%d fast-eligible-unpacks=%d\n", cases, fastEligible);
+    std::printf("PASS vif-unpack-fast-equals-generic cases=%d fast-eligible-unpacks=%d (masked %d)\n", cases, fastEligible,
+                fastMasked);
     return 0;
 }
