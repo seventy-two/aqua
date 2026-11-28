@@ -3,7 +3,9 @@
 // Contains logic adapted from PCSX2 (GPL-3.0+); the upstream revision, file and function of each adaptation
 // are cited at the adapted code and in third_party/ps2recomp/RRV_CHANGES.md. Rest: PS2Recomp (GPL-3.0).
 #include <atomic>
-extern std::atomic<bool> g_wetrixDropKick;
+// WETRIX_DROP_KIND (ps2_vif1_interpreter.cpp): set while a batch whose GS output is dropped runs. Defined here so the
+// VU tests, which build this file alone, link.
+std::atomic<bool> g_wetrixDropKick{false};
 #include "ps2_syscalls.h"
 #include "runtime/ps2_vu1.h"
 #include "runtime/ps2_gs_gpu.h"
@@ -1068,6 +1070,9 @@ void VU1Interpreter::run(uint8_t *vuCode, uint32_t codeSize,
         if (m_state.pc + 8 > codeSize)
             break;
         ++interpreted;
+#if defined(RRV_VU_TEST_SLOT_HOOK)
+        RRV_VU_TEST_SLOT_HOOK(m_state.pc); // tests only: every interpreted slot's pc
+#endif
 
         // FDIV pipe test, at the instruction boundary and BEFORE this slot can
         // read Q — PCSX2 runs _vuTestPipes() at the same point.

@@ -389,7 +389,7 @@ void rrvVif1UnpackDispatch(uint8_t *vu1Data, const uint8_t *srcBase, const uint8
 // batches of that kind send (XGKICK, ps2_vu1.cpp) are dropped, to see on screen what each kind draws. A batch's kind
 // comes from its UNPACKs since the previous MSCAL/MSCNT: rw has V3-32 positions, custom only V4-32 at 0 (>= 64
 // quadwords), setup a V4-32 at 0x3F9.
-std::atomic<bool> g_wetrixDropKick{false};
+extern std::atomic<bool> g_wetrixDropKick; // ps2_vu1.cpp
 namespace {
 int wetrixDropKind()
 {
