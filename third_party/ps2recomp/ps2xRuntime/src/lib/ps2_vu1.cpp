@@ -933,6 +933,13 @@ void VU1Interpreter::resume(uint8_t *vuCode, uint32_t codeSize,
                             GS &gs, PS2Memory *memory,
                             uint32_t itop, uint32_t maxCycles, uint32_t top)
 {
+    // MSCNT takes the same lean path as MSCAL (execute()): whole-program native code from the resume pc
+    // (vu_prog_gen.py makes programs at every resume point), else the compiled blocks. aotLean() sets up exactly
+    // what this function does (rounding, ebit, itop/top, the flag ring seeded from the current flags) and returns
+    // false, with nothing changed, where it is not eligible. RenderWare starts most batches with MSCNT, so without
+    // this nearly all of Aqua Aqua's VU1 work ran block by block.
+    if (aotLean(vuCode, codeSize, vuData, dataSize, gs, memory, m_state.pc, itop, maxCycles, top))
+        return;
     // See execute()'s A-12 comment: always toward-zero, for both units. Only
     // m_vu1 ever calls resume() today (VU0 has no MSCNT-continuation caller),
     // so this is currently a no-op for VU0, kept symmetric on purpose.
