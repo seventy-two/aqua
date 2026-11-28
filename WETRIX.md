@@ -1,47 +1,28 @@
-# wetrix2
+# Aqua Aqua: development notes
 
-An attempt at a native PC port of **Aqua Aqua: Wetrix 2.0** (PlayStation 2, Europe, `SLES_500.53`)
-by static recompilation, the way [Fukami](https://github.com/danisandoval/fukami) does Ridge Racer V:
-the game's MIPS code is translated ahead of time into C++ with
-[PS2Recomp](https://github.com/ran-j/PS2Recomp) and run on a PS2 hardware layer.
-
-**Status: spike.** Nothing here plays yet. This repository holds tools and notes only; it contains no
-game code, data or generated output. You need your own disc image.
+Notes and the day-by-day log of the native PC port of **Aqua Aqua** (PlayStation 2, USA, `SLUS-20162`), a fork of
+[Fukami](https://github.com/danisandoval/fukami). The project began as a spike on the European release (*Aqua Aqua:
+Wetrix 2.0*, `SLES_500.53`, PAL) and moved to the USA release on 25 Nov 2026, because Fukami's clock and GS timing
+are NTSC; the early log rows below refer to the European disc. How to build and play is in [README.md](README.md).
 
 ## The game
 
 | | |
 |---|---|
-| Boot file | `SLES_500.53` (PAL, 50 Hz), stripped, about 0.9 MB of code |
-| SHA-256 | `674a83919ae0fc197e259cecce9be137599df5b5b592889ecdd8389408087f96` |
+| Boot file | `SLUS_201.62` (NTSC), about 1.3 MB, SHA-256 `3e33e4cbefe0ef3aa809965eb24c924d9181714db1fd3964cd2ebf03366715ba` |
+| Disc | 44 files, all checked by `wetrix-scripts/verify_disc.py` and the app against `config/aquaaqua-disc.json` |
 | Engine | RenderWare 3 (Criterion, mid-2000), with VU1 microcode as DVP overlays |
-| Libraries | Sony SDK 1.6.2–1.6.5 (libgraph, libdma, libcdvd, libmc, libpad, libmpeg, libipu) |
+| Libraries | Sony SDK 1.6.x (libgraph, libdma, libcdvd, libmc, libpad, libmpeg, libipu) |
 | IOP | `IOPRP165.IMG` reboot image, Sony pad/memory-card/SPU2 drivers, the game's own `BGM.IRX` + `IPMEM.IRX` |
-| Movies | `IMAGINEE.PSS`, `RWPAL.PSS` (MPEG via the IPU) |
+| Movies | `IMAGINEE.PSS` (MPEG via the IPU; not played yet) |
 
 ## Pipeline
 
-```sh
-scripts/generate.sh "Aqua Aqua - Wetrix 2 (Europe) (En,Fr,De,Es,It).bin" /path/to/PS2Recomp
-```
-
-1. `bin2iso.py` turns the MODE2/2352 image into an ISO; 7z unpacks it to `local/disc/`.
-2. Ghidra 12.2 with [ghidra-emotionengine-reloaded](https://github.com/chaoticgd/ghidra-emotionengine-reloaded)
-   (`r5900:LE:32:default`) analyses the ELF headless and runs PS2Recomp's `ExportPS2Functions.java`.
-3. `ps2_analyzer` names the Sony SDK functions by signature; `merge_stubs.py` adds them to Ghidra's config.
-4. `ps2_recomp` writes the C++ to `local/export/output/`.
-5. The generated files go into PS2Recomp's `ps2xRuntime` (`src/runner/`, `include/`) and build as `ps2EntryRunner`.
-6. `code_pointers.py` scans the data sections for pointers into code that no function starts at
-   (callback and handler tables reached only by indirect calls) and adds them as `entry_points`.
-
-Then build and run:
-
-```sh
-scripts/build_runtime.sh local/export/output /path/to/PS2Recomp   # GCC: -march=x86-64-v3
-scripts/run_headless.sh /path/to/PS2Recomp/out/rt/ps2xRuntime/ps2EntryRunner local/disc local/run 10 30 55
-```
-
-PS2Recomp is used at the commit in `patches/ps2recomp/BASE`, with the patches in that folder applied.
+`wetrix-scripts/generate.sh <your .cue/.bin/.iso> <PS2Recomp checkout>`: `verify_disc.py` checks and unpacks the disc to
+`local/ntsc/disc`, Ghidra 12.2 with ghidra-emotionengine-reloaded maps the functions (PS2Recomp's
+`ExportPS2Functions.java`), and `scripts/wetrix_generate.py` builds the in-tree recompiler and writes `generated/rr5`
+(it also adds functions Ghidra misses: data pointers into code, unmarked gaps, built addresses). The product then builds
+with Fukami's scripts: `wetrix-scripts/build_linux_native.sh` or `build_windows.bat`.
 
 ## Progress
 
@@ -76,8 +57,8 @@ PS2Recomp is used at the commit in `patches/ps2recomp/BASE`, with the patches in
 | 26 Nov 2026 | Training and Options screens dumped; 9 more menu sheets upscaled (lesson list, lesson text, speech bubble, titles, backgrounds): 89 replacements. A CodeBreaker save (`.cbs`, BASLUS-20162) to unlock the other eras is waiting on a tool to unpack it (mymcplus; its install needs the owner's permission) |
 | 26 Nov 2026 | Save import: the owner's CodeBreaker save unpacked with mymcplus (scratchpad venv) into `mc0/BASLUS-20162/` (icon.sys, aqua.ico, BASLUS-20162); it unlocks all five eras and Story Puzzle. Eras 2-5 dumped (on the stage select, 4 s between era changes) and 75 more scenery sheets upscaled (no character art): 164 replacements |
 | 27 Nov 2026 | **GAME OVER fix**: the letters swelled past the camera and turned inside out. Their wobble is `0.8 (1 + exp(-t/8) (0.5 + 0.5 cos 40t))` (0x137E08), and the game's libm is built with software doubles (argument in a0/a1, result in v0), while the runtime's stand-ins for exp, pow, ceil and fabs take and return single floats in the FPU registers. exp's returned its argument, so the decay became a line heading to -91. These four now run the game's own code (`UNSTUBBED_SDK_FUNCTIONS`); found with `WETRIX_FN_TRACE` (arguments and results of chosen functions) on the RenderWare frame calls, then on the maths the scale comes from. `rec <s>` in both runners records video. |
-| 27 Nov 2026 | **Menus, loading screen, more textures.** Outside play (`RRV_PCSX2_GS_HUD_MENU_CENTRE=1`) every 2D piece keeps the 4:3 layout centred (the Options panels and Select bar had split to the right edge). The LOADING picture is a textured sprite at depth 0, not 0xFFFF, so the HUD code never saw it: `RRV_PCSX2_GS_HUD_PICTURE_Z=0` treats full-width sprites at that depth as pictures (one known leftover: the bar's progress block still sits left of the bar). 183 more replacements: HUD icons, silver ball, tube water frames, then (the owner's ask) the character art, faces, LOADING picture and logos too: 347 in all. `RRV_TEST_PAD_SCRIPT` / `RRV_TEST_EXIT_AFTER_S` drive hidden test runs (also over a connected controller). Living room PC (RTX 3080, i5-7600K, 4K): installed in `D:\AquaAqua` with `play-16x9.bat`; hidden test reached gameplay at 30-40 % CPU, but the Windows log stops before the exit statistics, so full speed is not confirmed. |
-| 28 Nov 2026 | **CPU: VU1 about a third lighter** (masked VIF1 UNPACK fast path, hand-written RenderWare vertex output loop `RRV_VU_HLE`, EFU ops native): on the living room PC the rrv-vu1 thread peaks at 49 % of a core (was 78 %), hitches in play 52 (was 66). **4096 land and sky textures** (`wetrix-scripts/detail_textures.py`): each era's ground is one 256 texture stretched over the board (~8 px per texel at 4K), so RTX upscaling only blurred it; Krea img2img adds detail in two passes (1024 whole, then 1024 tiles at 2048), the original's broad colour put back each time, RTX to 4096. The sky is built from panels whose UVs do not meet, so sharp sky detail shows seams: space skies keep the smooth gas plus a wrapping procedural star field, cloud/sunset skies a smooth 4096 upscale with light grain. Eras 1-4 done (7 land, 9 sky); era 5's circuit board tiles many times and is left as is. Era 2 had never been dumped: 25 more 4x replacements (372 in all). Era navigation for tests with the unlocked card (`mc-save`): Return 40 s, Down 46, Cross 48 (stage select ~51 s), Right per era, Cross x3; at 4K/scale 5 under llvmpipe everything takes ~2.3x longer |
+| 27 Nov 2026 | **Menus, loading screen, more textures.** Outside play (`RRV_PCSX2_GS_HUD_MENU_CENTRE=1`) every 2D piece keeps the 4:3 layout centred (the Options panels and Select bar had split to the right edge). The LOADING picture is a textured sprite at depth 0, not 0xFFFF, so the HUD code never saw it: `RRV_PCSX2_GS_HUD_PICTURE_Z=0` treats full-width sprites at that depth as pictures (one known leftover: the bar's progress block still sits left of the bar). 183 more replacements: HUD icons, silver ball, tube water frames, then (the owner's ask) the character art, faces, LOADING picture and logos too: 347 in all. `RRV_TEST_PAD_SCRIPT` / `RRV_TEST_EXIT_AFTER_S` drive hidden test runs (also over a connected controller). Test PC (RTX 3080, i5-7600K, 4K): installed in `D:\AquaAqua` with `play-16x9.bat`; hidden test reached gameplay at 30-40 % CPU, but the Windows log stops before the exit statistics, so full speed is not confirmed. |
+| 28 Nov 2026 | **CPU: VU1 about a third lighter** (masked VIF1 UNPACK fast path, hand-written RenderWare vertex output loop `RRV_VU_HLE`, EFU ops native): on a test PC (i5-7600K, RTX 3080, 4K) the rrv-vu1 thread peaks at 49 % of a core (was 78 %), hitches in play 52 (was 66). **4096 land and sky textures** (`wetrix-scripts/detail_textures.py`): each era's ground is one 256 texture stretched over the board (~8 px per texel at 4K), so RTX upscaling only blurred it; Krea img2img adds detail in two passes (1024 whole, then 1024 tiles at 2048), the original's broad colour put back each time, RTX to 4096. The sky is built from panels whose UVs do not meet, so sharp sky detail shows seams: space skies keep the smooth gas plus a wrapping procedural star field, cloud/sunset skies a smooth 4096 upscale with light grain. Eras 1-4 done (7 land, 9 sky); era 5's circuit board tiles many times and is left as is. Era 2 had never been dumped: 25 more 4x replacements (372 in all). Era navigation for tests with the unlocked card (`mc-save`): Return 40 s, Down 46, Cross 48 (stage select ~51 s), Right per era, Cross x3; at 4K/scale 5 under llvmpipe everything takes ~2.3x longer |
 
 ## Next (spike notes)
 

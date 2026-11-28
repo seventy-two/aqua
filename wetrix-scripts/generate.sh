@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
-# Spike pipeline: disc image -> Ghidra function map -> PS2Recomp C++ -> runtime.
-# Everything game-derived lands in local/ (ignored by git).
+# Disc image -> verified game files -> Ghidra function map -> generated game code (generated/rr5).
+# Everything game-derived lands in local/ and generated/ (both ignored by git): never commit or share them.
 #
-#   scripts/generate.sh <game.bin> <PS2Recomp checkout>
+#   wetrix-scripts/generate.sh <your Aqua Aqua (USA) .cue, .bin or .iso> <PS2Recomp checkout> [--force]
 #
-# Needs Ghidra 12.2 with ghidra-emotionengine-reloaded installed, 7z, and a
-# built PS2Recomp (ps2_recomp, ps2_analyzer). Runs at low priority on 4 cores.
+# 1. verify_disc.py checks every file of the image against config/aquaaqua-disc.json (path, size,
+#    SHA-256) and unpacks it to local/ntsc/disc. Any other disc, or a modified one, stops here.
+# 2. Ghidra 12.2 with ghidra-emotionengine-reloaded analyses SLUS_201.62 headless, and the checkout's
+#    ExportPS2Functions.java (ps2xRecomp/tools/ghidra) writes the function map.
+# 3. scripts/wetrix_generate.py builds the in-tree recompiler (third_party/ps2recomp) and writes
+#    generated/rr5; extra arguments (e.g. --force) go to it.
+# Runs at low priority on 4 cores. GHIDRA_HOME defaults to /opt/ghidra_12.2_PUBLIC.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
-bin="$1"; recomp="$2"
-local="$here/local"
+image="$1"; recomp="$2"; shift 2
+out="$here/local/ntsc"
 ghidra="${GHIDRA_HOME:-/opt/ghidra_12.2_PUBLIC}"
-mkdir -p "$local/disc" "$local/ghidra" "$local/export"
+mkdir -p "$out/disc" "$out/ghidra" "$out/export"
 
-nice -n 19 python3 -I "$here/scripts/bin2iso.py" "$bin" "$local/game.iso"
-7z x -y -o"$local/disc" "$local/game.iso" >/dev/null
-echo "expected SLES_500.53 sha256 674a83919ae0fc197e259cecce9be137599df5b5b592889ecdd8389408087f96"
-sha256sum "$local/disc/SLES_500.53"
+nice -n 19 python3 -I "$here/wetrix-scripts/verify_disc.py" "$image" --extract "$out/disc"
 
-nice -n 19 taskset -c 0-3 "$ghidra/support/analyzeHeadless" "$local/ghidra" wetrix2 \
-  -import "$local/disc/SLES_500.53" -processor r5900:LE:32:default -overwrite \
+nice -n 19 taskset -c 0-3 "$ghidra/support/analyzeHeadless" "$out/ghidra" aquaaqua \
+  -import "$out/disc/SLUS_201.62" -processor r5900:LE:32:default -overwrite \
   -scriptPath "$recomp/ps2xRecomp/tools/ghidra" \
-  -postScript ExportPS2Functions.java "$local/export/wetrix2.toml" "$local/export/wetrix2.csv"
+  -postScript ExportPS2Functions.java "$out/export/aquaaqua.toml" "$out/export/aquaaqua.csv"
 
-nice -n 19 "${PS2_ANALYZER:-$recomp/out/build/ps2xAnalyzer/ps2_analyzer}" "$local/disc/SLES_500.53" "$local/export/analyzer.toml"
-python3 -I "$here/scripts/merge_stubs.py" "$local/export/wetrix2.toml" "$local/export/analyzer.toml" "$local/export/merged.toml"
-python3 -I "$here/scripts/code_pointers.py" "$local/disc/SLES_500.53" "$local/export/wetrix2.csv" "$local/export/merged.toml" "$local/export/final.toml"
-nice -n 19 "${PS2_RECOMP:-$recomp/out/build/ps2xRecomp/ps2_recomp}" "$local/export/final.toml"
+nice -n 19 python3 "$here/scripts/wetrix_generate.py" --elf "$out/disc/SLUS_201.62" \
+  --ghidra-csv "$out/export/aquaaqua.csv" "$@"
