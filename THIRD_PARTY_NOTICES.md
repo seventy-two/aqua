@@ -14,4 +14,4 @@ sources.
 | [sse2neon](https://github.com/DLTcollab/sse2neon) | fetched at a pinned revision | MIT |
 | Libraries bundled in release builds (freetype, libjpeg, libpng, libwebp, lz4, ryml, zstd, SDL3 and the Linux set) | listed in the `LICENSE-NOTICES.txt` inside each release | their own licences |
 
-AquaAqua's own icon (`tools/aqua-app/aqua.png`) is original artwork released under the same GPL-3.0 licence.
+Aqua Aqua's own icon (`tools/aqua-app/aqua.png`) is original artwork released under the same GPL-3.0 licence.

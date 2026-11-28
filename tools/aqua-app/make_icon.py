@@ -2,7 +2,7 @@
 """Draw the AquaAqua app icon (our own artwork: no game art, logos or marks)
 and write a macOS .iconset folder for iconutil.
 
-Usage: python3 tools/aqua-app/make_icon.py OUTPUT.iconset
+Usage: python3 tools/aqua-app/make_icon.py OUTPUT.iconset | OUTPUT.png | OUTPUT.ico
 """
 from __future__ import annotations
 
@@ -46,18 +46,24 @@ def draw_master() -> Image.Image:
 
     mask = Image.new('L', (SIZE, SIZE), 0)
     ImageDraw.Draw(mask).rounded_rectangle(box, radius, fill=255)
-    body = gradient(SIZE, (18, 22, 48), (58, 18, 70)).convert('RGBA')
+    body = gradient(SIZE, (40, 170, 235), (10, 60, 150)).convert('RGBA')
 
     art = ImageDraw.Draw(body)
-    # Speed lines sweeping in from the left.
-    for i, (y, length, width) in enumerate(((420, 330, 26), (500, 400, 30), (580, 290, 24))):
-        colour = (255, 140 - i * 25, 40)
-        art.rounded_rectangle((160, y, 160 + length, y + width), width // 2, fill=colour)
-    # A bold, slanted F.
-    letter = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
-    ImageDraw.Draw(letter).text((500, 505), 'F', font=font(500), fill=(255, 255, 255, 255), anchor='mm')
-    letter = letter.transform((SIZE, SIZE), Image.AFFINE, (1, 0.22, -110, 0, 1, 0), Image.BICUBIC)
-    body.alpha_composite(letter)
+    # Two waves along the bottom.
+    for top, colour in ((640, (120, 215, 250, 255)), (720, (230, 248, 255, 255))):
+        points = [(x, top + 34 * __import__('math').sin(x / 95.0 + top)) for x in range(0, SIZE + 8, 8)]
+        art.polygon(points + [(SIZE, SIZE), (0, SIZE)], fill=colour)
+    # A water drop: a circle with a point on top.
+    drop = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
+    d = ImageDraw.Draw(drop)
+    cx, cy, r = 512, 520, 170
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 255))
+    d.polygon([(cx, 200), (cx - r * 0.86, cy - r * 0.5), (cx + r * 0.86, cy - r * 0.5)], fill=(255, 255, 255, 255))
+    d.ellipse((cx - 95, cy - 40, cx - 35, cy + 60), fill=(150, 215, 245, 255))
+    shadow = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
+    shadow.paste((0, 40, 90, 120), (0, 0), drop.split()[3])
+    body.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(14)), (0, 12))
+    body.alpha_composite(drop)
 
     canvas.paste(body, (0, 0), mask)
     return canvas
@@ -65,8 +71,14 @@ def draw_master() -> Image.Image:
 
 def main() -> int:
     out = Path(sys.argv[1])
-    out.mkdir(parents=True, exist_ok=True)
     master = draw_master()
+    if out.suffix == '.png':      # tools/aqua-app/aqua.png (Linux package)
+        master.save(out)
+        return 0
+    if out.suffix == '.ico':      # src/app/windows/aqua.ico
+        master.save(out, sizes=[(n, n) for n in (16, 24, 32, 48, 64, 128, 256)])
+        return 0
+    out.mkdir(parents=True, exist_ok=True)
     for base in (16, 32, 128, 256, 512):
         for scale in (1, 2):
             pixels = base * scale

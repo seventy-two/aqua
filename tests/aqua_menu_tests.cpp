@@ -239,7 +239,7 @@ void testDrawsEveryMenuSetting(const fs::path &ini)
     menu.setAvailable(true);
     menu.open();
     frame(menu);
-    expect(called("clear") && called("begin AquaAqua 1") && called("default-focus") && called("end"),
+    expect(called("clear") && called("begin Aqua Aqua 1") && called("default-focus") && called("end"),
            "first open frame clears input, appears, focuses Resume");
     int inMenu = 0;
     for (const auto &spec : aqua::settings::schema())
@@ -267,7 +267,7 @@ void testDrawsEveryMenuSetting(const fs::path &ini)
     expect(!called("warning Restart"), "nothing pending at open");
     expect(!called("section Files"), "no Files section without folders");
     frame(menu);
-    expect(called("begin AquaAqua 0"), "later frames are not appearing");
+    expect(called("begin Aqua Aqua 0"), "later frames are not appearing");
 }
 
 void testLiveChangeSavesAndApplies(const fs::path &ini)

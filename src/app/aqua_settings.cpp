@@ -354,7 +354,7 @@ const std::vector<Spec> &schema()
         {"input", "rumble", "Rumble", "Controller vibration.",
          Kind::boolean, "true"},
         // [game]
-        // car_lod, draw_distance and car_depth_fix are Ridge Racer V's (AquaAqua): kept so old files still load,
+        // car_lod, draw_distance and car_depth_fix are Ridge Racer V's (Fukami): kept so old files still load,
         // out of the menu, no effect on Aqua Aqua.
         {"game", "car_lod", "Car detail distance", "Ridge Racer V only: no effect.",
          Kind::number, "4", {}, 1, 16, Apply::restart, false},
@@ -367,11 +367,9 @@ const std::vector<Spec> &schema()
         {"game", "native_code", "Native hot code",
          "Runs the game's busiest code as native code: same result, less CPU. Off runs all of it as recompiled code.",
          Kind::boolean, "true"},
-        // Experimental (menu page "Experimental"): removes the hatch of T-DECK-3X-HATCH in a race, but part of the
-        // hood of the car sliding into the selection screen turns black (docs/TESTING.md). Off by default.
         {"game", "car_depth_fix", "Car paint depth fix",
          "Ridge Racer V only: no effect.",
-         Kind::boolean, "false", {}, 0, 0, Apply::restart, false}, 0, 0, Apply::restart, true, true},
+         Kind::boolean, "false", {}, 0, 0, Apply::restart, false},
         // Logs: off by default. Off, the launcher creates no session folder and writes no file (logs, pad record,
         // start clocks, the card copy); the game's stdout/stderr go nowhere. Takes effect on restart.
         {"game", "logging", "Write logs",

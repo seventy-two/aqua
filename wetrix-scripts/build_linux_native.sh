@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the Wetrix product on this Linux host, without Docker.
 #
-# tools/linux-build/build_linux_runtime.sh runs each step in AquaAqua's Ubuntu 24.04 container (for the
+# tools/linux-build/build_linux_runtime.sh runs each step in Fukami's Ubuntu 24.04 container (for the
 # Steam Deck). Here the steps run directly, with the same environment the container sets: clang, lld,
 # and PCSX2's dependencies built by tools/linux-build/build-deps.sh into /opt/rrv-deps. At low
 # priority, 4 jobs.
