@@ -28,6 +28,10 @@
 // clip and status registers change in consecutive slots while flag readers look back at them, which is
 // what fixes the depth of the flag-visibility delay line.
 //
+// `--captures DIR [N]` runs each captured invocation (and N-1 variants: jittered vertex floats, some made Inf, NaN or
+// denormal) through the interpreter and through the programs, RRV_VU_HLE loops included, and compares state, data
+// memory and packets.
+//
 // `--bench DIR` replays invocations captured from the game (RRV_VU_PROG_CAPTURE=DIR, files under local/:
 // they hold game data) through the compiled blocks and through the programs and prints ns per slot.
 //
@@ -897,6 +901,102 @@ std::vector<Capture> loadCaptures(const std::string &dir)
     return out;
 }
 
+// ---- --captures DIR: captured invocations, interpreter against programs (RRV_VU_HLE loops included) ------------
+// Each capture runs as captured, then with its vertex floats jittered (realistic values the capture did not
+// have), then with one of them made Inf, NaN, denormal or tiny (the hand-written loops must decline, and the
+// generated code then runs the whole loop). State, data memory and XGKICK packets must match the interpreter's.
+int capturesDiff(const std::string &dir, int variants)
+{
+    const std::vector<Capture> caps = loadCaptures(dir);
+    if (caps.empty())
+    {
+        std::printf("no captures in %s\n", dir.c_str());
+        return 1;
+    }
+    g_countSegments = false;
+    Machine ref, got;
+    ref.vu.aotEnsure();
+    ref.vu.m_aotForceInterp = true;
+    enablePrograms(got.vu);
+    uint64_t runs = 0;
+    int bad = 0;
+    for (const Capture &c : caps)
+    {
+        for (int v = 0; v < variants; ++v)
+        {
+            std::vector<uint8_t> data = c.data;
+            if (v > 0)
+            {
+                // The batch's vertices: from TOP, the floats (exponent 1..254) of the first 192 quadwords.
+                for (uint32_t w = 0; w < 192u * 4u; ++w)
+                {
+                    const uint32_t off = ((c.top + w / 4u) & 0x3FFu) * 16u + (w % 4u) * 4u;
+                    uint32_t u;
+                    std::memcpy(&u, data.data() + off, 4);
+                    const uint32_t e = (u >> 23) & 0xFFu;
+                    if (e == 0u || e == 0xFFu)
+                        continue;
+                    float f;
+                    std::memcpy(&f, &u, 4);
+                    f *= 1.0f + static_cast<float>(static_cast<int>(rnd() % 2001u) - 1000) / 4000.0f;
+                    std::memcpy(&u, &f, 4);
+                    if (v % 4 == 3 && rnd() % 97u == 0u)
+                    {
+                        static const uint32_t nasty[] = {0x7F800000u, 0xFF800000u, 0x7FC00000u, 0x00012345u,
+                                                         0x80000001u, 0x00800000u, 0x7F7FFFFFu, 0x1A000000u};
+                        u = nasty[rnd() % 8u];
+                    }
+                    std::memcpy(data.data() + off, &u, 4);
+                }
+            }
+            for (Machine *m : {&ref, &got})
+            {
+                m->code = c.code;
+                m->data = data;
+                m->vu.state() = c.state;
+                m->packets.clear();
+            }
+            rrvVuCodeChanged(1);
+            g_capture = &ref.packets;
+            ref.vu.execute(ref.code.data(), PS2_VU1_CODE_SIZE, ref.data.data(), PS2_VU1_DATA_SIZE, gs(), nullptr,
+                           c.startPC, c.itop, 65536u, c.top);
+            g_capture = &got.packets;
+            got.vu.aotLean(got.code.data(), PS2_VU1_CODE_SIZE, got.data.data(), PS2_VU1_DATA_SIZE, gs(), nullptr,
+                           c.startPC, c.itop, 65536u, c.top);
+            g_capture = nullptr;
+            ++runs;
+            const bool same = std::memcmp(&ref.vu.state(), &got.vu.state(), sizeof(VU1State)) == 0 &&
+                              ref.data == got.data && ref.packets == got.packets;
+            if (!same)
+            {
+                if (bad < 5)
+                {
+                    std::fprintf(stderr, "MISMATCH capture entry %04x variant %d:%s%s%s\n", c.startPC, v,
+                                 std::memcmp(&ref.vu.state(), &got.vu.state(), sizeof(VU1State)) ? " state" : "",
+                                 ref.data != got.data ? " data" : "", ref.packets != got.packets ? " packets" : "");
+                    describe(ref.vu.state(), got.vu.state());
+                    for (size_t i = 0; i < ref.data.size() && i < got.data.size(); i += 4)
+                        if (std::memcmp(ref.data.data() + i, got.data.data() + i, 4) != 0)
+                        {
+                            uint32_t a, b;
+                            std::memcpy(&a, ref.data.data() + i, 4);
+                            std::memcpy(&b, got.data.data() + i, 4);
+                            std::fprintf(stderr, "      data qw %03zx.%c ref=%08x got=%08x\n", i / 16, "xyzw"[(i / 4) % 4], a, b);
+                        }
+                }
+                ++bad;
+            }
+        }
+    }
+#if defined(RRV_VU_HLE_COUNT)
+    std::printf("hand-written loops: reached %llu, ran %llu (%llu iterations)\n",
+                (unsigned long long)VU1Interpreter::Prog::hleReached, (unsigned long long)VU1Interpreter::Prog::hleRan,
+                (unsigned long long)VU1Interpreter::Prog::hleIters);
+#endif
+    std::printf("captures: %zu, runs %llu, mismatches %d\n", caps.size(), (unsigned long long)runs, bad);
+    return bad ? 1 : 0;
+}
+
 int bench(const std::string &dir)
 {
     const std::vector<Capture> caps = loadCaptures(dir);
@@ -992,6 +1092,8 @@ int main(int argc, char **argv)
         const std::string arg = argv[a];
         if (arg == "--bench" && a + 1 < argc)
             return bench(argv[a + 1]);
+        if (arg == "--captures" && a + 1 < argc)
+            return capturesDiff(argv[a + 1], a + 2 < argc ? std::atoi(argv[a + 2]) : 8);
         if (arg == "--trials" && a + 1 < argc)
             trials = std::atoi(argv[++a]);
         if (arg == "--verbose")

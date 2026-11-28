@@ -803,6 +803,9 @@ struct VU1Interpreter::Prog
         r.status = s.status;
         tail(r);
     }
+
+    // Hand-written SIMD versions of RenderWare's hot loops, called from the generated programs.
+#include "rrv_vu_hle_rw.inc"
 };
 
 namespace

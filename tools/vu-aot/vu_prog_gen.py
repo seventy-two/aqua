@@ -377,6 +377,21 @@ def emit_slot(p: Program, label: int, pc: int, delay: bool, analysis: bool, vf: 
     return f'    P::slot<{args}>(r, vuData, dm);\n'
 
 
+# Hand-written SIMD loops (src/vu-aot/rrv_vu_hle_rw.inc): SHA-1 of a loop's instruction words, from its head,
+# to the function that runs all but its last iteration there and the loop's length in slots. The hash, not the
+# words: the microcode is the game's. Called at the head label of every program that contains the loop.
+HLE_LOOPS = {
+    'dcd801a91bb4c1533d62ec8aa91df6eec496c25e': ('hleRwOut12', 57),  # RenderWare triangle-list output (image 12)
+}
+
+
+def hle_hook(p: Program, label: int) -> str | None:
+    for digest, (fn, slots) in HLE_LOOPS.items():
+        if label + slots * 8 <= p.end and hashlib.sha1(p.image[label:label + slots * 8]).hexdigest() == digest:
+            return fn
+    return None
+
+
 def emit_program(p: Program, analysis: bool) -> str:
     """The function's text with NAME and INDEX left as placeholders (identical
     programs are emitted once). Every address is relative to p.low, the lowest
@@ -395,6 +410,9 @@ def emit_program(p: Program, analysis: bool) -> str:
         term = seg['term']
         ran = p.executed(label)
         out.append(f'L_{label - low:04x}:\n    RRV_VU_PROG_SEG(INDEX, 0x{label - low:04x}u);\n')
+        hook = hle_hook(p, label)
+        if hook:
+            out.append(f'    n += P::{hook}(r, vuData, dm, base + 0x{label - low:04x}u, maxSlots - n);\n')
         if ran:
             out.append(f'    if (RRV_VU_UNLIKELY(n + {len(ran)}u > maxSlots))\n    {{\n'
                        f'        bpc = base + 0x{label - low:04x}u;\n        goto L_out;\n    }}\n'
