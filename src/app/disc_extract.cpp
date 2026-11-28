@@ -35,16 +35,10 @@ namespace fukami::disc {
 namespace detail {
 namespace {
 
-constexpr ExpectedFile kRr5Files[] = {
-    {"IOPRP15.IMG", 82741, "d265e934cbe50de4b82d24dc67e629430676dce469890bd41ad3d824cee1485f"},
-    {"MCMAN.IRX", 69589, "546a6afcd3b15d08158d5de1243f84f129af4e86bd4bf507adfb6a070e332fb9"},
-    {"MCSERV.IRX", 5829, "55541207ebb75b04feb75ee363c264adf55f8cefff2528dc9acc5e0c3b88b933"},
-    {"PADMAN.IRX", 39629, "3570d7619f69c2687ad5cde26dd07374300a2a02f92c53bff877dd31a484c6ef"},
-    {"R5.ALL", 481452032, "b1d5255db87ca8f02c8330174fb62d779924cda6b7daa917c5f3922d88e20970"},
-    {"RSPU2DRV.IRX", 136157, "9e4063dc76d8c21eea7e06aca8ec8b132731f8323d7787851d979a6c6dfac133"},
-    {"SIO2MAN.IRX", 8317, "d86c1c84564bfb3d6a06ad0f851e0c3af8a8045d8e2e692b5e4cf0327ea1ebb1"},
-    {"SLUS_200.02", 1295332, "fb5b4d3f6d74384cee9da4c8b954b40a0205da0a9ae7db9e68d670156f5e706f"},
-    {"SYSTEM.CNF", 56, "5fa5bdb8c34d8432869749baa3f63aa86b79d90cbdd345af3ff2d89947dca4de"},
+// Every file of the Aqua Aqua (USA, SLUS-20162) disc: path, size and SHA-256 (hashes only, no game data), from
+// src/product/wetrix_disc_manifest.inc (wetrix-scripts/verify_disc.py --write-manifest).
+constexpr ExpectedFile kAquaFiles[] = {
+#include "../product/wetrix_disc_manifest.inc"
 };
 
 constexpr uint32_t kMaxDirBytes = 4u << 20;  // sanity cap for the root directory extent
@@ -319,9 +313,9 @@ bool writeAll(int fd, const uint8_t* p, size_t n, int& err)
 // ---------------------------------------------------------------------------
 // Public detail API
 // ---------------------------------------------------------------------------
-const Profile& rr5UsaProfile()
+const Profile& aquaUsaProfile()
 {
-    static const Profile p{kRr5Files, "cdrom0:\\slus_200.02;1"};
+    static const Profile p{kAquaFiles, "cdrom0:\\slus_201.62;1"};
     return p;
 }
 
@@ -508,10 +502,55 @@ Result parseRootDirectory(SectorSource& src, std::vector<IsoEntry>& out)
     return ok();
 }
 
+Result parseTree(SectorSource& src, std::vector<IsoEntry>& out)
+{
+    if (Result r = parseRootDirectory(src, out); r.status != Status::ok)
+        return r;
+    for (IsoEntry& e : out) {
+        if (const auto semi = e.name.rfind(';'); semi != std::string::npos)
+            e.name.resize(semi);
+        if (!e.name.empty() && e.name.back() == '.')
+            e.name.pop_back();
+    }
+    // Subdirectories, breadth first: their files are listed as DIR/NAME. A depth cap guards against loops.
+    for (size_t i = 0; i < out.size() && out.size() < 100000; ++i) {
+        if (!out[i].isDir || std::count(out[i].name.begin(), out[i].name.end(), '/') >= 8)
+            continue;
+        const IsoEntry dirEntry = out[i];
+        if (dirEntry.size == 0 || dirEntry.size > kMaxDirBytes)
+            continue;
+        std::vector<uint8_t> dir;
+        if (!readBytes(src, dirEntry.lba, dirEntry.size, dir))
+            return {Status::damaged, "A directory on the disc image cannot be read."};
+        size_t pos = 0;
+        while (pos < dir.size()) {
+            const uint8_t len = dir[pos];
+            if (len == 0) {
+                pos = (pos / kSectorSize + 1) * kSectorSize;
+                continue;
+            }
+            if (len < 34 || pos + len > dir.size() || 33u + dir[pos + 32] > len)
+                return {Status::damaged, "A directory on the disc image is corrupt."};
+            const uint8_t* r = &dir[pos];
+            const uint8_t nameLen = r[32];
+            if (!(nameLen == 1 && r[33] <= 1)) {
+                std::string name(reinterpret_cast<const char*>(r + 33), nameLen);
+                if (const auto semi = name.rfind(';'); semi != std::string::npos)
+                    name.resize(semi);
+                if (!name.empty() && name.back() == '.')
+                    name.pop_back();
+                out.push_back({dirEntry.name + "/" + name, le32(r + 2), le32(r + 10), (r[25] & 2) != 0});
+            }
+            pos += len;
+        }
+    }
+    return ok();
+}
+
 Result probeSource(SectorSource& src, const Profile& profile, std::vector<IsoEntry>* matched)
 {
     std::vector<IsoEntry> entries;
-    if (Result r = parseRootDirectory(src, entries); r.status != Status::ok)
+    if (Result r = parseTree(src, entries); r.status != Status::ok)
         return r;
 
     std::vector<IsoEntry> found;
@@ -519,7 +558,7 @@ Result probeSource(SectorSource& src, const Profile& profile, std::vector<IsoEnt
         const auto it = std::find_if(entries.begin(), entries.end(),
                                      [&](const IsoEntry& e) { return !e.isDir && namesMatch(e.name, want.name); });
         if (it == entries.end() || it->size != want.size)
-            return {Status::wrongDisc, "This is not the Ridge Racer V (USA) disc."};
+            return {Status::wrongDisc, "This is not the Aqua Aqua (USA) disc."};
         if (uint64_t(it->lba) + (it->size + kSectorSize - 1) / kSectorSize > src.sectorCount())
             return {Status::damaged, "The disc image is incomplete."};
         found.push_back(*it);
@@ -537,7 +576,7 @@ Result probeSource(SectorSource& src, const Profile& profile, std::vector<IsoEnt
             if (c > ' ')
                 text += c == '/' ? '\\' : lower(char(c));
         if (text.find(std::string("boot2=") + std::string(profile.boot)) == std::string::npos)
-            return {Status::wrongDisc, "This is not the Ridge Racer V (USA) disc."};
+            return {Status::wrongDisc, "This is not the Aqua Aqua (USA) disc."};
     }
     if (matched)
         *matched = std::move(found);
@@ -573,7 +612,9 @@ Result extractSource(SectorSource& src, const Profile& profile, const std::files
     for (size_t i = 0; i < profile.files.size(); ++i) {
         const ExpectedFile& want = profile.files[i];
         prog.currentFile = std::string(want.name);
-        const fs::path tmp = destDir / (".fukami-" + std::string(want.name) + ".part");
+        std::string flat(want.name);
+        std::replace(flat.begin(), flat.end(), '/', '_');
+        const fs::path tmp = destDir / (".aqua-" + flat + ".part");
         temps.add(tmp);
         Fd fd(openForWrite(tmp));
         if (!fd.valid())
@@ -608,7 +649,9 @@ Result extractSource(SectorSource& src, const Profile& profile, const std::files
 
     // Every file verified: publish them.
     for (size_t i = 0; i < profile.files.size(); ++i) {
-        fs::rename(temps.path(i), destDir / profile.files[i].name, ec);
+        const fs::path dest = destDir / fs::path(std::string(profile.files[i].name)).make_preferred();
+        fs::create_directories(dest.parent_path(), ec);
+        fs::rename(temps.path(i), dest, ec);
         if (ec)
             return {Status::writeFailed, "Could not finish writing " + std::string(profile.files[i].name) + "."};
         temps.committed(i);
@@ -833,20 +876,22 @@ Result guarded(F&& f)
 }
 }  // namespace
 
-uint64_t requiredBytes() { return detail::totalBytes(detail::rr5UsaProfile()); }
+uint64_t requiredBytes() { return detail::totalBytes(detail::aquaUsaProfile()); }
 
-Result probeRr5Usa(const std::filesystem::path& chd)
+size_t fileCount() { return detail::aquaUsaProfile().files.size(); }
+
+Result probeAquaUsa(const std::filesystem::path& chd)
 {
     return guarded([&]() -> Result {
         Result err{Status::ok, {}};
         auto src = detail::openImage(chd, err);
         if (!src)
             return err;
-        return detail::probeSource(*src, detail::rr5UsaProfile());
+        return detail::probeSource(*src, detail::aquaUsaProfile());
     });
 }
 
-Result extractRr5Usa(const std::filesystem::path& chd, const std::filesystem::path& destDir,
+Result extractAquaUsa(const std::filesystem::path& chd, const std::filesystem::path& destDir,
                      const std::function<bool(const Progress&)>& progress)
 {
     return guarded([&]() -> Result {
@@ -854,7 +899,7 @@ Result extractRr5Usa(const std::filesystem::path& chd, const std::filesystem::pa
         auto src = detail::openImage(chd, err);
         if (!src)
             return err;
-        return detail::extractSource(*src, detail::rr5UsaProfile(), destDir, progress);
+        return detail::extractSource(*src, detail::aquaUsaProfile(), destDir, progress);
     });
 }
 

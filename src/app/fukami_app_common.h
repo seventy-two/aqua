@@ -16,7 +16,7 @@ inline constexpr const char *kIni = "RRV_FUKAMI_INI";         // the settings fi
 inline constexpr const char *kSupport = "RRV_FUKAMI_SUPPORT"; // the user's data folder
 inline constexpr const char *kVerifiedMarker = ".fukami-disc-verified";
 
-// True when the unpacked disc folder holds the nine files its marker lists, with their sizes.
+// True when the unpacked disc folder holds every disc file its marker lists (DIR/NAME paths), with their sizes.
 bool discReady(const std::filesystem::path &disc);
 // Writes the marker for a freshly unpacked disc folder.
 void writeMarker(const std::filesystem::path &disc);

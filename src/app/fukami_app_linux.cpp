@@ -173,11 +173,11 @@ fs::path pickChd()
     std::string out;
     int status = -1;
     if (const fs::path zenity = findTool("zenity"); !zenity.empty())
-        status = runTool({zenity.string(), "--file-selection", "--title=Choose your Ridge Racer V (USA) disc image",
+        status = runTool({zenity.string(), "--file-selection", "--title=Choose your Aqua Aqua (USA) disc image",
                           "--file-filter=Disc images | *.chd *.CHD *.cue *.CUE *.bin *.BIN"},
                          &out);
     else if (const fs::path kdialog = findTool("kdialog"); !kdialog.empty())
-        status = runTool({kdialog.string(), "--title", "Choose your Ridge Racer V (USA) disc image", "--getopenfilename",
+        status = runTool({kdialog.string(), "--title", "Choose your Aqua Aqua (USA) disc image", "--getopenfilename",
                           envOr("HOME", "/"), "*.chd *.CHD *.cue *.CUE *.bin *.BIN"},
                          &out);
     if (status != 0)
@@ -205,7 +205,7 @@ fukami::disc::Result extractWithProgress(const fs::path &chd, const fs::path &di
     const auto previousPipe = std::signal(SIGPIPE, SIG_IGN);
     int lastPercent = -1;
     bool cancelled = false;
-    auto result = fukami::disc::extractRr5Usa(chd, disc, [&](const fukami::disc::Progress &p) {
+    auto result = fukami::disc::extractAquaUsa(chd, disc, [&](const fukami::disc::Progress &p) {
         const uint64_t total = p.bytesTotal ? p.bytesTotal : 1;
         const int percent = static_cast<int>(p.bytesDone * 100u / total);
         if (percent != lastPercent)
@@ -243,7 +243,7 @@ bool setUpDisc(const fs::path &support, const fs::path &disc, const std::vector<
         if (isChd(entry.path()))
             candidates.push_back(entry.path());
     const std::string intro =
-        "Fukami needs your own copy of Ridge Racer V (USA, SLUS-20002) as a CHD file, or a .cue/.bin pair. It unpacks the game files "
+        "Fukami needs your own copy of Aqua Aqua (USA, SLUS-20162) as a CHD file, or a .cue/.bin pair. It unpacks the game files "
         "once (about " +
         std::to_string((fukami::disc::requiredBytes() + 999999) / 1000000) + " MB) into " + support.string() +
         ". You can delete the disc image afterwards.";
@@ -270,7 +270,7 @@ bool setUpDisc(const fs::path &support, const fs::path &disc, const std::vector<
             }
         }
         std::fprintf(stderr, "[fukami] trying CHD %s\n", chd.c_str());
-        const auto probe = fukami::disc::probeRr5Usa(chd);
+        const auto probe = fukami::disc::probeAquaUsa(chd);
         if (probe.status != fukami::disc::Status::ok)
         {
             message("This disc image can't be used", chd.string() + ": " + probe.message, true);
@@ -373,6 +373,7 @@ void launchFromApp(const fs::path &exe, const fs::path &root, const std::vector<
     paths.boundWorkload = resources / "workload" / "bound-workload.txt";
     paths.memoryCard = mc;
     paths.session = session;
+    paths.textures = support / "textures";
     paths.libraries = root / "lib";
     paths.home = envOr("HOME", "/");
     paths.path = envOr("PATH", "/usr/local/bin:/usr/bin:/bin");
@@ -412,7 +413,7 @@ void launchFromApp(const fs::path &exe, const fs::path &root, const std::vector<
     envp.push_back(nullptr);
 
     std::string exePath = exe.string();
-    std::string elf = (disc / "SLUS_200.02").string();
+    std::string elf = (disc / "SLUS_201.62").string();
     char *argv[] = {exePath.data(), elf.data(), nullptr};
 
     if (logging)

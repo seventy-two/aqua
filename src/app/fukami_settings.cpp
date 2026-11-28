@@ -260,7 +260,7 @@ const std::vector<Spec> &schema()
         // [display]
         {"display", "ratio", "Widescreen", "Real widescreen: the game renders a wider view. 4:3 is the stock game.",
          Kind::choice, "16:9", {"4:3", "16:9", "16:10", "21:9"}},
-        {"display", "hud", "HUD", "How 2D (HUD, menus, text) shows on a wide picture.",
+        {"display", "hud", "HUD", "How 2D (HUD, menus, text) shows on a wide picture. stretch: stretched to the width.",
          Kind::choice, "race", {"stretch", "fixed", "race"}},
         {"display", "aspect", "Picture fit", "How the picture fits the window. Empty follows Widescreen.",
          Kind::choice, "", {"", "auto", "4:3", "16:9", "16:10", "21:9", "stretch"}, 0, 0, Apply::live},
@@ -331,6 +331,10 @@ const std::vector<Spec> &schema()
         {"rendering", "sprite_filter", "2D filtering",
          "Even: HUD, menus, text and logos keep even pixels at every resolution. PS2: one texture pixel per screen pixel.",
          Kind::choice, "even", {"even", "ps2"}},
+        // Aqua Aqua: HD replacements made from the user's own disc, in <data folder>/textures (README "HD textures").
+        {"rendering", "hd_textures", "HD textures",
+         "Use HD texture replacements from the textures folder in your data folder, if you have made them.",
+         Kind::boolean, "true"},
         // Off by default (owner, 2026-10-12): at the internal scales this is played at, the smaller copies only blur.
         {"rendering", "mipmap", "Mipmaps", "Emulate the PS2's mipmaps (on is what the hardware does).",
          Kind::boolean, "false"},
@@ -350,13 +354,15 @@ const std::vector<Spec> &schema()
         {"input", "rumble", "Rumble", "Controller vibration.",
          Kind::boolean, "true"},
         // [game]
-        {"game", "car_lod", "Car detail distance", "Keeps cars detailed farther away. 1 is the stock game.",
-         Kind::number, "4", {}, 1, 16},
+        // car_lod, draw_distance and car_depth_fix are Ridge Racer V's (Fukami): kept so old files still load,
+        // out of the menu, no effect on Aqua Aqua.
+        {"game", "car_lod", "Car detail distance", "Ridge Racer V only: no effect.",
+         Kind::number, "4", {}, 1, 16, Apply::restart, false},
         {"game", "draw_distance", "Scenery draw distance",
-         "Draws track scenery this many sections further ahead. 0 is the stock game; 2 is the sweet spot.",
-         Kind::integer, "0", {}, 0, 16},
+         "Ridge Racer V only: no effect.",
+         Kind::integer, "0", {}, 0, 16, Apply::restart, false},
         {"game", "fast_unpack", "Fast loading",
-         "Unpacks loaded game data instantly, so loading does not freeze the picture. Off is the stock game's timing.",
+         "No frame pacing while the game reads the disc, so loading screens pass quickly. Off loads at the PS2's speed.",
          Kind::boolean, "true"},
         {"game", "native_code", "Native hot code",
          "Runs the game's busiest code as native code: same result, less CPU. Off runs all of it as recompiled code.",
@@ -364,9 +370,8 @@ const std::vector<Spec> &schema()
         // Experimental (menu page "Experimental"): removes the hatch of T-DECK-3X-HATCH in a race, but part of the
         // hood of the car sliding into the selection screen turns black (docs/TESTING.md). Off by default.
         {"game", "car_depth_fix", "Car paint depth fix",
-         "Experimental. Draws a car's second paint layer and reflection a hair in front of the paint, for hatched "
-         "panels at odd resolutions. Known fault: dark patches on the car in the selection screen.",
-         Kind::boolean, "false", {}, 0, 0, Apply::restart, true, true},
+         "Ridge Racer V only: no effect.",
+         Kind::boolean, "false", {}, 0, 0, Apply::restart, false}, 0, 0, Apply::restart, true, true},
         // Logs: off by default. Off, the launcher creates no session folder and writes no file (logs, pad record,
         // start clocks, the card copy); the game's stdout/stderr go nowhere. Takes effect on restart.
         {"game", "logging", "Write logs",
@@ -618,6 +623,7 @@ LaunchConfig LaunchConfig::fromIni(const IniDocument &doc, const bool developerO
     c.fastUnpack = boolValue(get("game", "fast_unpack"));
     c.nativeCode = boolValue(get("game", "native_code"));
     c.carDepthFix = boolValue(get("game", "car_depth_fix"));
+    c.hdTextures = boolValue(get("rendering", "hd_textures"));
     c.logging = boolValue(get("game", "logging"));
     c.unpaced = boolValue(get("timing", "unpaced"));
     c.inlineExecution = boolValue(get("timing", "inline"));
@@ -715,31 +721,51 @@ std::vector<std::string> environment(const LaunchConfig &c, const LaunchPaths &p
         env.push_back("RRV_PAD_ANALOG=0");
     if (!c.rumble)
         env.push_back("RRV_PAD_RUMBLE=0");
-    if (c.carLod != "1")
-        env.push_back("RRV_RR5_CAR_LOD=" + c.carLod);
-    if (c.drawDistance > 0)
-        env.push_back("RRV_RR5_DRAW_DISTANCE=" + std::to_string(c.drawDistance));
+    // Aqua Aqua (src/product, play_windows.bat): fast loads, the boot path the game reads its files by, and no
+    // PATH3-before-VIF1 hold (a Ridge Racer V timing rule that left the helper character's hat and body black).
     if (c.fastUnpack)
-        env.push_back("RRV_RR5_FAST_UNPACK=1");
+        env.push_back("WETRIX_FAST_LOADS=1");
     if (c.nativeCode)
         env.push_back("RRV_RR5_NATIVE_HOT=1");
-    if (c.carDepthFix)
-        env.push_back("RRV_RR5_CAR_ZTIE=16"); // Z units between the layers (src/product/patches.cpp)
+    env.push_back("RRV_GIF_PATH_LATENCY=0");
+    env.push_back("RRV_BOOT_ARGV0=cdrom0:\\SLUS_201.62;1");
     std::string aspect = c.aspect;
-    if (!c.ratio.empty() && c.ratio != "4:3")
-        env.push_back("RRV_RR5_WIDESCREEN=" + c.ratio);
     if (!c.ratio.empty() && aspect.empty())
         aspect = c.ratio;
-    if (!c.ratio.empty() && c.ratio != "4:3" && c.hud != "stretch")
+    if (!c.ratio.empty() && c.ratio != "4:3")
     {
-        const double rw = std::stod(c.ratio.substr(0, c.ratio.find(':')));
-        const double rh = std::stod(c.ratio.substr(c.ratio.find(':') + 1));
-        char scale[64];
-        // zsh printed $(( float )) with %.17g; the fixture was recorded from that.
-        std::snprintf(scale, sizeof scale, "%.17g", (4.0 / 3.0) / (rw * 1.0 / rh));
-        env.push_back(std::string("RRV_PCSX2_GS_HUD_SCALE=") + scale);
-        if (c.hud == "race")
-            env.push_back("RRV_PCSX2_GS_HUD_MODE=race");
+        // Hor+ widescreen: the 3D shows more at the sides. With hud other than stretch, the HUD keeps its shape,
+        // pinned to the screen edges in play, and menus stay centred (the boxes are Aqua Aqua's screen layout).
+        env.push_back("WETRIX_WIDESCREEN=" + c.ratio);
+        if (c.hud != "stretch")
+        {
+            const double rw = std::stod(c.ratio.substr(0, c.ratio.find(':')));
+            const double rh = std::stod(c.ratio.substr(c.ratio.find(':') + 1));
+            char scale[64];
+            std::snprintf(scale, sizeof scale, "%.7g", (4.0 / 3.0) / (rw * 1.0 / rh));
+            env.push_back(std::string("RRV_PCSX2_GS_HUD_SCALE=") + scale);
+            for (const char *entry : {"RRV_PCSX2_GS_HUD_PATH1=1", "RRV_PCSX2_GS_HUD_ZMIN=0xFFFF",
+                                      "RRV_PCSX2_GS_HUD_ZMAX=0xFFFF", "RRV_PCSX2_GS_HUD_GAP=2,2",
+                                      "RRV_PCSX2_GS_HUD_LINK_OVERLAP=0.5", "RRV_PCSX2_GS_HUD_WIDE_PICTURES=1",
+                                      "RRV_PCSX2_GS_HUD_STICKY=1", "RRV_PCSX2_GS_HUD_PLAY=1",
+                                      "RRV_PCSX2_GS_HUD_MENU_CENTRE=1", "RRV_PCSX2_GS_HUD_PICTURE_Z=0",
+                                      "RRV_PCSX2_GS_HUD_CENTRE_BOX=-135,135,72,125",
+                                      "RRV_PCSX2_GS_HUD_PIVOT_BOX=240,330,-40,100,287"})
+                env.push_back(entry);
+        }
+    }
+    // HD textures made from the user's own disc (wetrix-scripts/upscale_textures.py, detail_textures.py), in the
+    // data folder's textures/SLUS-20162/replacements. Only they are filtered bilinearly.
+    if (c.hdTextures && !paths.textures.empty())
+    {
+        std::error_code ec;
+        if (std::filesystem::is_directory(paths.textures / "SLUS-20162" / "replacements", ec))
+        {
+            env.push_back("RRV_PCSX2_GS_TEXTURES_DIR=" + pathText(paths.textures));
+            env.push_back("RRV_PCSX2_GS_TEXTURE_SERIAL=SLUS-20162");
+            env.push_back("RRV_PCSX2_GS_LOAD_TEXTURES=1");
+            env.push_back("RRV_PCSX2_GS_LINEAR_REPLACEMENTS=1");
+        }
     }
     if (!aspect.empty())
         env.push_back("RRV_PCSX2_GS_ASPECT=" + aspect);

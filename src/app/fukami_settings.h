@@ -121,7 +121,8 @@ struct LaunchConfig
     std::string carLod = "4";
     int drawDistance = 0;
     bool fastUnpack = true, nativeCode = true;
-    bool carDepthFix = false; // [game] car_depth_fix: RRV_RR5_CAR_ZTIE
+    bool carDepthFix = false; // [game] car_depth_fix: Ridge Racer V only, no effect here
+    bool hdTextures = true;   // [rendering] hd_textures: HD replacements from the data folder's textures/, if any
     bool logging = false; // [game] logging: the app launchers write a session folder only when true
     // [timing]
     bool unpaced = false, inlineExecution = false, headless = false;
@@ -180,6 +181,7 @@ struct LaunchPaths
     std::filesystem::path session;       // this session's folder; empty: none (no pad record, no start clocks)
     std::filesystem::path libraries;     // DYLD_LIBRARY_PATH
     std::filesystem::path menuIni;       // RRV_FUKAMI_INI (the in-game menu's file); empty: none
+    std::filesystem::path textures;      // HD textures: <data folder>/textures; empty: none
     bool recordPad = true;               // false for a replay: recorded input, no pad log
     std::string home;
     std::string path;
@@ -243,7 +245,8 @@ template <class Getter> LaunchConfig LaunchConfig::fromEnvironment(Getter get)
     c.rumble = text("RRV_PAD_RUMBLE") != "0";
     c.carLod = set("RRV_RR5_CAR_LOD") ? text("RRV_RR5_CAR_LOD") : "1";
     c.drawDistance = set("RRV_RR5_DRAW_DISTANCE") ? std::atoi(text("RRV_RR5_DRAW_DISTANCE").c_str()) : 0;
-    c.fastUnpack = text("RRV_RR5_FAST_UNPACK") == "1";
+    c.fastUnpack = text("WETRIX_FAST_LOADS") == "1";
+    c.hdTextures = set("RRV_PCSX2_GS_LOAD_TEXTURES");
     c.nativeCode = text("RRV_RR5_NATIVE_HOT") == "1";
     c.carDepthFix = set("RRV_RR5_CAR_ZTIE") && text("RRV_RR5_CAR_ZTIE") != "0";
     c.ratio = set("RRV_RR5_WIDESCREEN") ? text("RRV_RR5_WIDESCREEN") : "4:3";

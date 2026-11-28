@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2002-2026 PCSX2 Dev Team (sector layout adapted from PCSX2 2.8.2
 //   pcsx2/CDVD/ChdFileReader.cpp, ChdFileReader::Open2/ParseTOC/ReadChunk); 2026 RRV-Recomp
 // SPDX-License-Identifier: GPL-3.0+
-// Ridge Racer V (USA, SLUS-20002) disc extraction from a user-supplied CHD.
+// Aqua Aqua (USA, SLUS-20162) disc extraction from a user-supplied disc image.
 //
-// Reads the ISO9660 root directory of the user's own dump and writes the nine
-// files the runtime needs into a directory of the caller's choosing. Nothing
+// Reads the ISO9660 directory tree of the user's own dump and writes the disc's
+// 44 files (with their folders) into a directory of the caller's choosing. Nothing
 // game-derived is embedded here: only file names, sizes and SHA-256 fingerprints.
 //
 // CHD access uses libchdr (BSD-3-Clause) built from the pinned PCSX2 2.8.2 tree;
@@ -34,7 +34,7 @@ enum class Status {
     cannotOpen,   // the file cannot be opened for reading
     notChd,       // opened, but not a CHD
     notIso9660,   // a CHD, but not a CD/DVD image with an ISO9660 filesystem
-    wrongDisc,    // a disc, but not Ridge Racer V (USA)
+    wrongDisc,    // a disc, but not Aqua Aqua (USA)
     damaged,      // read error, or contents do not match the expected fingerprints
     noSpace,
     writeFailed,
@@ -48,16 +48,17 @@ struct Result {
 
 // Checks the disc image (a CHD, or a .cue/.bin pair), extracts the expected files from the ISO9660 root directory into
 // destDir (created if missing) via temp files + atomic rename, verifies every file's
-// SHA-256 against the expected list, and returns ok only if all nine match.
+// SHA-256 against the expected list, and returns ok only if all of them match.
 // progress may be null; returning false from it cancels (partial temp files removed).
-Result extractRr5Usa(const std::filesystem::path& chd, const std::filesystem::path& destDir,
+Result extractAquaUsa(const std::filesystem::path& chd, const std::filesystem::path& destDir,
                      const std::function<bool(const Progress&)>& progress);
 
 // Fast check (no extraction): is this CHD the right disc? Reads the ISO9660 root
-// directory and SYSTEM.CNF (must name cdrom0:\SLUS_200.02;1) and the file sizes.
-Result probeRr5Usa(const std::filesystem::path& chd);
+// directory and SYSTEM.CNF (must name cdrom0:\SLUS_201.62;1) and the file sizes.
+Result probeAquaUsa(const std::filesystem::path& chd);
 
-uint64_t requiredBytes();  // total size of the nine files
+uint64_t requiredBytes();  // total size of the disc's files
+size_t fileCount();        // how many files the disc has (44)
 
 // Building blocks, exposed so the unit tests can run on synthetic images.
 namespace detail {
@@ -65,7 +66,7 @@ namespace detail {
 constexpr uint32_t kSectorSize = 2048;
 
 struct ExpectedFile {
-    std::string_view name;    // canonical name as on disc, without ";1"
+    std::string_view name;    // path as on disc (DIR/NAME), without ";1"
     uint64_t size;
     std::string_view sha256;  // lowercase hex
 };
@@ -75,7 +76,7 @@ struct Profile {
     std::string_view boot;  // text SYSTEM.CNF must name, e.g. cdrom0:\SLUS_200.02;1
 };
 
-const Profile& rr5UsaProfile();
+const Profile& aquaUsaProfile();
 
 // 2048-byte user-data sectors, addressed by LBA.
 class SectorSource {
@@ -99,7 +100,10 @@ bool namesMatch(std::string_view isoName, std::string_view expected);
 // Returns ok, notIso9660 (no PVD / bad root record) or damaged (unreadable/corrupt).
 Result parseRootDirectory(SectorSource& src, std::vector<IsoEntry>& out);
 
-// Root directory + expected names/sizes + SYSTEM.CNF boot line. No writes.
+// The whole tree: the root directory's entries, then every subdirectory's as DIR/NAME.
+Result parseTree(SectorSource& src, std::vector<IsoEntry>& out);
+
+// Directory tree + expected names/sizes + SYSTEM.CNF boot line. No writes.
 Result probeSource(SectorSource& src, const Profile& profile, std::vector<IsoEntry>* matched = nullptr);
 
 Result extractSource(SectorSource& src, const Profile& profile, const std::filesystem::path& destDir,

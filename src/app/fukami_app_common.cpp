@@ -2,6 +2,7 @@
 // the same on every platform.
 #include "fukami_app_common.h"
 #include "fukami_app.h"
+#include "disc_extract.h"
 
 #include <cctype>
 #include <cstdint>
@@ -30,16 +31,16 @@ bool discReady(const fs::path &disc)
             return false;
         ++files;
     }
-    return files == 9;
+    return files > 0 && static_cast<size_t>(files) == fukami::disc::fileCount();
 }
 
 void writeMarker(const fs::path &disc)
 {
     std::ofstream marker(disc / kVerifiedMarker, std::ios::trunc);
-    for (const auto &entry : fs::directory_iterator(disc))
+    for (const auto &entry : fs::recursive_directory_iterator(disc))
         if (entry.is_regular_file() && entry.path().filename() != kVerifiedMarker &&
             entry.path().filename().string().front() != '.')
-            marker << entry.path().filename().string() << ' ' << entry.file_size() << '\n';
+            marker << entry.path().lexically_relative(disc).generic_string() << ' ' << entry.file_size() << '\n';
 }
 
 bool isChd(const fs::path &path)

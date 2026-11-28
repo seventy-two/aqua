@@ -183,7 +183,7 @@ fs::path pickChd()
     dialog->SetOptions(options | FOS_FILEMUSTEXIST | FOS_FORCEFILESYSTEM);
     dialog->SetFileTypes(1, types);
     dialog->SetDefaultExtension(L"chd");
-    dialog->SetTitle(L"Choose your Ridge Racer V (USA) disc image");
+    dialog->SetTitle(L"Choose your Aqua Aqua (USA) disc image");
     IShellItem *item = nullptr;
     if (SUCCEEDED(dialog->Show(nullptr)) && SUCCEEDED(dialog->GetResult(&item)) && item)
     {
@@ -218,7 +218,7 @@ fukami::disc::Result extractWithProgress(const fs::path &chd, const fs::path &di
         }
     }
     uint64_t lastStep = UINT64_MAX;
-    auto result = fukami::disc::extractRr5Usa(chd, disc, [&](const fukami::disc::Progress &p) {
+    auto result = fukami::disc::extractAquaUsa(chd, disc, [&](const fukami::disc::Progress &p) {
         if (!dialog)
             return true;
         const uint64_t total = p.bytesTotal ? p.bytesTotal : 1;
@@ -248,7 +248,7 @@ bool setUpDisc(const fs::path &support, const fs::path &disc, const std::vector<
         if (isChd(entry.path()))
             candidates.push_back(entry.path());
     const std::string intro =
-        "Fukami needs your own copy of Ridge Racer V (USA, SLUS-20002) as a CHD file, or a .cue/.bin pair.\n\nIt "
+        "Fukami needs your own copy of Aqua Aqua (USA, SLUS-20162) as a CHD file, or a .cue/.bin pair.\n\nIt "
         "unpacks the game files "
         "once (about " +
         std::to_string((fukami::disc::requiredBytes() + 999999) / 1000000) + " MB) into " + text(support) +
@@ -267,7 +267,7 @@ bool setUpDisc(const fs::path &support, const fs::path &disc, const std::vector<
                 continue; // the picker was cancelled: back to the welcome box, whose Cancel quits
         }
         std::fprintf(stderr, "[fukami] trying disc image %s\n", text(chd).c_str());
-        const auto probe = fukami::disc::probeRr5Usa(chd);
+        const auto probe = fukami::disc::probeAquaUsa(chd);
         if (probe.status != fukami::disc::Status::ok)
         {
             error("This disc image can't be used", text(chd) + ":\n" + probe.message);
@@ -389,6 +389,7 @@ std::vector<std::string> gameEnvironment(const fukami::settings::IniDocument &do
     paths.boundWorkload = root / L"share" / L"workload" / L"bound-workload.txt";
     paths.memoryCard = support / L"mc";
     paths.session = session;
+    paths.textures = support / L"textures";
     paths.home = narrow(environmentValue(L"USERPROFILE"));
     paths.path = narrow(environmentValue(L"PATH"));
     std::error_code ec;
@@ -524,7 +525,7 @@ std::optional<DWORD> runGame(const fs::path &exe, const fs::path &elf, const std
         const std::vector<std::string> env = gameEnvironment(*doc, root, support, ini, session);
         if (logging)
             std::fprintf(stderr, "[fukami] starting the game; logs in %s\n", text(session).c_str());
-        const auto status = runGame(exe, disc / L"SLUS_200.02", env, session);
+        const auto status = runGame(exe, disc / L"SLUS_201.62", env, session);
         if (!status)
             quit(1);
         if (*status == kRestartExit)

@@ -147,7 +147,7 @@ fukami::disc::Result extractWithProgress(const fs::path &chd, const fs::path &di
         std::atomic<bool> finished{false};
         fukami::disc::Result result{fukami::disc::Status::cancelled, "Cancelled."};
         std::thread worker([&] {
-            result = fukami::disc::extractRr5Usa(chd, disc, [&](const fukami::disc::Progress &p) {
+            result = fukami::disc::extractAquaUsa(chd, disc, [&](const fukami::disc::Progress &p) {
                 done = p.bytesDone;
                 total = p.bytesTotal ? p.bytesTotal : 1;
                 return !target.cancelled;
@@ -178,7 +178,7 @@ bool setUpDisc(const fs::path &disc)
     {
         const int choice = alert(
             "Welcome to Fukami",
-            "Fukami needs your own copy of Ridge Racer V (USA, SLUS-20002) as a CHD file, or a .cue/.bin pair.\n\n"
+            "Fukami needs your own copy of Aqua Aqua (USA, SLUS-20162) as a CHD file, or a .cue/.bin pair.\n\n"
             "It unpacks the game files once (about " +
                 std::to_string((fukami::disc::requiredBytes() + 999999) / 1000000) +
                 " MB) into your Application Support folder. You can delete the disc image afterwards.",
@@ -188,7 +188,7 @@ bool setUpDisc(const fs::path &disc)
         fs::path chd;
         @autoreleasepool {
             NSOpenPanel *open = [NSOpenPanel openPanel];
-            open.title = @"Choose your Ridge Racer V (USA) disc image (CHD, CUE or BIN)";
+            open.title = @"Choose your Aqua Aqua (USA) disc image (CHD, CUE or BIN)";
             open.canChooseFiles = YES;
             open.canChooseDirectories = NO;
             open.allowsMultipleSelection = NO;
@@ -202,7 +202,7 @@ bool setUpDisc(const fs::path &disc)
                 continue;
             chd = open.URLs.firstObject.fileSystemRepresentation;
         }
-        const auto probe = fukami::disc::probeRr5Usa(chd);
+        const auto probe = fukami::disc::probeAquaUsa(chd);
         if (probe.status != fukami::disc::Status::ok)
         {
             alert("This disc image can't be used", probe.message, {"OK"}, NSAlertStyleWarning);
@@ -302,6 +302,7 @@ void launchFromBundle(const fs::path &exe, const fs::path &contents)
     paths.boundWorkload = resources / "workload" / "bound-workload.txt";
     paths.memoryCard = mc;
     paths.session = session;
+    paths.textures = support / "textures";
     paths.libraries = contents / "Frameworks";
     paths.home = envOr("HOME", "/");
     paths.path = envOr("PATH", "/usr/bin:/bin:/usr/sbin:/sbin");
@@ -320,7 +321,7 @@ void launchFromBundle(const fs::path &exe, const fs::path &contents)
     envp.push_back(nullptr);
 
     std::string exePath = exe.string();
-    std::string elf = (disc / "SLUS_200.02").string();
+    std::string elf = (disc / "SLUS_201.62").string();
     char *argv[] = {exePath.data(), elf.data(), nullptr};
 
     // The runtime's diagnostic output goes to the session logs, as with ./run.sh.
