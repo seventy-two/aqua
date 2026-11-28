@@ -1,4 +1,4 @@
-# First-launch disc extraction for the Fukami app (src/app/disc_extract.*).
+# First-launch disc extraction for the AquaAqua app (src/app/disc_extract.*).
 #
 # Provenance: libchdr is built here as a static library straight from the pinned
 # PCSX2 2.8.2 tree (build-deps/pcsx2-2.8.2/3rdparty/libchdr, BSD-3-Clause, Copyright

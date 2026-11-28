@@ -1,7 +1,7 @@
-// disc-extract: CLI around fukami::disc, for testing the first-launch extraction path.
+// disc-extract: CLI around aqua::disc, for testing the first-launch extraction path.
 //   disc-extract probe <disc.chd>
 //   disc-extract extract <disc.chd> <destDir>
-// Exit code is the fukami::disc::Status value (0 = ok).
+// Exit code is the aqua::disc::Status value (0 = ok).
 #include "disc_extract.h"
 
 #include <chrono>
@@ -9,9 +9,9 @@
 #include <cstring>
 
 namespace {
-const char* statusName(fukami::disc::Status s)
+const char* statusName(aqua::disc::Status s)
 {
-    using S = fukami::disc::Status;
+    using S = aqua::disc::Status;
     switch (s) {
     case S::ok: return "ok";
     case S::cannotOpen: return "cannotOpen";
@@ -26,7 +26,7 @@ const char* statusName(fukami::disc::Status s)
     return "?";
 }
 
-int report(const fukami::disc::Result& r)
+int report(const aqua::disc::Result& r)
 {
     std::printf("%s: %s\n", statusName(r.status), r.message.c_str());
     return int(r.status);
@@ -36,11 +36,11 @@ int report(const fukami::disc::Result& r)
 int main(int argc, char** argv)
 {
     if (argc == 3 && !std::strcmp(argv[1], "probe"))
-        return report(fukami::disc::probeRr5Usa(argv[2]));
+        return report(aqua::disc::probeRr5Usa(argv[2]));
     if (argc == 4 && !std::strcmp(argv[1], "extract")) {
         const auto t0 = std::chrono::steady_clock::now();
         std::string last;
-        const auto r = fukami::disc::extractRr5Usa(argv[2], argv[3], [&](const fukami::disc::Progress& p) {
+        const auto r = aqua::disc::extractRr5Usa(argv[2], argv[3], [&](const aqua::disc::Progress& p) {
             if (p.currentFile != last) {
                 last = p.currentFile;
                 std::printf("\n%s ", last.c_str());
@@ -49,7 +49,7 @@ int main(int argc, char** argv)
             std::fflush(stdout);
             return true;
         });
-        std::printf("\nrequired %llu bytes, took %.1f s\n", (unsigned long long)fukami::disc::requiredBytes(),
+        std::printf("\nrequired %llu bytes, took %.1f s\n", (unsigned long long)aqua::disc::requiredBytes(),
                     std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
         return report(r);
     }

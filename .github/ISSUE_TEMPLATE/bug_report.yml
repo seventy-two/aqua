@@ -6,11 +6,11 @@ body:
     attributes:
       value: |
         **Do not attach or link game files** (disc images, ELF/IRX, extracted assets, captures). Issues that do are removed.
-        Logs from Fukami's `sessions/` folder are fine.
+        Logs from AquaAqua's `sessions/` folder are fine.
   - type: input
     id: version
     attributes:
-      label: Fukami version
+      label: Aqua Aqua version
       description: As in the release name or the app's About box.
     validations: {required: true}
   - type: dropdown

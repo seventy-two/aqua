@@ -123,12 +123,12 @@
       "kind": "python"
     },
     {
-      "name": "rrv-fukami-settings",
-      "target": "rrv-fukami-settings-tests"
+      "name": "rrv-aqua-settings",
+      "target": "rrv-aqua-settings-tests"
     },
     {
-      "name": "rrv-fukami-menu",
-      "target": "rrv-fukami-menu-tests"
+      "name": "rrv-aqua-menu",
+      "target": "rrv-aqua-menu-tests"
     },
     {
       "name": "rrv-cursor-idle",

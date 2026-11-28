@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Export the public Fukami tree from this private repository.
+"""Export the public AquaAqua tree from this private repository.
 
 The private repository (rrv-recomp) stays the source of truth. The public repository is a curated
 export of one *committed* revision: a top-level allowlist, per-directory exclusions, the `public/`
 overlay (README, docs, CI, licences), a few text transforms, and then safety gates that fail the export
 if anything game-derived or personal slipped through. It never pushes anywhere.
 
-    python3 scripts/export_public.py --out ~/Downloads/Fukami              # export only
-    python3 scripts/export_public.py --out ~/Downloads/Fukami --commit     # export and commit locally
+    python3 scripts/export_public.py --out ~/Downloads/AquaAqua              # export only
+    python3 scripts/export_public.py --out ~/Downloads/AquaAqua --commit     # export and commit locally
     python3 scripts/export_public.py --check-tree DIR                      # run the gates on any tree
 
 Rules this script enforces (AGENTS.md "Hard constraints"):
@@ -142,7 +142,7 @@ LARGE_FILE_ALLOW = {
 }
 
 # PNG/JPEG are allowed only here (README screenshots); never as game assets elsewhere.
-IMAGE_ALLOWED_DIRS = ("docs/img/", "public/img/", "tools/fukami-app/fukami.png")
+IMAGE_ALLOWED_DIRS = ("docs/img/", "public/img/", "tools/aqua-app/aqua.png")
 
 
 # Ignored directories of a public checkout that a re-export must never delete.
@@ -203,7 +203,7 @@ def copy_selected(src: Path, out: Path) -> int:
     return count
 
 
-# Hash-only reference manifests: what scripts/fukami_generate.py must reproduce from the user's ELF.
+# Hash-only reference manifests: what scripts/aqua_generate.py must reproduce from the user's ELF.
 # (path inside generated/rr5 of the private revision -> name in the export's config/rr5)
 REFERENCE_MANIFESTS = {
     "source-manifest.json": "source-manifest.json",
@@ -345,8 +345,8 @@ def commit_export(out: Path, message: str, author: tuple[str, str]) -> str:
     # Local safety net: this repository must not be pushed until the owner says so.
     hook = out / ".git/hooks/pre-push"
     hook.parent.mkdir(parents=True, exist_ok=True)
-    hook.write_text("#!/bin/sh\n[ \"$FUKAMI_ALLOW_PUSH\" = 1 ] && exit 0\n"
-                    "echo 'pre-push: blocked. The public Fukami repository is not authorised for push yet.' >&2\nexit 1\n")
+    hook.write_text("#!/bin/sh\n[ \"$AQUA_ALLOW_PUSH\" = 1 ] && exit 0\n"
+                    "echo 'pre-push: blocked. The public AquaAqua repository is not authorised for push yet.' >&2\nexit 1\n")
     hook.chmod(0o755)
     if g("remote").strip():
         print("note: the export repository has a remote configured:", g("remote", "-v").strip(), file=sys.stderr)
@@ -364,7 +364,7 @@ def main() -> int:
     ap.add_argument("--commit", action="store_true", help="commit the export locally (no remote, no push)")
     ap.add_argument("--orphan", action="store_true",
                     help="with --commit: drop the checkout's old git history first, so the export is ONE parentless commit")
-    ap.add_argument("--message", help="commit message (default: 'Fukami <VERSION>' from the VERSION file)")
+    ap.add_argument("--message", help="commit message (default: 'AquaAqua <VERSION>' from the VERSION file)")
     ap.add_argument("--author", help="'Name <email>' for the commit (default: this repository's git identity)")
     ap.add_argument("--check-tree", type=Path, help="only run the safety gates on this directory")
     args = ap.parse_args()
@@ -385,7 +385,7 @@ def main() -> int:
     if git("status", "--porcelain", "--untracked-files=no").strip() and args.rev == "HEAD":
         print("warning: tracked changes in the working tree are NOT exported (only the committed revision is).", file=sys.stderr)
 
-    with tempfile.TemporaryDirectory(prefix="fukami-export-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="aqua-export-") as tmp:
         stage = Path(tmp) / "src"
         extract_revision(rev, stage)
         staged = Path(tmp) / "out"
@@ -418,7 +418,7 @@ def main() -> int:
             shutil.rmtree(out / ".git")
         version = (out / "VERSION").read_text().strip() if (out / "VERSION").exists() else "dev"
         author = (args.author and tuple(re.match(r"(.*?)\s*<(.*)>", args.author).groups())) or local_git_identity()
-        message = args.message or f"Fukami {version}\n\nExport of private revision {rev[:10]}."
+        message = args.message or f"AquaAqua {version}\n\nExport of private revision {rev[:10]}."
         print("local commit:", commit_export(out, message, author), "(not pushed)")
     return 0
 

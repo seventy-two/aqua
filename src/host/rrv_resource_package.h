@@ -53,7 +53,7 @@ private:
 
 class Package {
 public:
-    // Uses the native process-image API, then accepts only B/bin/<image> (Windows: also Fukami.exe beside resources/).
+    // Uses the native process-image API, then accepts only B/bin/<image> (Windows: also AquaAqua.exe beside resources/).
     // The returned object keeps its shared lease through its destructor.
     static Package Open(const Binding& binding);
     ~Package();

@@ -1,6 +1,6 @@
-// Fukami settings module: ini round trip, validation, the typed LaunchConfig, the [env] policy, flag overrides and the
+// AquaAqua settings module: ini round trip, validation, the typed LaunchConfig, the [env] policy, flag overrides and the
 // launch environment. The full old-launcher parity matrix is tests/test_launch_env_golden.py.
-#include "fukami_settings.h"
+#include "aqua_settings.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -22,7 +22,7 @@
 #endif
 
 namespace fs = std::filesystem;
-using namespace fukami::settings;
+using namespace aqua::settings;
 
 namespace {
 
@@ -64,7 +64,7 @@ void testRoundTrip()
     IniDocument noNewline = IniDocument::parse("[timing]\ninline = true");
     expect(noNewline.text() == "[timing]\ninline = true", "missing final newline preserved");
 
-    const fs::path temp = fs::temp_directory_path() / ("fukami-settings-" + std::to_string(getpid()) + ".ini");
+    const fs::path temp = fs::temp_directory_path() / ("aqua-settings-" + std::to_string(getpid()) + ".ini");
     expect(doc.save(temp), "save");
     const auto loaded = IniDocument::load(temp);
     expect(loaded && loaded->text() == doc.text(), "save/load round trip");
@@ -141,7 +141,7 @@ void testLaunchConfig()
     // Since 2026-10-13 (owner) the HUD default is race: the two HUD lines after the widescreen one (recorded too).
     const std::vector<std::string> oldDefaults = {
 #if defined(_WIN32)
-        // Windows: no HOME, TMPDIR or DYLD_LIBRARY_PATH (see environment() in fukami_settings.cpp).
+        // Windows: no HOME, TMPDIR or DYLD_LIBRARY_PATH (see environment() in aqua_settings.cpp).
         "USERPROFILE=/home/test", "PATH=/usr/bin:/bin", "TEMP=/tmp/rrv-test", "TMP=/tmp/rrv-test",
 #else
         "HOME=/home/test", "PATH=/usr/bin:/bin", "TMPDIR=/tmp/rrv-test", "DYLD_LIBRARY_PATH=/R/runtime/x/lib",
@@ -369,13 +369,13 @@ void testEnvPolicy()
 
 } // namespace
 
-// The upgrade case (Steam Deck, 2026-10-02): a fukami.ini written by an app version that had no `split_gs` and no
+// The upgrade case (Steam Deck, 2026-10-02): a aqua.ini written by an app version that had no `split_gs` and no
 // `pacer_spin`, and the Linux package's default ini that sets them. The missing keys take the package values, the
 // keys the file has keep theirs, and the user's document is not changed.
 void testPackageDefaults()
 {
     const std::string oldUser =
-        "# Fukami settings (0.3.5)\n[display]\nratio = 16:9\nfullscreen = true\n\n[rendering]\nscale = 4\n\n"
+        "# AquaAqua settings (0.3.5)\n[display]\nratio = 16:9\nfullscreen = true\n\n[rendering]\nscale = 4\n\n"
         "[timing]\nunpaced = false\ninline = false\nheadless = false\n\n[env]\n";
     const std::string packaged =
         "[display]\nratio = 4:3\nfullscreen = false\n\n[rendering]\nscale = 2\n\n"
@@ -432,9 +432,9 @@ void testPackageDefaults()
     expect(LaunchConfig::fromIni(withDefaults(commented, defaults)).splitGs, "a commented-out key is absent");
 
     // The developer tool: --defaults FILE, and the app's own default when none is given.
-    const fs::path dir = fs::temp_directory_path() / ("fukami-defaults-" + std::to_string(getpid()));
+    const fs::path dir = fs::temp_directory_path() / ("aqua-defaults-" + std::to_string(getpid()));
     fs::create_directories(dir);
-    const fs::path userPath = dir / "fukami.ini", defaultsPath = dir / "fukami-default.ini", outPath = dir / "out.txt";
+    const fs::path userPath = dir / "aqua.ini", defaultsPath = dir / "aqua-default.ini", outPath = dir / "out.txt";
     std::ofstream(userPath) << oldUser;
     std::ofstream(defaultsPath) << packaged;
     const auto tool = [&](std::vector<std::string> args, const fs::path &appDefaults) {
@@ -504,6 +504,6 @@ int main()
         std::cerr << failures << " failure(s)\n";
         return 1;
     }
-    std::cout << "fukami settings: all tests passed\n";
+    std::cout << "aqua settings: all tests passed\n";
     return 0;
 }

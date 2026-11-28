@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Generate the game code Fukami compiles from your own SLUS_200.02 (Ridge Racer V, USA).
+"""Generate the game code AquaAqua compiles from your own SLUS_200.02 (Ridge Racer V, USA).
 
 The public repository holds no game code: the recompiler in third_party/ps2recomp turns *your* ELF
 into C++, and the VU and hot-function generators add their inputs from the same ELF. The result goes
 to the ignored directory generated/rr5/ and is checked byte for byte against the reference hashes in
 config/rr5/ (the hashes are not the work; a different ELF or a different generator version fails).
 
-    python3 scripts/fukami_generate.py [--elf PATH] [--work DIR] [--force]
+    python3 scripts/aqua_generate.py [--elf PATH] [--work DIR] [--force]
 
---elf defaults to the SLUS_200.02 that Fukami.app unpacked from your CHD (Application Support), then
+--elf defaults to the SLUS_200.02 that AquaAqua.app unpacked from your CHD (Application Support), then
 to local/rrv_boot.elf. Needs cmake, a C++20 compiler and network access for the recompiler's pinned
 source dependencies (they are fetched by CMake). It takes several minutes (recompiler build plus a
-1,869-file generation) and writes only under generated/rr5/ and --work (default build/fukami-generate).
-Afterwards: scripts/build_fukami_runtime.sh (see BUILDING.md).
+1,869-file generation) and writes only under generated/rr5/ and --work (default build/aqua-generate).
+Afterwards: scripts/build_aqua_runtime.sh (see BUILDING.md).
 
 In the private repository generated/rr5 is tracked; there the command only verifies it.
 """
@@ -53,11 +53,11 @@ def sha256(path: Path) -> str:
 
 
 def say(msg: str) -> None:
-    print(f"[fukami-generate] {msg}", flush=True)
+    print(f"[aqua-generate] {msg}", flush=True)
 
 
 def die(msg: str) -> "NoReturn":  # type: ignore[name-defined]
-    print(f"fukami_generate: {msg}", file=sys.stderr)
+    print(f"aqua_generate: {msg}", file=sys.stderr)
     raise SystemExit(1)
 
 
@@ -78,15 +78,15 @@ def reference(name: str) -> Path:
 
 def find_elf(explicit: Path | None) -> Path:
     candidates = [explicit] if explicit else [
-        Path.home() / "Library/Application Support/Fukami/disc/SLUS_200.02",
-        Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "Fukami/disc/SLUS_200.02",
+        Path.home() / "Library/Application Support/AquaAqua/disc/SLUS_200.02",
+        Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "AquaAqua/disc/SLUS_200.02",
         ROOT / "local/rrv_boot.elf",
     ]
     for c in candidates:
         if c and c.is_file():
             return c.resolve()
     die("no SLUS_200.02 found: pass --elf PATH (the unpacked file from your Ridge Racer V USA disc; "
-        "Fukami.app unpacks it to Application Support on first launch)")
+        "AquaAqua.app unpacks it to Application Support on first launch)")
 
 
 def verify(elf: Path | None = None) -> dict:
@@ -132,7 +132,7 @@ def derive_legacy_stubs(generated_header: Path, destination: Path) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--elf", type=Path, help="your SLUS_200.02 (Ridge Racer V, USA)")
-    ap.add_argument("--work", type=Path, default=ROOT / "build/fukami-generate", help="scratch directory")
+    ap.add_argument("--work", type=Path, default=ROOT / "build/aqua-generate", help="scratch directory")
     ap.add_argument("--force", action="store_true", help="replace an existing generated/rr5 (public checkouts)")
     ap.add_argument("--verify-only", action="store_true", help="only check the existing generated/rr5")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
@@ -204,7 +204,7 @@ def main() -> int:
         raise
     say(f"OK in {time.time() - started:.0f}s: {summary['file_count']} files, identical to the reference "
         f"(ELF sha256 {summary['elf_sha256'][:16]}...)")
-    say("next: scripts/build_fukami_runtime.sh (see BUILDING.md)")
+    say("next: scripts/build_aqua_runtime.sh (see BUILDING.md)")
     return 0
 
 

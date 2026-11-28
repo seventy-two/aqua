@@ -1,6 +1,6 @@
 # Security policy
 
-Fukami is a desktop game runtime; it opens no network ports and sends no data. It does read a disc image (CHD) you give
+Aqua Aqua is a desktop game runtime; it opens no network ports and sends no data. It does read a disc image (CHD) you give
 it and files in its own data folder, so bugs in those parsers (memory-safety issues in CHD or ISO9660 handling, path
 traversal in the unpacker) are what we care about most.
 

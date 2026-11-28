@@ -7,7 +7,7 @@ rem   generated\               the game code from scripts\wetrix_generate.py (ne
 rem   build-deps\pcsx2-2.8.2\  the pinned PCSX2 checkout (scripts\prepare_dependencies.py --prepare)
 rem Run it with the low-priority launcher (4 cores, below-normal priority), from the clone's folder:
 rem   powershell -File %TEMP%\lowbuild.ps1 -dir E:\wetrix2      (runs build.bat; this file is copied there)
-rem Output: local\app\...\Fukami\Fukami.exe; the log is build.log.
+rem Output: local\app\...\AquaAqua\AquaAqua.exe; the log is build.log.
 setlocal
 cd /d "%~dp0"
 if not exist scripts\build_product_runtime.py cd ..
@@ -49,7 +49,7 @@ python scripts\build_product_runtime.py --build-root "%ROOT%\build-product-win" 
     --pcsx2-spu2-source "%ROOT%\build-deps\pcsx2-2.8.2" --parallel %JOBS% --incremental || goto :fail
 
 echo == package
-python scripts\package_fukami_windows.py --build "%ROOT%\build-product-win" --output "%ROOT%\local\app" || goto :fail
+python scripts\package_aqua_windows.py --build "%ROOT%\build-product-win" --output "%ROOT%\local\app" || goto :fail
 echo == done
 exit /b 0
 

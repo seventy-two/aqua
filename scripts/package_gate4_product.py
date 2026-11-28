@@ -28,7 +28,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 KIND = "rrv-gate4-product-runtime"
-EXE = "bin/Fukami"
+EXE = "bin/AquaAqua"
 # The executable's name in packages made before 2026-10-02 (v154 and older).
 LEGACY_EXE = "bin/rrv-gate3-candidate"
 
@@ -87,7 +87,7 @@ def package(build: Path, name: str) -> None:
     dst = ROOT / "runtime" / name
     if dst.exists():
         raise SystemExit(f"{dst} exists; refusing to overwrite")
-    executable = build / "candidate-bin/Fukami"
+    executable = build / "candidate-bin/AquaAqua"
     receipt = build / "gate3-candidate-build-receipt.json"
     for required in (executable, receipt, build / ".rrv-resource-package.lock",
                      build / ".rrv-resource-packages/current/identity"):

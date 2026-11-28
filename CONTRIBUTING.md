@@ -13,7 +13,7 @@ Thanks for helping. A few ground rules keep this project legal and maintainable.
 - **Game behaviour changes only in the override layer** (`src/product/patches.cpp`) or in the runtime
   (`third_party/ps2recomp/ps2xRuntime`), never in generated code. Anything that changes what the game does is an
   explicit, documented, user-selectable enhancement (widescreen, draw distance and the like).
-- **Settings:** every user toggle lives in `rrv.ini` and in the in-game menu (one schema, `src/app/fukami_settings.cpp`).
+- **Settings:** every user toggle lives in `rrv.ini` and in the in-game menu (one schema, `src/app/aqua_settings.cpp`).
 
 ## Working on it
 

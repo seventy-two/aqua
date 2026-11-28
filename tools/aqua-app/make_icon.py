@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Draw the Fukami app icon (our own artwork: no game art, logos or marks)
+"""Draw the AquaAqua app icon (our own artwork: no game art, logos or marks)
 and write a macOS .iconset folder for iconutil.
 
-Usage: python3 tools/fukami-app/make_icon.py OUTPUT.iconset
+Usage: python3 tools/aqua-app/make_icon.py OUTPUT.iconset
 """
 from __future__ import annotations
 

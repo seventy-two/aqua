@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Assemble the Fukami Linux x86-64 / Steam Deck app from a packaged runtime (Gate 5).
+"""Assemble the AquaAqua Linux x86-64 / Steam Deck app from a packaged runtime (Gate 5).
 
 Usage (inside the rrv-linux-build:1 container, see tools/linux-build/):
-  python3 scripts/package_fukami_linux.py --runtime NAME [--version 0.3.0]
+  python3 scripts/package_aqua_linux.py --runtime NAME [--version 0.3.0]
       [--output local/app] [--workload local/gate3/product-live-v1]
 
-Layout (the Linux mirror of Fukami.app/Contents; the runtime's first-launch
+Layout (the Linux mirror of AquaAqua.app/Contents; the runtime's first-launch
 hook finds share/ as dirname(/proc/self/exe)/../share):
 
-  Fukami/
-    Fukami                          launcher: LD_LIBRARY_PATH=lib, exec bin/Fukami
-    Fukami.desktop                  desktop entry (Steam: "Add a Non-Steam Game")
-    install.sh                      copies the app to ~/Applications/Fukami, menu entry, adds it to Steam
-    bin/Fukami                      runtime/NAME/bin/Fukami
+  AquaAqua/
+    AquaAqua                          launcher: LD_LIBRARY_PATH=lib, exec bin/AquaAqua
+    AquaAqua.desktop                  desktop entry (Steam: "Add a Non-Steam Game")
+    install.sh                      copies the app to ~/Applications/AquaAqua, menu entry, adds it to Steam
+    bin/AquaAqua                      runtime/NAME/bin/AquaAqua
     lib/                            SDL2 + the GS bridge's bundled .so files
-    share/fukami-default.ini        rrv.ini with the app defaults
+    share/aqua-default.ini        rrv.ini with the app defaults
     share/workload/bound-workload.txt
     share/game/.rrv-resource-package.lock
     share/game/.rrv-resource-packages/current/   (byte-identical copy)
-    share/fukami.png (--icon), LICENSE.txt, LICENSE-NOTICES.txt
+    share/aqua.png (--icon), LICENSE.txt, LICENSE-NOTICES.txt
 
 Every library except the SteamOS base set (SYSTEM_LIBS) is bundled. glibc,
 libstdc++, the Vulkan loader, X11/Wayland, audio and D-Bus come from the
@@ -58,22 +58,22 @@ DLOPENED = ('/opt/rrv-deps/lib/libshaderc_shared.so.1',)
 FORBIDDEN_NAMES = re.compile(r'(?i)(\.(elf|irx|iso|chd|bin|img|gsr|gs|irf)$|^SLUS_|^R5\.ALL$|^SYSTEM\.CNF$)')
 
 sys.path.insert(0, str(ROOT / 'scripts'))
-from package_fukami_app import default_ini  # noqa: E402  (same ini defaults as the Mac app)
+from package_aqua_app import default_ini  # noqa: E402  (same ini defaults as the Mac app)
 
 LAUNCHER = r'''#!/bin/sh
-# Fukami launcher: use the bundled libraries, then start the game.
+# AquaAqua launcher: use the bundled libraries, then start the game.
 # Arguments pass through (e.g. a .chd path on first launch).
 HERE=$(dirname "$(readlink -f "$0")")
 export LD_LIBRARY_PATH="$HERE/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-exec "$HERE/bin/Fukami" "$@"
+exec "$HERE/bin/AquaAqua" "$@"
 '''
 
 DESKTOP = '''[Desktop Entry]
 Type=Application
-Name=Fukami
+Name=AquaAqua
 Comment=Native port runtime for Ridge Racer V (bring your own disc)
-Exec=Fukami
-Icon=fukami
+Exec=AquaAqua
+Icon=aqua
 Terminal=false
 Categories=Game;
 '''
@@ -127,7 +127,7 @@ def bundle_closure(starts: list[Path], lib_dir: Path) -> list[str]:
 
 def notices(libs: list[str]) -> str:
     lines = [
-        'Fukami - a static-recompilation port runtime for Ridge Racer V (USA).',
+        'AquaAqua - a static-recompilation port runtime for Ridge Racer V (USA).',
         'Licence: GNU General Public License v3.0.',
         'You must supply your own copy of the game; no game data is included.',
         'Not affiliated with or endorsed by Bandai Namco.',
@@ -153,8 +153,8 @@ def main() -> int:
                         default=(ROOT / 'local/gate3/product-live-v1' if (ROOT / 'local/gate3/product-live-v1/bound-workload.txt').is_file()
                                  else ROOT / 'config/product'),
                         help='directory holding bound-workload.txt (default: your local one, else config/product)')
-    parser.add_argument('--icon', type=Path, default=ROOT / 'tools/fukami-app/fukami.png',
-                        help='PNG drawn on macOS by tools/fukami-app/make_icon.py (it needs the '
+    parser.add_argument('--icon', type=Path, default=ROOT / 'tools/aqua-app/aqua.png',
+                        help='PNG drawn on macOS by tools/aqua-app/make_icon.py (it needs the '
                              'macOS system fonts): make_icon.py DIR.iconset, then copy icon_512x512@2x.png')
     args = parser.parse_args()
     if sys.platform != 'linux':
@@ -163,7 +163,7 @@ def main() -> int:
     package = ROOT / 'runtime' / args.runtime
     subprocess.run([sys.executable, str(ROOT / 'scripts/package_gate4_product.py'), '--verify',
                     '--name', args.runtime], check=True)
-    exe = package / 'bin/Fukami'
+    exe = package / 'bin/AquaAqua'
     if not exe.is_file():  # a runtime packaged before the executable was renamed
         exe = package / 'bin/rrv-gate3-candidate'
     bound = args.workload / 'bound-workload.txt'
@@ -171,14 +171,14 @@ def main() -> int:
         sys.exit(f'{bound} is not a product workload')
 
     out = args.output.resolve() / f'{args.version}-linux'
-    app = out / 'Fukami'
+    app = out / 'AquaAqua'
     if app.exists():
         shutil.rmtree(app)
     bin_dir, lib_dir, share = app / 'bin', app / 'lib', app / 'share'
     for folder in (bin_dir, lib_dir, share / 'workload', share / 'game'):
         folder.mkdir(parents=True)
 
-    main_exe = bin_dir / 'Fukami'
+    main_exe = bin_dir / 'AquaAqua'
     shutil.copy2(exe, main_exe)
     run('patchelf', '--set-rpath', '$ORIGIN/../lib', str(main_exe))
     (share / 'game/.rrv-resource-package.lock').touch()
@@ -199,19 +199,19 @@ def main() -> int:
             libs.append(pkg_lib.name)
     shutil.copy2(bound, share / 'workload/bound-workload.txt')
     # The package defaults. The launcher copies this file to the user's
-    # fukami.ini on first launch, and a key that file does not have (written by
+    # aqua.ini on first launch, and a key that file does not have (written by
     # an older version) takes its value from here (settings::withDefaults).
     # Steam Deck screen is 1280x800: 2x internal (1280x896 for a 640x448
     # field pair) already fills it; the Mac default of 4x only costs GPU time.
     ini = re.sub(r'(?m)^scale = .*$', 'scale = 2', default_ini())
     # split_gs and pacer_spin are the same on every platform now (rrv.ini: split_gs = true, pacer_spin = 0).
-    (share / 'fukami-default.ini').write_text(ini)
+    (share / 'aqua-default.ini').write_text(ini)
     (share / 'LICENSE-NOTICES.txt').write_text(notices(sorted(libs)))
     shutil.copy2(ROOT / 'LICENSE', share / 'LICENSE.txt')
-    shutil.copy2(args.icon, share / 'fukami.png')
-    (app / 'Fukami').write_text(LAUNCHER)
-    os.chmod(app / 'Fukami', 0o755)
-    (app / 'Fukami.desktop').write_text(DESKTOP)
+    shutil.copy2(args.icon, share / 'aqua.png')
+    (app / 'AquaAqua').write_text(LAUNCHER)
+    os.chmod(app / 'AquaAqua', 0o755)
+    (app / 'AquaAqua.desktop').write_text(DESKTOP)
     shutil.copy2(ROOT / 'tools/linux-build/install.sh', app / 'install.sh')
     os.chmod(app / 'install.sh', 0o755)
 
@@ -233,11 +233,11 @@ def main() -> int:
         'libs': sorted(p.name for p in lib_dir.iterdir()),
         'main_executable_sha256': hashlib.sha256(main_exe.read_bytes()).hexdigest(),
     }
-    (out / 'fukami-linux-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
-    archive = out / f'Fukami-{args.version}-linux-x86_64.tar.gz'
+    (out / 'aqua-linux-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+    archive = out / f'AquaAqua-{args.version}-linux-x86_64.tar.gz'
     with tarfile.open(archive, 'w:gz') as tar:
-        tar.add(app, arcname='Fukami')
-    print(f'Fukami {args.version} (linux-x86_64) from {args.runtime}: {archive}')
+        tar.add(app, arcname='AquaAqua')
+    print(f'AquaAqua {args.version} (linux-x86_64) from {args.runtime}: {archive}')
     return 0
 
 

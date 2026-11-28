@@ -23,9 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 GEN = ROOT / "generated/rr5"
 ACCOUNTED_MANIFEST_SHA256 = "a9fd33a838cb623f07153cfbeb11f3a7b729e371511beead8debb1490740357c"
 # The game code is derived from the user's own ELF: a public checkout has it only after
-# scripts/fukami_generate.py, so the checks on the generated tree skip when it is absent.
+# scripts/aqua_generate.py, so the checks on the generated tree skip when it is absent.
 HAVE_GENERATED = (GEN / "output").is_dir()
-NEEDS_GENERATED = unittest.skipUnless(HAVE_GENERATED, "generated game code is absent (run scripts/fukami_generate.py)")
+NEEDS_GENERATED = unittest.skipUnless(HAVE_GENERATED, "generated game code is absent (run scripts/aqua_generate.py)")
 
 
 def sha(path: Path) -> str:

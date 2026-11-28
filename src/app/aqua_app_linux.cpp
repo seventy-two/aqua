@@ -1,23 +1,23 @@
-// Fukami for Linux / Steam Deck (Gate 5): the Linux counterpart of
-// fukami_app.mm. A startup hook that runs before main(): when this image is
-// the app's bin/Fukami (layout below) and is not yet the game process, it
+// AquaAqua for Linux / Steam Deck (Gate 5): the Linux counterpart of
+// aqua_app.mm. A startup hook that runs before main(): when this image is
+// the app's bin/AquaAqua (layout below) and is not yet the game process, it
 // prepares the user's folders (first-launch CHD setup, the settings file, the
 // save card, a session folder), then re-executes the same image with the
 // environment scripts/run_gate4_product.sh would give it. Outside the app
 // layout, and in the re-executed game process, the hook does nothing.
 //
 // App layout (tools/linux-build packaging, any location, may contain spaces):
-//   Fukami/Fukami                 launcher script (LD_LIBRARY_PATH=lib, exec bin/Fukami)
-//   Fukami/bin/Fukami             this image
-//   Fukami/lib/                   SDL2 + bridge closure
-//   Fukami/share/fukami-default.ini, share/workload/bound-workload.txt,
-//   Fukami/share/game/            fixed resource package (rrv_resource_package.cpp)
-// User data: ${XDG_DATA_HOME:-~/.local/share}/Fukami (fukami.ini, mc/, disc/,
-// sessions/). The CHD comes from the first .chd argument, FUKAMI_CHD, a .chd
+//   AquaAqua/AquaAqua                 launcher script (LD_LIBRARY_PATH=lib, exec bin/AquaAqua)
+//   AquaAqua/bin/AquaAqua             this image
+//   AquaAqua/lib/                   SDL2 + bridge closure
+//   AquaAqua/share/aqua-default.ini, share/workload/bound-workload.txt,
+//   AquaAqua/share/game/            fixed resource package (rrv_resource_package.cpp)
+// User data: ${XDG_DATA_HOME:-~/.local/share}/AquaAqua (aqua.ini, mc/, disc/,
+// sessions/). The CHD comes from the first .chd argument, AQUA_CHD, a .chd
 // file placed in the data folder, or a zenity/kdialog file picker if present.
-#include "fukami_app.h"
-#include "fukami_app_common.h"
-#include "fukami_settings.h"
+#include "aqua_app.h"
+#include "aqua_app_common.h"
+#include "aqua_settings.h"
 #include "disc_extract.h"
 
 #include <spawn.h>
@@ -46,7 +46,7 @@ extern char **environ;
 namespace {
 
 namespace fs = std::filesystem;
-using namespace fukami::app::detail; // kChild, discReady(), effectiveSettings(), ... (fukami_app_common.h)
+using namespace aqua::app::detail; // kChild, discReady(), effectiveSettings(), ... (aqua_app_common.h)
 
 fs::path executablePath()
 {
@@ -56,14 +56,14 @@ fs::path executablePath()
     return resolved;
 }
 
-// .../Fukami when the image is Fukami/bin/Fukami next to share/fukami-default.ini.
+// .../AquaAqua when the image is AquaAqua/bin/AquaAqua next to share/aqua-default.ini.
 fs::path appRoot(const fs::path &exe)
 {
     const fs::path bin = exe.parent_path();
-    if (exe.filename() != "Fukami" || bin.filename() != "bin")
+    if (exe.filename() != "AquaAqua" || bin.filename() != "bin")
         return {};
     std::error_code ec;
-    if (!fs::is_regular_file(bin.parent_path() / "share" / "fukami-default.ini", ec))
+    if (!fs::is_regular_file(bin.parent_path() / "share" / "aqua-default.ini", ec))
         return {};
     return bin.parent_path();
 }
@@ -77,8 +77,8 @@ std::string envOr(const char *name, const char *fallback)
 fs::path supportDirectory()
 {
     if (const char *xdg = std::getenv("XDG_DATA_HOME"); xdg && xdg[0] == '/')
-        return fs::path(xdg) / "Fukami";
-    return fs::path(envOr("HOME", "/tmp")) / ".local/share/Fukami";
+        return fs::path(xdg) / "AquaAqua";
+    return fs::path(envOr("HOME", "/tmp")) / ".local/share/AquaAqua";
 }
 
 // ---- dialogs (zenity or kdialog when present; always stderr) ---------------
@@ -156,7 +156,7 @@ int runTool(const std::vector<std::string> &args, std::string *output = nullptr)
 
 void message(const std::string &title, const std::string &text, bool error)
 {
-    std::fprintf(stderr, "[fukami] %s: %s\n", title.c_str(), text.c_str());
+    std::fprintf(stderr, "[aqua] %s: %s\n", title.c_str(), text.c_str());
     if (!haveDisplay())
         return;
     if (const fs::path zenity = findTool("zenity"); !zenity.empty())
@@ -191,27 +191,27 @@ fs::path pickChd()
 
 // Unpacks with a text progress line on stderr and, when zenity is present, a
 // progress window (closing it cancels).
-fukami::disc::Result extractWithProgress(const fs::path &chd, const fs::path &disc)
+aqua::disc::Result extractWithProgress(const fs::path &chd, const fs::path &disc)
 {
     FILE *zenity = nullptr;
     if (haveDisplay())
         if (const fs::path tool = findTool("zenity"); !tool.empty())
         {
             const std::string command = "'" + tool.string() +
-                                        "' --progress --title=Fukami --text='Unpacking your game files...' "
+                                        "' --progress --title='Aqua Aqua' --text='Unpacking your game files...' "
                                         "--percentage=0 --auto-close 2>/dev/null";
             zenity = popen(command.c_str(), "w");
         }
     const auto previousPipe = std::signal(SIGPIPE, SIG_IGN);
     int lastPercent = -1;
     bool cancelled = false;
-    auto result = fukami::disc::extractAquaUsa(chd, disc, [&](const fukami::disc::Progress &p) {
+    auto result = aqua::disc::extractAquaUsa(chd, disc, [&](const aqua::disc::Progress &p) {
         const uint64_t total = p.bytesTotal ? p.bytesTotal : 1;
         const int percent = static_cast<int>(p.bytesDone * 100u / total);
         if (percent != lastPercent)
         {
             lastPercent = percent;
-            std::fprintf(stderr, "\r[fukami] unpacking game files: %3d%%", percent);
+            std::fprintf(stderr, "\r[aqua] unpacking game files: %3d%%", percent);
             if (zenity && !cancelled)
             {
                 // zenity closes on 100 (auto-close); keep it open until done.
@@ -236,16 +236,16 @@ fukami::disc::Result extractWithProgress(const fs::path &chd, const fs::path &di
 bool setUpDisc(const fs::path &support, const fs::path &disc, const std::vector<fs::path> &argumentChds)
 {
     std::vector<fs::path> candidates = argumentChds;
-    if (const char *env = std::getenv("FUKAMI_CHD"); env && *env)
+    if (const char *env = std::getenv("AQUA_CHD"); env && *env)
         candidates.emplace_back(env);
     std::error_code ec;
     for (const auto &entry : fs::directory_iterator(support, ec))
         if (isChd(entry.path()))
             candidates.push_back(entry.path());
     const std::string intro =
-        "Fukami needs your own copy of Aqua Aqua (USA, SLUS-20162) as a CHD file, or a .cue/.bin pair. It unpacks the game files "
+        "Aqua Aqua needs your own copy of the game (USA, SLUS-20162) as a CHD file, or a .cue/.bin pair. It unpacks the game files "
         "once (about " +
-        std::to_string((fukami::disc::requiredBytes() + 999999) / 1000000) + " MB) into " + support.string() +
+        std::to_string((aqua::disc::requiredBytes() + 999999) / 1000000) + " MB) into " + support.string() +
         ". You can delete the disc image afterwards.";
     bool picked = false;
     for (size_t index = 0;; ++index)
@@ -256,33 +256,33 @@ bool setUpDisc(const fs::path &support, const fs::path &disc, const std::vector<
         else
         {
             if (!picked)
-                message("Welcome to Fukami", intro, false);
+                message("Welcome to Aqua Aqua", intro, false);
             picked = true;
             chd = pickChd();
             if (chd.empty())
             {
-                message("Fukami",
-                        "No disc image was chosen. Start Fukami with the CHD or .cue path as its argument, set FUKAMI_CHD, or "
+                message("Aqua Aqua",
+                        "No disc image was chosen. Start Aqua Aqua with the CHD or .cue path as its argument, set AQUA_CHD, or "
                         "put the .chd (or .cue and .bin) file into " +
                             support.string() + ".",
                         true);
                 return false;
             }
         }
-        std::fprintf(stderr, "[fukami] trying CHD %s\n", chd.c_str());
-        const auto probe = fukami::disc::probeAquaUsa(chd);
-        if (probe.status != fukami::disc::Status::ok)
+        std::fprintf(stderr, "[aqua] trying CHD %s\n", chd.c_str());
+        const auto probe = aqua::disc::probeAquaUsa(chd);
+        if (probe.status != aqua::disc::Status::ok)
         {
             message("This disc image can't be used", chd.string() + ": " + probe.message, true);
             continue;
         }
         const auto result = extractWithProgress(chd, disc);
-        if (result.status == fukami::disc::Status::ok)
+        if (result.status == aqua::disc::Status::ok)
         {
             writeMarker(disc);
             return true;
         }
-        if (result.status == fukami::disc::Status::cancelled)
+        if (result.status == aqua::disc::Status::cancelled)
             return false;
         message("The game files could not be unpacked", result.message, true);
     }
@@ -296,7 +296,7 @@ bool setUpDisc(const fs::path &support, const fs::path &disc, const std::vector<
     std::_Exit(code);
 }
 
-std::optional<fukami::settings::IniDocument> loadSettings(const fs::path &ini, const fs::path &defaults)
+std::optional<aqua::settings::IniDocument> loadSettings(const fs::path &ini, const fs::path &defaults)
 {
     std::error_code ec;
     if (!fs::exists(ini, ec))
@@ -304,13 +304,13 @@ std::optional<fukami::settings::IniDocument> loadSettings(const fs::path &ini, c
         fs::create_directories(ini.parent_path(), ec);
         fs::copy_file(defaults, ini, ec);
     }
-    auto doc = fukami::settings::IniDocument::load(ini);
+    auto doc = aqua::settings::IniDocument::load(ini);
     if (!doc)
     {
-        message("Fukami", "The settings file can't be read: " + ini.string(), true);
+        message("Aqua Aqua", "The settings file can't be read: " + ini.string(), true);
         return std::nullopt;
     }
-    const auto issues = fukami::settings::check(*doc, false);
+    const auto issues = aqua::settings::check(*doc, false);
     if (issues.empty())
         return effectiveSettings(std::move(*doc), defaults);
     // No modal question here (there may be no display, e.g. Steam Game Mode):
@@ -326,8 +326,8 @@ std::optional<fukami::settings::IniDocument> loadSettings(const fs::path &ini, c
             ini.filename().string() + " " + where + issue.message + ". It was reset to the defaults; the old file is " +
                 bad.string() + ".",
             true);
-    doc = fukami::settings::IniDocument::load(ini);
-    if (!doc || !fukami::settings::check(*doc, false).empty())
+    doc = aqua::settings::IniDocument::load(ini);
+    if (!doc || !aqua::settings::check(*doc, false).empty())
         return std::nullopt;
     return effectiveSettings(std::move(*doc), defaults);
 }
@@ -337,7 +337,7 @@ void launchFromApp(const fs::path &exe, const fs::path &root, const std::vector<
     const fs::path resources = root / "share";
     const fs::path support = supportDirectory();
     const fs::path disc = support / "disc";
-    const fs::path ini = support / "fukami.ini";
+    const fs::path ini = support / "aqua.ini";
     const fs::path mc = support / "mc";
     std::error_code ec;
     fs::create_directories(support, ec);
@@ -351,12 +351,12 @@ void launchFromApp(const fs::path &exe, const fs::path &root, const std::vector<
     if (!discReady(disc) && !setUpDisc(support, disc, argumentChds))
         quit(1);
 
-    auto doc = loadSettings(ini, resources / "fukami-default.ini");
+    auto doc = loadSettings(ini, resources / "aqua-default.ini");
     if (!doc)
         quit(1);
 
     // Logging off (the default): no session folder, no file. The game's output goes to /dev/null.
-    const bool logging = fukami::settings::LaunchConfig::fromIni(*doc, false).logging;
+    const bool logging = aqua::settings::LaunchConfig::fromIni(*doc, false).logging;
     fs::path session;
     if (logging)
     {
@@ -369,7 +369,7 @@ void launchFromApp(const fs::path &exe, const fs::path &root, const std::vector<
         // (same as the developer launcher).
         fs::copy(mc, session / "mc-start", fs::copy_options::recursive, ec);
 
-    fukami::settings::LaunchPaths paths;
+    aqua::settings::LaunchPaths paths;
     paths.boundWorkload = resources / "workload" / "bound-workload.txt";
     paths.memoryCard = mc;
     paths.session = session;
@@ -379,7 +379,7 @@ void launchFromApp(const fs::path &exe, const fs::path &root, const std::vector<
     paths.path = envOr("PATH", "/usr/local/bin:/usr/bin:/bin");
     paths.tmpdir = envOr("TMPDIR", "/tmp");
     std::vector<std::string> env;
-    for (auto &entry : fukami::settings::environment(*doc, paths))
+    for (auto &entry : aqua::settings::environment(*doc, paths))
         if (entry.rfind("DYLD_LIBRARY_PATH=", 0) != 0) // macOS-only name
             env.push_back(std::move(entry));
     // The Linux loader path: the app's lib/ first, then what the launcher had.
@@ -417,7 +417,7 @@ void launchFromApp(const fs::path &exe, const fs::path &root, const std::vector<
     char *argv[] = {exePath.data(), elf.data(), nullptr};
 
     if (logging)
-        std::fprintf(stderr, "[fukami] starting the game; logs in %s\n", session.c_str());
+        std::fprintf(stderr, "[aqua] starting the game; logs in %s\n", session.c_str());
     std::fflush(nullptr);
     // The runtime's diagnostic output goes to the session logs, as with ./run.sh.
     const int out = logging ? open((session / "stdout.log").c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644)
@@ -433,17 +433,17 @@ void launchFromApp(const fs::path &exe, const fs::path &root, const std::vector<
     const std::string reason = std::strerror(errno);
     if (savedErr >= 0)
         dup2(savedErr, STDERR_FILENO);
-    message("Fukami could not start the game", reason, true);
+    message("Aqua Aqua could not start the game", reason, true);
     quit(1);
 }
 
 // glibc passes (argc, argv, envp) to ELF constructors.
-__attribute__((constructor)) void fukamiAppEntry(int argc, char **argv, char **)
+__attribute__((constructor)) void aquaAppEntry(int argc, char **argv, char **)
 {
     if (std::getenv(kChild))
         return;
     // `--print-launch-env` / `--print-launch-config` are command-line queries, never an app launch
-    // (the same rule as the macOS hook in fukami_app.mm).
+    // (the same rule as the macOS hook in aqua_app.mm).
     if (argv && argc >= 2 && argv[1] && std::strncmp(argv[1], "--print-launch-", 15) == 0)
         return;
     const fs::path exe = executablePath();
@@ -459,13 +459,13 @@ __attribute__((constructor)) void fukamiAppEntry(int argc, char **argv, char **)
 
 } // namespace
 
-namespace fukami::app {
+namespace aqua::app {
 
 std::filesystem::path defaultIniPath()
 {
     const fs::path exe = executablePath();
     const fs::path root = exe.empty() ? fs::path{} : appRoot(exe);
-    return root.empty() ? fs::path{} : root / "share" / "fukami-default.ini";
+    return root.empty() ? fs::path{} : root / "share" / "aqua-default.ini";
 }
 
 void restart()
@@ -503,4 +503,4 @@ void reveal(const std::filesystem::path &path)
         std::thread([pid] { int status = 0; waitpid(pid, &status, 0); }).detach();
 }
 
-} // namespace fukami::app
+} // namespace aqua::app

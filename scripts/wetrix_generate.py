@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate Aqua Aqua's game code from your own ELF into generated/rr5.
 
-The Wetrix counterpart of fukami_generate.py. It builds the in-tree recompiler
+The Wetrix counterpart of aqua_generate.py. It builds the in-tree recompiler
 (third_party/ps2recomp), recompiles SLUS_201.62 (Aqua Aqua, USA: the NTSC
 release of Aqua Aqua: Wetrix 2.0) with Ghidra's function boundaries, derives
 the VU and native include sources, and writes the manifests that
@@ -9,14 +9,14 @@ scripts/verify_owned_source.py and the product build check.
 
     scripts/wetrix_generate.py --elf local/ntsc/disc/SLUS_201.62 --ghidra-csv local/ntsc/export/aquaaqua.csv
 
-Only the NTSC release is supported: Fukami's guest clock and GS sync registers
+Only the NTSC release is supported: AquaAqua's guest clock and GS sync registers
 are NTSC (60000/1001 fields a second); the European SLES_500.53 is PAL.
 
 The Ghidra CSV comes from wetrix-scripts/generate.sh (Ghidra 12.2 with
 ghidra-emotionengine-reloaded, PS2Recomp's ExportPS2Functions.java). Everything
 written here is game-derived: generated/ is ignored by git; never commit it.
 
-(The directory keeps Fukami's name, generated/rr5, so the product build and
+(The directory keeps AquaAqua's name, generated/rr5, so the product build and
 verify_owned_source.py need no changes.)
 """
 from __future__ import annotations

@@ -1,5 +1,5 @@
-// Fukami.app mode. When the product executable runs from inside a .app bundle
-// (Contents/MacOS/), a startup hook (fukami_app.mm) prepares the user's data
+// AquaAqua.app mode. When the product executable runs from inside a .app bundle
+// (Contents/MacOS/), a startup hook (aqua_app.mm) prepares the user's data
 // (first-launch CHD setup, settings, save card, session folder) and re-executes
 // the same image with the environment scripts/run_gate4_product.sh would give
 // it. Outside a bundle nothing changes.
@@ -7,11 +7,11 @@
 
 #include <filesystem>
 
-namespace fukami::app {
+namespace aqua::app {
 
-// The app's startup hook. macOS (constructor in fukami_app.mm) and Linux (constructor in fukami_app_linux.cpp) run
+// The app's startup hook. macOS (constructor in aqua_app.mm) and Linux (constructor in aqua_app_linux.cpp) run
 // it before main() through a constructor attribute, so there entry() does nothing. Windows has no such hook:
-// fukami_app_win.cpp defines entry(), and the product's main() calls it first. When the process is the app launcher
+// aqua_app_win.cpp defines entry(), and the product's main() calls it first. When the process is the app launcher
 // (double-clicked, or given a CHD) it prepares the user's data, starts the game as a child process and exits with the
 // child's status instead of returning.
 #if defined(_WIN32)
@@ -22,10 +22,10 @@ inline void entry(int, char **) {}
 
 // True in the re-executed game process started by the app.
 bool inApp();
-// The settings file the in-game menu reads and writes: RRV_FUKAMI_INI when
+// The settings file the in-game menu reads and writes: RRV_AQUA_INI when
 // set (the app sets it; ./run.sh passes its rrv.ini), else empty.
 std::filesystem::path iniPath();
-// The app's bundled default ini (Resources/ or share/fukami-default.ini) when
+// The app's bundled default ini (Resources/ or share/aqua-default.ini) when
 // this image runs from inside the app, else empty. A setting the user's file
 // does not have takes its value from here (settings::withDefaults()).
 std::filesystem::path defaultIniPath();
@@ -42,4 +42,4 @@ std::filesystem::path logsFolder();
 // Shows the path in the file manager (Finder via `open -R`, Explorer with the item selected); safe from any thread.
 void reveal(const std::filesystem::path &path);
 
-} // namespace fukami::app
+} // namespace aqua::app

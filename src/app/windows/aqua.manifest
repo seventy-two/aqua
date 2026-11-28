@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<!-- Fukami.exe application manifest (embedded by fukami.rc).
+<!-- AquaAqua.exe application manifest (embedded by aqua.rc).
      activeCodePage UTF-8: the narrow Win32/CRT file APIs the vendored runtime uses (fopen, std::filesystem::path::string())
      take and return UTF-8, so a profile or game folder with accents or non-Latin letters works (Windows 10 1903+).
      longPathAware: paths beyond 260 characters. PerMonitorV2: the window is sized in real pixels on mixed-DPI setups.
-     Common-Controls 6: the launcher's message boxes and progress dialog (fukami_app_win.cpp) use the current visual style. -->
+     Common-Controls 6: the launcher's message boxes and progress dialog (aqua_app_win.cpp) use the current visual style. -->
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="Fukami.Fukami" version="1.0.0.0" processorArchitecture="amd64"/>
+  <assemblyIdentity type="win32" name="AquaAqua.AquaAqua" version="1.0.0.0" processorArchitecture="amd64"/>
   <application xmlns="urn:schemas-microsoft-com:asm.v3">
     <windowsSettings>
       <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>

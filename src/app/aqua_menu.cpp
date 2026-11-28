@@ -1,8 +1,8 @@
-// Fukami in-game menu; see fukami_menu.h.
-#include "fukami_menu.h"
+// AquaAqua in-game menu; see aqua_menu.h.
+#include "aqua_menu.h"
 
-#include "fukami_app.h"
-#include "fukami_settings.h"
+#include "aqua_app.h"
+#include "aqua_settings.h"
 
 // The bridge ABI header is plain C with no PCSX2 types; the host only uses its
 // UI table and key codes (the bridge itself is loaded at run time).
@@ -23,7 +23,7 @@
 #endif
 
 
-namespace fukami::menu {
+namespace aqua::menu {
 namespace {
 
 std::string id(std::string_view section, std::string_view key)
@@ -131,13 +131,13 @@ Menu::Menu(std::filesystem::path ini, const std::filesystem::path &defaults) :
 void Menu::open()
 {
     if (available() && !m_open.exchange(true, std::memory_order_acq_rel))
-        std::fprintf(stderr, "[fukami-menu] open\n");
+        std::fprintf(stderr, "[aqua-menu] open\n");
 }
 
 void Menu::close()
 {
     if (m_open.exchange(false, std::memory_order_acq_rel))
-        std::fprintf(stderr, "[fukami-menu] closed\n");
+        std::fprintf(stderr, "[aqua-menu] closed\n");
     std::lock_guard<std::mutex> lock(m_inputMutex);
     m_inputs.clear();
 }
@@ -172,7 +172,7 @@ void Menu::fullscreenChanged(bool fullscreen, bool persist)
     if (!doc->save(m_ini))
         m_status = "Could not save the settings file.";
     else
-        std::fprintf(stderr, "[fukami-menu] saved display.fullscreen=%s\n", fullscreen ? "true" : "false");
+        std::fprintf(stderr, "[aqua-menu] saved display.fullscreen=%s\n", fullscreen ? "true" : "false");
 }
 
 void Menu::frameCallback(void *menu, const RrvPcsx2GsBridgeUi *ui)
@@ -186,7 +186,7 @@ void Menu::frameCallback(void *menu, const RrvPcsx2GsBridgeUi *ui)
     }
     catch (...)
     {
-        std::fprintf(stderr, "[fukami-menu] frame failed; menu closed\n");
+        std::fprintf(stderr, "[aqua-menu] frame failed; menu closed\n");
         static_cast<Menu *>(menu)->close();
     }
 }
@@ -255,7 +255,7 @@ void Menu::frame(const RrvPcsx2GsBridgeUi &ui)
         return;
     }
 
-    if (ui.begin_menu("Fukami", appearing ? 1 : 0))
+    if (ui.begin_menu("Aqua Aqua", appearing ? 1 : 0))
     {
         if (ui.button("Resume"))
             close();
@@ -423,7 +423,7 @@ void Menu::change(const RrvPcsx2GsBridgeUi &ui, const settings::Spec &spec, cons
     }
     m_values[key] = value;
     if (save(spec.section, spec.key, value))
-        std::fprintf(stderr, "[fukami-menu] saved %s=%s\n", key.c_str(), value.c_str());
+        std::fprintf(stderr, "[aqua-menu] saved %s=%s\n", key.c_str(), value.c_str());
     applyLive(ui, spec, value);
 }
 
@@ -482,4 +482,4 @@ std::string Menu::status() const
     return m_status;
 }
 
-} // namespace fukami::menu
+} // namespace aqua::menu

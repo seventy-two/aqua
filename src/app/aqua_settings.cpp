@@ -1,8 +1,8 @@
-// Fukami.app settings; see fukami_settings.h. The validation rules and the
+// AquaAqua.app settings; see aqua_settings.h. The validation rules and the
 // environment mapping mirror scripts/run_gate4_product.sh (rrv.ini reader and
 // the `extra` list) so a launch from the app and from ./run.sh with the same
 // ini give the runtime the same environment (Gate-9 APP6).
-#include "fukami_settings.h"
+#include "aqua_settings.h"
 
 #include <algorithm>
 #include <cctype>
@@ -14,7 +14,7 @@
 #include <sstream>
 #include <system_error>
 
-namespace fukami::settings {
+namespace aqua::settings {
 namespace {
 
 // A path as UTF-8 text, the encoding of the ini and of the child's environment on every platform\n// (path::string() would be the ANSI code page on Windows and lose non-ASCII folder names).
@@ -354,7 +354,7 @@ const std::vector<Spec> &schema()
         {"input", "rumble", "Rumble", "Controller vibration.",
          Kind::boolean, "true"},
         // [game]
-        // car_lod, draw_distance and car_depth_fix are Ridge Racer V's (Fukami): kept so old files still load,
+        // car_lod, draw_distance and car_depth_fix are Ridge Racer V's (AquaAqua): kept so old files still load,
         // out of the menu, no effect on Aqua Aqua.
         {"game", "car_lod", "Car detail distance", "Ridge Racer V only: no effect.",
          Kind::number, "4", {}, 1, 16, Apply::restart, false},
@@ -657,7 +657,7 @@ std::vector<std::string> environment(const LaunchConfig &c, const LaunchPaths &p
         // Windows has no HOME, TMPDIR or DYLD_LIBRARY_PATH: the profile and temp folders are USERPROFILE and
         // TEMP/TMP, and DLLs are found next to the executable and the bridge. The launcher adds the system
         // variables a clean environment must keep (SystemRoot, windir, LOCALAPPDATA, ...) when it builds the
-        // child's environment block (src/app/fukami_app_win.cpp).
+        // child's environment block (src/app/aqua_app_win.cpp).
         "USERPROFILE=" + paths.home,
         "PATH=" + paths.path,
         "TEMP=" + paths.tmpdir,
@@ -794,7 +794,7 @@ std::vector<std::string> environment(const LaunchConfig &c, const LaunchPaths &p
     if (!paths.session.empty())
         env.push_back("RRV_GATE4_START_CLOCK=" + pathText(paths.session / "start-clock.txt"));
     if (!paths.menuIni.empty())
-        env.push_back("RRV_FUKAMI_INI=" + pathText(paths.menuIni));
+        env.push_back("RRV_AQUA_INI=" + pathText(paths.menuIni));
     for (const auto &[name, val] : c.extraEnv)
         env.push_back(name + "=" + val);
     return env;
@@ -1038,4 +1038,4 @@ int launchEnvMain(int argc, char **argv, const std::filesystem::path &appDefault
     return 0;
 }
 
-} // namespace fukami::settings
+} // namespace aqua::settings

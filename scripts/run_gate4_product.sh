@@ -95,8 +95,8 @@ usage='Usage: ./run.sh [--headless] [--unpaced] [--inline] [--render-mode field|
 
 # ---- settings: rrv.ini and the flags above are translated by the product binary ------------------------
 # The ini schema, the flag mapping, validation and the environment the game receives live in one place,
-# src/app/fukami_settings.cpp, and are reached through the runtime's own
-#   Fukami --print-launch-config|--print-launch-env INI [options] --flags "$@"
+# src/app/aqua_settings.cpp, and are reached through the runtime's own
+#   AquaAqua --print-launch-config|--print-launch-env INI [options] --flags "$@"
 # (RRV_LAUNCH_ENV_TOOL=PATH uses another build of the same entry point; the asset-free tests use it).
 # Nothing here parses the ini or the flags. [env] lines beyond the documented allowlist need
 # `[developer] enabled = true` in the ini, or RRV_DEVELOPER=1 in the environment of this launcher.
@@ -116,10 +116,10 @@ dev=()
 case "${RRV_DEVELOPER:-}" in 1|true|yes|on) dev=(--developer) ;; esac
 menu=(); [[ -f "$ini" ]] && menu=(--menu-ini)
 
-# The game executable of a runtime package: bin/Fukami, or bin/rrv-gate3-candidate in packages made
+# The game executable of a runtime package: bin/AquaAqua, or bin/rrv-gate3-candidate in packages made
 # before the rename (v154 and older).
 runtime_exe() { # RUNTIME
- local exe="$root/runtime/$1/bin/Fukami"
+ local exe="$root/runtime/$1/bin/AquaAqua"
  [[ -x "$exe" ]] || exe="$root/runtime/$1/bin/rrv-gate3-candidate"
  print -r -- "$exe"
 }
@@ -207,7 +207,7 @@ if [[ -n "$elf" ]]; then
  fi
 fi
 
-if [[ -z "$dry_run" ]] && (( $(ps -Ao comm= | grep -c -e "/bin/Fukami$" -e "/bin/rrv-gate3-candidate$") >= 2 )); then
+if [[ -z "$dry_run" ]] && (( $(ps -Ao comm= | grep -c -e "/bin/AquaAqua$" -e "/bin/rrv-gate3-candidate$") >= 2 )); then
  print -u2 -- "Two game instances are already running; refusing to start a third."
  exit 1
 fi

@@ -111,11 +111,11 @@ void Package::close() noexcept { if(image_){dlclose(image_);image_=nullptr;} loa
 Package Package::Open(const Binding& binding) {
     const auto image=executable_path(); const auto bin=image.parent_path(); std::filesystem::path build;
     // Fixed layouts only: B/bin/<image> (build trees, runtime packages) or, for
-    // Fukami.app (Gate-9 APP1), X.app/Contents/MacOS/<image> with the package
+    // AquaAqua.app (Gate-9 APP1), X.app/Contents/MacOS/<image> with the package
     // at X.app/Contents/Resources/game. The Linux app (Gate 5) is
-    // Fukami/bin/Fukami with the package at Fukami/share/game.
+    // AquaAqua/bin/AquaAqua with the package at AquaAqua/share/game.
 #if defined(__linux__)
-    if(bin.filename()=="bin"&&image.filename()=="Fukami") build=bin.parent_path()/"share"/"game";
+    if(bin.filename()=="bin"&&image.filename()=="AquaAqua") build=bin.parent_path()/"share"/"game";
     else
 #endif
     if(bin.filename()=="bin") build=bin.parent_path();

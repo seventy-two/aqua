@@ -259,10 +259,10 @@ Package Package::Open(const Binding& binding) {
     const auto image = executable_path();
     const auto bin = image.parent_path();
     std::filesystem::path build;
-    // Fixed layouts only: B/bin/<image> (build trees, runtime packages) or the Windows app, Fukami/Fukami.exe with the
-    // package at Fukami/resources (the layout scripts/package_fukami_windows.py writes).
+    // Fixed layouts only: B/bin/<image> (build trees, runtime packages) or the Windows app, AquaAqua/AquaAqua.exe with the
+    // package at AquaAqua/resources (the layout scripts/package_aqua_windows.py writes).
     if (_wcsicmp(bin.filename().c_str(), L"bin") == 0) build = bin.parent_path();
-    else if (_wcsicmp(image.filename().c_str(), L"Fukami.exe") == 0) build = bin / L"resources";
+    else if (_wcsicmp(image.filename().c_str(), L"AquaAqua.exe") == 0) build = bin / L"resources";
     else fail("process image is not in fixed B/bin layout");
     Handle build_handle(open_node(build.wstring(), true));
     Handle lock_handle(open_relative(build_handle.get(), ".rrv-resource-package.lock"));

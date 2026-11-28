@@ -31,7 +31,7 @@
 #include <libchdr/chd.h>
 #include <numeric>
 
-namespace fukami::disc {
+namespace aqua::disc {
 namespace detail {
 namespace {
 
@@ -903,4 +903,4 @@ Result extractAquaUsa(const std::filesystem::path& chd, const std::filesystem::p
     });
 }
 
-}  // namespace fukami::disc
+}  // namespace aqua::disc

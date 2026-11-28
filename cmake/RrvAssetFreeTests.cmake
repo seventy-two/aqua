@@ -380,8 +380,8 @@ set(RRV_ASSET_FREE_REQUIRED_TARGETS
     rrv-gate3-ee-timers-tests
     rrv-gate3-intc-tests
     rrv-gate3-guest-rtc-tests
-    rrv-fukami-settings-tests
-    rrv-fukami-menu-tests
+    rrv-aqua-settings-tests
+    rrv-aqua-menu-tests
     rrv-fp-rounding-tests
     rrv-ring-copy-tests
     rrv-cursor-idle-tests
@@ -412,7 +412,7 @@ rrv_set_existing_tests_properties(
     rrv-product-locked-patch rrv-gate3-workload-manifest rrv-gate3-guest-time
     rrv-gate3-ee-timers rrv-gate3-intc rrv-gate3-guest-rtc
     rrv-gate3-compile-workload rrv-gate3-hle-cost-inventory rrv-pad-rumble
-    rrv-wait-idle rrv-vu-eatan rrv-vu-aot rrv-vu-prog rrv-make-replay rrv-check-docs rrv-launch-env-golden rrv-source-ownership rrv-ee-native-gen rrv-pcsx2-patch-series rrv-fukami-settings rrv-fukami-menu
+    rrv-wait-idle rrv-vu-eatan rrv-vu-aot rrv-vu-prog rrv-make-replay rrv-check-docs rrv-launch-env-golden rrv-source-ownership rrv-ee-native-gen rrv-pcsx2-patch-series rrv-aqua-settings rrv-aqua-menu
     rrv-fp-rounding rrv-ring-copy rrv-cursor-idle rrv-pad-slots rrv-display-refresh rrv-audio-rate-control rrv-vu-exact rrv-vu-codegen-writers
     PROPERTIES LABELS portable-asset-free)
 rrv_set_existing_tests_properties(
@@ -429,9 +429,9 @@ rrv_set_existing_tests_properties(
     PROPERTIES FAIL_REGULAR_EXPRESSION "OK \\(skipped=[1-9][0-9]*\\)")
 
 # Three of those tests also check the generated game code. A checkout without it (a public one, before
-# scripts/fukami_generate.py has run) has nothing to check there: those cases skip, which is printed, and
+# scripts/aqua_generate.py has run) has nothing to check there: those cases skip, which is printed, and
 # the skip is not a failure. With the generated tree present a skip still fails the run.
 if(NOT EXISTS "${CMAKE_SOURCE_DIR}/generated/rr5/output")
-    message(STATUS "rrv asset-free: generated game code absent; its checks skip (run scripts/fukami_generate.py)")
+    message(STATUS "rrv asset-free: generated game code absent; its checks skip (run scripts/aqua_generate.py)")
     set_tests_properties(rrv-vu-prog rrv-source-ownership rrv-ee-native-gen PROPERTIES FAIL_REGULAR_EXPRESSION "")
 endif()

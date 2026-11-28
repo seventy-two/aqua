@@ -2,7 +2,7 @@
 """The product refuses a game ELF that is not the one the recompiled code was extracted from.
 
 Needs a built source-owned product binary and the user's own ELF, so it is input-dependent:
-  RRV_PRODUCT_BIN=<path to candidate-bin/Fukami or runtime/*/bin/Fukami>
+  RRV_PRODUCT_BIN=<path to candidate-bin/AquaAqua or runtime/*/bin/AquaAqua>
   RRV_GAME_ELF=<path to SLUS_200.02>     (default: local/rrv_boot.elf)
 The check runs before any window, audio or GS backend starts, so this needs no display. Verifies the
 expected-hash source (generated/rr5/source-manifest.json) too.

@@ -39,7 +39,7 @@ inline bool verifyGameElfIdentity(const std::filesystem::path &elf, std::string_
         log << "[rrv-product] cannot open the game ELF: " << elf.string() << '\n';
         return false;
     }
-    fukami::disc::detail::Sha256 hash;
+    aqua::disc::detail::Sha256 hash;
     char buffer[1 << 16];
     while (in)
     {
@@ -83,7 +83,7 @@ inline std::string fileSha256(const std::filesystem::path &path, bool &ok)
 {
     std::ifstream in(path, std::ios::binary);
     ok = static_cast<bool>(in);
-    fukami::disc::detail::Sha256 hash;
+    aqua::disc::detail::Sha256 hash;
     std::vector<char> buffer(1 << 20);
     while (ok && in)
     {

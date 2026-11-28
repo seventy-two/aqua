@@ -195,7 +195,7 @@ target_link_libraries(rrv-product PRIVATE
     rrv_sdl_product_host
     ps2_runtime)
 rrv_use_gs_resource_package(TARGET rrv-product PACKAGE pcsx2-gs)
-include("${CMAKE_SOURCE_DIR}/cmake/RrvFukamiApp.cmake")
+include("${CMAKE_SOURCE_DIR}/cmake/RrvAquaApp.cmake")
 if(RRV_GS_PRODUCER_CONTROL AND BUILD_TESTING)
     # This invokes the actual rrv-product executable twice, once per supported
     # synchronous execution mode. The comparator rejects empty receipts and

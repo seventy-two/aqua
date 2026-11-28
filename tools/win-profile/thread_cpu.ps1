@@ -5,7 +5,7 @@
 #   pwsh tools\win-profile\thread_cpu.ps1 [-Windows 5] [-Seconds 14] [-SessionDir DIR]
 #
 # -SessionDir is the session folder of the run (its stderr.log names the scene phase each window covers); without it
-# the newest folder under %LOCALAPPDATA%\Fukami\sessions is used. Thread names come from SetThreadDescription
+# the newest folder under %LOCALAPPDATA%\AquaAqua\sessions is used. Thread names come from SetThreadDescription
 # (GameThread, rrv-gs-owner, rrv-vu1, rrv-spu2); threads of SDL, PCSX2 and the graphics driver mostly have none.
 # Thread times advance in scheduler ticks (15.6 ms), so read windows of several seconds, not single frames.
 param([int]$Windows = 5, [int]$Seconds = 14, [string]$SessionDir = '')
@@ -18,12 +18,12 @@ Add-Type -Namespace RrvProfile -Name Native -MemberDefinition @'
 [DllImport("kernel32.dll")] public static extern bool GetThreadTimes(IntPtr h, out long c, out long e, out long k, out long u);
 '@
 
-# The game is the Fukami.exe that was given the ELF; the other one is the launcher waiting for it.
-$game = Get-CimInstance Win32_Process -Filter "Name='Fukami.exe'" | Where-Object { $_.CommandLine -match 'SLUS_200' }
-if (-not $game) { 'no game process (Fukami.exe with the ELF argument)'; exit 1 }
+# The game is the AquaAqua.exe that was given the ELF; the other one is the launcher waiting for it.
+$game = Get-CimInstance Win32_Process -Filter "Name='AquaAqua.exe'" | Where-Object { $_.CommandLine -match 'SLUS_200' }
+if (-not $game) { 'no game process (AquaAqua.exe with the ELF argument)'; exit 1 }
 $gamePid = [int]$game.ProcessId
 if (-not $SessionDir) {
-    $SessionDir = (Get-ChildItem "$env:LOCALAPPDATA\Fukami\sessions" | Sort-Object Name | Select-Object -Last 1).FullName
+    $SessionDir = (Get-ChildItem "$env:LOCALAPPDATA\AquaAqua\sessions" | Sort-Object Name | Select-Object -Last 1).FullName
 }
 
 function Snapshot {

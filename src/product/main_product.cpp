@@ -10,8 +10,8 @@
 #include "rrv_guest_terminal_outcome.h"
 #include "rrv_elf_identity.h"
 #include <SDL.h>
-#include "fukami_app.h"
-#include "fukami_settings.h"
+#include "aqua_app.h"
+#include "aqua_settings.h"
 #if defined(__linux__)
 #include "rrv_thread_cpu_log.h"
 #endif
@@ -84,7 +84,7 @@ void printStartup()
         << "[rrv-product] diagnostic capture=available\n"
         << "[rrv-product] F7/P3 linked=no\n";
     // The typed view of the settings this process was launched with (the environment is only the transport).
-    const auto launch = fukami::settings::LaunchConfig::fromEnvironment([](const char *name) { return std::getenv(name); });
+    const auto launch = aqua::settings::LaunchConfig::fromEnvironment([](const char *name) { return std::getenv(name); });
     std::cerr << "[rrv-product] launch ratio=" << launch.ratio << " hud=" << launch.hud << " render=" << launch.renderMode
               << " scale=" << launch.scale << " aa1=" << launch.aa1 << " fxaa=" << launch.fxaa << " cas=" << launch.cas
               << " aniso=" << launch.aniso << " texture-filter=" << launch.textureFilter
@@ -954,15 +954,15 @@ private:
 
 int main(int argc, char **argv)
 {
-    // Windows has no constructor hook before main(); the app launcher (fukami_app_win.cpp) starts here. A no-op on
+    // Windows has no constructor hook before main(); the app launcher (aqua_app_win.cpp) starts here. A no-op on
     // macOS and Linux, whose hooks have already run.
-    fukami::app::entry(argc, argv);
-    // The developer launcher's single translation of rrv.ini and flags (see fukami_settings.h). It runs before
+    aqua::app::entry(argc, argv);
+    // The developer launcher's single translation of rrv.ini and flags (see aqua_settings.h). It runs before
     // anything else: no ELF, no window, no game state.
-    // From inside an app (Fukami.app, the Linux package) the answer includes the app's bundled defaults, as its
+    // From inside an app (AquaAqua.app, the Linux package) the answer includes the app's bundled defaults, as its
     // launch does.
     if (argc >= 2 && std::strncmp(argv[1], "--print-launch-", 15) == 0)
-        return fukami::settings::launchEnvMain(argc, argv, fukami::app::defaultIniPath());
+        return aqua::settings::launchEnvMain(argc, argv, aqua::app::defaultIniPath());
 #if defined(__linux__)
     // Per-thread CPU load in the session log: which thread saturates on a
     // Steam Deck (Gate 5).

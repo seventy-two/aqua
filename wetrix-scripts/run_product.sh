@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Run the Wetrix product binary on a private Xvfb display (never the desktop), muted, on 4
-# low-priority cores, with the environment the Fukami launcher sets (src/app/fukami_settings.cpp),
+# low-priority cores, with the environment the AquaAqua launcher sets (src/app/aqua_settings.cpp),
 # and follow a timed script of key presses and screenshots.
 #
-#   wetrix-scripts/run_product.sh <Fukami binary> <disc dir> <out dir> [step...]
+#   wetrix-scripts/run_product.sh <AquaAqua binary> <disc dir> <out dir> [step...]
 #
 # A step is <seconds>:<action>, run in order at that many seconds after launch:
 #   shot          screenshot of the game window -> shot-<seconds>.png
@@ -33,7 +33,7 @@ export RRV_GATE3_BOUND_WORKLOAD="${RRV_GATE3_BOUND_WORKLOAD:-$repo/config/produc
   RRV_GS_EXECUTION="${RRV_GS_EXECUTION:-worker-sync}" RRV_VU1GS_EXECUTION="${RRV_VU1GS_EXECUTION:-owner-async}" \
   RRV_GS_RENDER_MODE="${RRV_GS_RENDER_MODE:-full}" RRV_PCSX2_GS_FULL_SCALE="${RRV_PCSX2_GS_FULL_SCALE:-1}" \
   RRV_PCSX2_GS_BACKEND="${RRV_PCSX2_GS_BACKEND:-vulkan}" RRV_WINDOW_SIZE="${RRV_WINDOW_SIZE:-640x480}" \
-  RRV_RR5_NATIVE_HOT="${RRV_RR5_NATIVE_HOT:-1}" WETRIX_FAST_LOADS="${WETRIX_FAST_LOADS:-1}" RRV_GIF_PATH_LATENCY="${RRV_GIF_PATH_LATENCY:-0}" RRV_FUKAMI_CHILD=1 RRV_BOOT_ARGV0='cdrom0:\SLUS_201.62;1'
+  RRV_RR5_NATIVE_HOT="${RRV_RR5_NATIVE_HOT:-1}" WETRIX_FAST_LOADS="${WETRIX_FAST_LOADS:-1}" RRV_GIF_PATH_LATENCY="${RRV_GIF_PATH_LATENCY:-0}" RRV_AQUA_CHILD=1 RRV_BOOT_ARGV0='cdrom0:\SLUS_201.62;1'
 last=${steps[-1]%%:*}
 nice -n 19 taskset -c 0-3 timeout $((last + 5)) "$runner" "$disc/SLUS_201.62" > run.log 2>&1 &
 game=$!

@@ -15,7 +15,7 @@
 *.texblob
 *.gstrace
 *.p2s
-# The game code, VU blocks and hot functions generated from your own ELF (scripts/fukami_generate.py)
+# The game code, VU blocks and hot functions generated from your own ELF (scripts/aqua_generate.py)
 /generated/
 # Dependencies, builds, packaged runtimes and apps
 /build/

@@ -4,15 +4,15 @@
 #   pwsh tools\win-profile\run.ps1 -Tag d3d11-a [-App DIR] [-Seconds 95] [-Settings backend=d3d11,fullscreen=true]
 #        [-EnvLines RRV_NAME=value,...] [-Sample] [-Chd FILE]
 #
-# -App       the app folder (default: the newest local\app\*-windows\Fukami, from scripts\package_fukami_windows.py)
-# -Settings  rrv.ini keys for this run, applied to a fresh copy of the app's share\fukami-default.ini
+# -App       the app folder (default: the newest local\app\*-windows\AquaAqua, from scripts\package_aqua_windows.py)
+# -Settings  rrv.ini keys for this run, applied to a fresh copy of the app's share\aqua-default.ini
 # -EnvLines  [env] lines (developer mode is switched on for them: diagnostics, counters, captures)
 # -Sample    run tools\win-profile\thread_cpu.ps1 from second 22 to the end of the run
-# -Chd       the owner's CHD, only needed when neither the test data nor %LOCALAPPDATA%\Fukami has the unpacked disc
+# -Chd       the owner's CHD, only needed when neither the test data nor %LOCALAPPDATA%\AquaAqua has the unpacked disc
 #
-# Test data: local\win-test\data (FUKAMI_DATA_DIR): its own fukami.ini, mc\ and sessions\; disc\ is a junction to the
+# Test data: local\win-test\data (AQUA_DATA_DIR): its own aqua.ini, mc\ and sessions\; disc\ is a junction to the
 # owner's unpacked disc when there is one. The session folder is copied to local\win-profile\<Tag>. The run closes the
-# game window as a user would; one game at a time (it refuses while another Fukami.exe runs). It only touches what it
+# game window as a user would; one game at a time (it refuses while another AquaAqua.exe runs). It only touches what it
 # started: the game is the child of the launcher process this script launched (ParentProcessId), and the session is
 # the folder of that launcher (the app names it <timestamp>-<launcher process id>, with -N added on a restart).
 param([Parameter(Mandatory = $true)][string]$Tag, [string]$App = '', [int]$Seconds = 95, [string[]]$Settings = @(),
@@ -20,23 +20,23 @@ param([Parameter(Mandatory = $true)][string]$Tag, [string]$App = '', [int]$Secon
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 if (-not $App) {
-    $App = (Get-ChildItem "$root\local\app" -Directory -Filter '*-windows' | Sort-Object LastWriteTime | Select-Object -Last 1).FullName + '\Fukami'
+    $App = (Get-ChildItem "$root\local\app" -Directory -Filter '*-windows' | Sort-Object LastWriteTime | Select-Object -Last 1).FullName + '\AquaAqua'
 }
-if (-not (Test-Path "$App\Fukami.exe")) { throw "no app at $App (python scripts\package_fukami_windows.py --build BUILD)" }
-if (Get-Process Fukami -ErrorAction SilentlyContinue) { throw 'a Fukami.exe is already running: close it first (timing runs are single-instance)' }
+if (-not (Test-Path "$App\AquaAqua.exe")) { throw "no app at $App (python scripts\package_aqua_windows.py --build BUILD)" }
+if (Get-Process AquaAqua -ErrorAction SilentlyContinue) { throw 'a AquaAqua.exe is already running: close it first (timing runs are single-instance)' }
 
 $data = "$root\local\win-test\data"
 New-Item -ItemType Directory -Force "$data\mc" | Out-Null
-$ownerDisc = "$env:LOCALAPPDATA\Fukami\disc"
-if (-not (Test-Path "$data\disc\.fukami-disc-verified") -and (Test-Path "$ownerDisc\.fukami-disc-verified")) {
+$ownerDisc = "$env:LOCALAPPDATA\AquaAqua\disc"
+if (-not (Test-Path "$data\disc\.aqua-disc-verified") -and (Test-Path "$ownerDisc\.aqua-disc-verified")) {
     if (Test-Path "$data\disc") { Remove-Item "$data\disc" -Recurse -Force }
     New-Item -ItemType Junction -Path "$data\disc" -Target $ownerDisc | Out-Null
 }
-if (-not (Test-Path "$data\disc\.fukami-disc-verified") -and -not $Chd) { throw 'no unpacked disc: pass -Chd FILE once' }
+if (-not (Test-Path "$data\disc\.aqua-disc-verified") -and -not $Chd) { throw 'no unpacked disc: pass -Chd FILE once' }
 
 # A fresh settings file per run: the app defaults plus this run's keys. Logging is on: the session folder and its
 # start clocks are what this script reads (the app default is off).
-$ini = [IO.File]::ReadAllText("$App\share\fukami-default.ini")
+$ini = [IO.File]::ReadAllText("$App\share\aqua-default.ini")
 foreach ($setting in @('logging=true') + $Settings) {
     $key, $value = $setting -split '=', 2
     $pattern = "(?m)^$([regex]::Escape($key)) = .*$"
@@ -44,14 +44,14 @@ foreach ($setting in @('logging=true') + $Settings) {
     $ini = [regex]::Replace($ini, $pattern, "$key = $value")
 }
 if ($EnvLines.Count) { $ini += "`n[developer]`nenabled = true`n`n[env]`n" + (($EnvLines | ForEach-Object { $_ -replace '=', ' = ' }) -join "`n") + "`n" }
-[IO.File]::WriteAllText("$data\fukami.ini", $ini, (New-Object Text.UTF8Encoding $false))
+[IO.File]::WriteAllText("$data\aqua.ini", $ini, (New-Object Text.UTF8Encoding $false))
 
-$env:FUKAMI_DATA_DIR = $data
-if ($Chd) { $env:FUKAMI_CHD = $Chd }
+$env:AQUA_DATA_DIR = $data
+if ($Chd) { $env:AQUA_CHD = $Chd }
 $started = Get-Date
-$launcher = Start-Process "$App\Fukami.exe" -PassThru
+$launcher = Start-Process "$App\AquaAqua.exe" -PassThru
 $launcherId = $launcher.Id
-# The newest session folder of THIS launcher (fukami_app_win.cpp: <timestamp>-<launcher pid>[-N]), or $null.
+# The newest session folder of THIS launcher (aqua_app_win.cpp: <timestamp>-<launcher pid>[-N]), or $null.
 function Find-OwnSession {
     $own = Get-ChildItem "$data\sessions" -Directory -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -match "-$launcherId(-\d+)?$" } | Sort-Object Name | Select-Object -Last 1
@@ -60,8 +60,8 @@ function Find-OwnSession {
 try {
     $lead = [Math]::Min(22, [Math]::Max(5, $Seconds - 15))
     Start-Sleep $lead
-    # Only the game this launcher started: its child Fukami.exe running the disc's SLUS_200 executable.
-    $game = Get-CimInstance Win32_Process -Filter "Name='Fukami.exe' AND ParentProcessId=$launcherId" |
+    # Only the game this launcher started: its child AquaAqua.exe running the disc's SLUS_200 executable.
+    $game = Get-CimInstance Win32_Process -Filter "Name='AquaAqua.exe' AND ParentProcessId=$launcherId" |
         Where-Object { $_.CommandLine -match 'SLUS_200' } | Select-Object -First 1
     if (-not $game) { throw "this run's game (child of launcher $launcherId) not found after $lead s (launcher exited: $($launcher.HasExited)); another run's game is left alone; see $data\sessions" }
     $session = Find-OwnSession
@@ -78,8 +78,8 @@ try {
     if (-not $launcher.WaitForExit(20000)) { 'the game did not close in 20 s; ending it'; $launcher.Kill() }
     "run: $([Math]::Round(((Get-Date) - $started).TotalSeconds)) s, launcher exit code $($launcher.ExitCode)"
 } finally {
-    Remove-Item Env:FUKAMI_DATA_DIR -ErrorAction SilentlyContinue
-    Remove-Item Env:FUKAMI_CHD -ErrorAction SilentlyContinue
+    Remove-Item Env:AQUA_DATA_DIR -ErrorAction SilentlyContinue
+    Remove-Item Env:AQUA_CHD -ErrorAction SilentlyContinue
     if (-not $launcher.HasExited) { $launcher.Kill() }
 }
 $session = Find-OwnSession   # a restart adds a -N folder for the same launcher: take the last one

@@ -68,7 +68,7 @@ def main() -> int:
         raise SystemExit("the ELF changed during extraction")
     committed = ROOT / "generated/rr5/output"
     new = sorted(p.name for p in (run / "output").iterdir())
-    if not committed.is_dir():  # a public checkout: nothing to compare with (fukami_generate.py verifies hashes)
+    if not committed.is_dir():  # a public checkout: nothing to compare with (aqua_generate.py verifies hashes)
         print(f"re-extracted {len(new)} files into {run / 'output'}; no generated/rr5/output to compare with")
         return 0
     old = sorted(p.name for p in committed.iterdir())

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Build the Wetrix product on this Linux host, without Docker.
 #
-# tools/linux-build/build_linux_runtime.sh runs each step in Fukami's Ubuntu 24.04 container (for the
+# tools/linux-build/build_linux_runtime.sh runs each step in AquaAqua's Ubuntu 24.04 container (for the
 # Steam Deck). Here the steps run directly, with the same environment the container sets: clang, lld,
 # and PCSX2's dependencies built by tools/linux-build/build-deps.sh into /opt/rrv-deps. At low
 # priority, 4 jobs.
 #
-#   wetrix-scripts/build_linux_native.sh COMMIT      -> local/app/<version>-linux/Fukami/bin/Fukami
+#   wetrix-scripts/build_linux_native.sh COMMIT      -> local/app/<version>-linux/AquaAqua/bin/AquaAqua
 #
 # Needs: a committed tree (the build clones it), generated/rr5 (scripts/wetrix_generate.py) and
 # build-deps/pcsx2-2.8.2 (scripts/prepare_dependencies.py --prepare).
@@ -16,7 +16,7 @@ repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 full=$(git -C "$repo" rev-parse "$1")
 commit=${full:0:7}
 deps="${RRV_DEPS:-/opt/rrv-deps}"
-work="${FUKAMI_BUILD_DIR:-$repo/build/fukami}"
+work="${AQUA_BUILD_DIR:-$repo/build/aqua}"
 mkdir -p "$work"
 # One persistent checkout and build directory: each run checks out COMMIT there and ninja rebuilds
 # only what changed (a fresh clone recompiles all ~19,000 generated files, about 40 minutes).
@@ -67,5 +67,5 @@ echo "== package runtime/$name and local/app"
 rm -rf "$repo/runtime/$name"
 host "$repo" "python3 scripts/package_gate4_product.py --build '$build' --name '$name' && \
     python3 scripts/package_gate4_product.py --verify --name '$name' && \
-    python3 scripts/package_fukami_linux.py --runtime '$name'"
-echo "== done: game binary local/app/*-linux/Fukami/bin/Fukami (run it with wetrix-scripts/run_product.sh)"
+    python3 scripts/package_aqua_linux.py --runtime '$name'"
+echo "== done: game binary local/app/*-linux/AquaAqua/bin/AquaAqua (run it with wetrix-scripts/run_product.sh)"

@@ -1,7 +1,7 @@
-// See fukami_app_common.h. Also the part of fukami_app.h that only reads the game process's environment, which is
+// See aqua_app_common.h. Also the part of aqua_app.h that only reads the game process's environment, which is
 // the same on every platform.
-#include "fukami_app_common.h"
-#include "fukami_app.h"
+#include "aqua_app_common.h"
+#include "aqua_app.h"
 #include "disc_extract.h"
 
 #include <cctype>
@@ -12,7 +12,7 @@
 #include <fstream>
 #include <map>
 
-namespace fukami::app::detail {
+namespace aqua::app::detail {
 
 namespace fs = std::filesystem;
 
@@ -31,7 +31,7 @@ bool discReady(const fs::path &disc)
             return false;
         ++files;
     }
-    return files > 0 && static_cast<size_t>(files) == fukami::disc::fileCount();
+    return files > 0 && static_cast<size_t>(files) == aqua::disc::fileCount();
 }
 
 void writeMarker(const fs::path &disc)
@@ -66,15 +66,15 @@ std::string timestamp()
     return buffer;
 }
 
-fukami::settings::IniDocument effectiveSettings(fukami::settings::IniDocument doc, const fs::path &defaults)
+aqua::settings::IniDocument effectiveSettings(aqua::settings::IniDocument doc, const fs::path &defaults)
 {
-    const auto packaged = fukami::settings::IniDocument::load(defaults);
+    const auto packaged = aqua::settings::IniDocument::load(defaults);
     if (!packaged)
         return doc;
-    for (const auto &entry : fukami::settings::inherited(doc, *packaged))
-        std::fprintf(stderr, "[fukami] settings: %s.%s = %s (app default; not in the settings file)\n",
+    for (const auto &entry : aqua::settings::inherited(doc, *packaged))
+        std::fprintf(stderr, "[aqua] settings: %s.%s = %s (app default; not in the settings file)\n",
                      entry.section.c_str(), entry.key.c_str(), entry.value.c_str());
-    return fukami::settings::withDefaults(std::move(doc), *packaged);
+    return aqua::settings::withDefaults(std::move(doc), *packaged);
 }
 
 std::vector<std::string> lastWins(const std::vector<std::string> &env, bool ignoreCase)
@@ -97,9 +97,9 @@ std::vector<std::string> lastWins(const std::vector<std::string> &env, bool igno
     return out;
 }
 
-} // namespace fukami::app::detail
+} // namespace aqua::app::detail
 
-namespace fukami::app {
+namespace aqua::app {
 
 bool inApp() { return std::getenv(detail::kChild) != nullptr; }
 
@@ -123,4 +123,4 @@ std::filesystem::path logsFolder()
     return value && *value ? std::filesystem::path(value).parent_path() : std::filesystem::path{};
 }
 
-} // namespace fukami::app
+} // namespace aqua::app

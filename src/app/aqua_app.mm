@@ -1,4 +1,4 @@
-// Fukami.app mode (Gate-9 APP4/APP6). A startup hook that runs before main():
+// AquaAqua.app mode (Gate-9 APP4/APP6). A startup hook that runs before main():
 // when this image is the main executable of a .app bundle and is not yet the
 // game process, it prepares the user's folders (first-launch CHD setup, the
 // settings file, the save card, a session folder), then re-executes the same
@@ -8,9 +8,9 @@
 #import <AppKit/AppKit.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
-#include "fukami_app.h"
-#include "fukami_app_common.h"
-#include "fukami_settings.h"
+#include "aqua_app.h"
+#include "aqua_app_common.h"
+#include "aqua_settings.h"
 #include "disc_extract.h"
 
 #include <crt_externs.h>
@@ -38,7 +38,7 @@ extern char **environ;
 namespace {
 
 namespace fs = std::filesystem;
-using namespace fukami::app::detail; // kChild, discReady(), effectiveSettings(), ... (fukami_app_common.h)
+using namespace aqua::app::detail; // kChild, discReady(), effectiveSettings(), ... (aqua_app_common.h)
 
 fs::path executablePath()
 {
@@ -53,7 +53,7 @@ fs::path executablePath()
     return resolved;
 }
 
-// .../Fukami.app/Contents when the image is Contents/MacOS/<exe>, else empty.
+// .../AquaAqua.app/Contents when the image is Contents/MacOS/<exe>, else empty.
 fs::path bundleContents(const fs::path &exe)
 {
     const fs::path macos = exe.parent_path();
@@ -73,9 +73,9 @@ fs::path supportDirectory()
                                                               create:YES
                                                                error:nil];
         if (url)
-            return fs::path(url.fileSystemRepresentation) / "Fukami";
+            return fs::path(url.fileSystemRepresentation) / "AquaAqua";
         const char *home = std::getenv("HOME");
-        return fs::path(home ? home : "/tmp") / "Library/Application Support/Fukami";
+        return fs::path(home ? home : "/tmp") / "Library/Application Support/AquaAqua";
     }
 }
 
@@ -109,17 +109,17 @@ int alert(const std::string &title, const std::string &text, std::vector<std::st
 
 } // namespace
 
-@interface FukamiCancelTarget : NSObject
+@interface AquaCancelTarget : NSObject
 @property(atomic) BOOL cancelled;
 - (void)cancel:(id)sender;
 @end
-@implementation FukamiCancelTarget
+@implementation AquaCancelTarget
 - (void)cancel:(id)sender { (void)sender; self.cancelled = YES; }
 @end
 
 namespace {
 
-fukami::disc::Result extractWithProgress(const fs::path &chd, const fs::path &disc)
+aqua::disc::Result extractWithProgress(const fs::path &chd, const fs::path &disc)
 {
     @autoreleasepool {
         startUi();
@@ -127,14 +127,14 @@ fukami::disc::Result extractWithProgress(const fs::path &chd, const fs::path &di
                                                     styleMask:NSWindowStyleMaskTitled
                                                       backing:NSBackingStoreBuffered
                                                         defer:NO];
-        panel.title = @"Fukami";
+        panel.title = @"Aqua Aqua";
         NSTextField *label = [NSTextField labelWithString:@"Unpacking your game files…"];
         label.frame = NSMakeRect(20, 86, 400, 20);
         NSProgressIndicator *bar = [[NSProgressIndicator alloc] initWithFrame:NSMakeRect(20, 58, 400, 20)];
         bar.indeterminate = NO;
         bar.minValue = 0.0;
         bar.maxValue = 1.0;
-        FukamiCancelTarget *target = [[FukamiCancelTarget alloc] init];
+        AquaCancelTarget *target = [[AquaCancelTarget alloc] init];
         NSButton *cancel = [NSButton buttonWithTitle:@"Cancel" target:target action:@selector(cancel:)];
         cancel.frame = NSMakeRect(330, 14, 90, 32);
         [panel.contentView addSubview:label];
@@ -145,9 +145,9 @@ fukami::disc::Result extractWithProgress(const fs::path &chd, const fs::path &di
 
         std::atomic<uint64_t> done{0}, total{1};
         std::atomic<bool> finished{false};
-        fukami::disc::Result result{fukami::disc::Status::cancelled, "Cancelled."};
+        aqua::disc::Result result{aqua::disc::Status::cancelled, "Cancelled."};
         std::thread worker([&] {
-            result = fukami::disc::extractAquaUsa(chd, disc, [&](const fukami::disc::Progress &p) {
+            result = aqua::disc::extractAquaUsa(chd, disc, [&](const aqua::disc::Progress &p) {
                 done = p.bytesDone;
                 total = p.bytesTotal ? p.bytesTotal : 1;
                 return !target.cancelled;
@@ -177,10 +177,10 @@ bool setUpDisc(const fs::path &disc)
     for (;;)
     {
         const int choice = alert(
-            "Welcome to Fukami",
-            "Fukami needs your own copy of Aqua Aqua (USA, SLUS-20162) as a CHD file, or a .cue/.bin pair.\n\n"
+            "Welcome to Aqua Aqua",
+            "Aqua Aqua needs your own copy of the game (USA, SLUS-20162) as a CHD file, or a .cue/.bin pair.\n\n"
             "It unpacks the game files once (about " +
-                std::to_string((fukami::disc::requiredBytes() + 999999) / 1000000) +
+                std::to_string((aqua::disc::requiredBytes() + 999999) / 1000000) +
                 " MB) into your Application Support folder. You can delete the disc image afterwards.",
             {"Choose Disc Image…", "Quit"});
         if (choice != 0)
@@ -202,19 +202,19 @@ bool setUpDisc(const fs::path &disc)
                 continue;
             chd = open.URLs.firstObject.fileSystemRepresentation;
         }
-        const auto probe = fukami::disc::probeAquaUsa(chd);
-        if (probe.status != fukami::disc::Status::ok)
+        const auto probe = aqua::disc::probeAquaUsa(chd);
+        if (probe.status != aqua::disc::Status::ok)
         {
             alert("This disc image can't be used", probe.message, {"OK"}, NSAlertStyleWarning);
             continue;
         }
         const auto result = extractWithProgress(chd, disc);
-        if (result.status == fukami::disc::Status::ok)
+        if (result.status == aqua::disc::Status::ok)
         {
             writeMarker(disc);
             return true;
         }
-        if (result.status != fukami::disc::Status::cancelled)
+        if (result.status != aqua::disc::Status::cancelled)
             alert("The game files could not be unpacked", result.message, {"OK"}, NSAlertStyleWarning);
     }
 }
@@ -232,7 +232,7 @@ std::string envOr(const char *name, const char *fallback)
     std::_Exit(code);
 }
 
-std::optional<fukami::settings::IniDocument> loadSettings(const fs::path &ini, const fs::path &defaults)
+std::optional<aqua::settings::IniDocument> loadSettings(const fs::path &ini, const fs::path &defaults)
 {
     std::error_code ec;
     if (!fs::exists(ini, ec))
@@ -242,13 +242,13 @@ std::optional<fukami::settings::IniDocument> loadSettings(const fs::path &ini, c
     }
     for (;;)
     {
-        auto doc = fukami::settings::IniDocument::load(ini);
+        auto doc = aqua::settings::IniDocument::load(ini);
         if (!doc)
         {
-            alert("Fukami", "The settings file can't be read:\n" + ini.string(), {"Quit"}, NSAlertStyleCritical);
+            alert("Aqua Aqua", "The settings file can't be read:\n" + ini.string(), {"Quit"}, NSAlertStyleCritical);
             return std::nullopt;
         }
-        const auto issues = fukami::settings::check(*doc, false);
+        const auto issues = aqua::settings::check(*doc, false);
         if (issues.empty())
             return effectiveSettings(std::move(*doc), defaults);
         const auto &issue = issues.front();
@@ -272,7 +272,7 @@ void launchFromBundle(const fs::path &exe, const fs::path &contents)
     const fs::path resources = contents / "Resources";
     const fs::path support = supportDirectory();
     const fs::path disc = support / "disc";
-    const fs::path ini = support / "fukami.ini";
+    const fs::path ini = support / "aqua.ini";
     const fs::path mc = support / "mc";
     std::error_code ec;
     fs::create_directories(support, ec);
@@ -280,12 +280,12 @@ void launchFromBundle(const fs::path &exe, const fs::path &contents)
     if (!discReady(disc) && !setUpDisc(disc))
         quit(0);
 
-    auto doc = loadSettings(ini, resources / "fukami-default.ini");
+    auto doc = loadSettings(ini, resources / "aqua-default.ini");
     if (!doc)
         quit(1);
 
     // Logging off (the default): no session folder, no file. The game's output goes to /dev/null.
-    const bool logging = fukami::settings::LaunchConfig::fromIni(*doc, false).logging;
+    const bool logging = aqua::settings::LaunchConfig::fromIni(*doc, false).logging;
     fs::path session;
     if (logging)
     {
@@ -298,7 +298,7 @@ void launchFromBundle(const fs::path &exe, const fs::path &contents)
         // (same as the developer launcher).
         fs::copy(mc, session / "mc-start", fs::copy_options::recursive, ec);
 
-    fukami::settings::LaunchPaths paths;
+    aqua::settings::LaunchPaths paths;
     paths.boundWorkload = resources / "workload" / "bound-workload.txt";
     paths.memoryCard = mc;
     paths.session = session;
@@ -307,7 +307,7 @@ void launchFromBundle(const fs::path &exe, const fs::path &contents)
     paths.home = envOr("HOME", "/");
     paths.path = envOr("PATH", "/usr/bin:/bin:/usr/sbin:/sbin");
     paths.tmpdir = envOr("TMPDIR", "/tmp");
-    std::vector<std::string> env = fukami::settings::environment(*doc, paths);
+    std::vector<std::string> env = aqua::settings::environment(*doc, paths);
     env.push_back(std::string(kChild) + "=1");
     env.push_back(std::string(kIni) + "=" + ini.string());
     env.push_back(std::string(kSupport) + "=" + support.string());
@@ -335,11 +335,11 @@ void launchFromBundle(const fs::path &exe, const fs::path &contents)
         dup2(err, STDERR_FILENO);
     execve(exePath.c_str(), argv, envp.data());
     const std::string reason = std::strerror(errno);
-    alert("Fukami could not start the game", reason, {"Quit"}, NSAlertStyleCritical);
+    alert("Aqua Aqua could not start the game", reason, {"Quit"}, NSAlertStyleCritical);
     quit(1);
 }
 
-__attribute__((constructor)) void fukamiAppEntry()
+__attribute__((constructor)) void aquaAppEntry()
 {
     if (std::getenv(kChild))
         return;
@@ -359,14 +359,14 @@ __attribute__((constructor)) void fukamiAppEntry()
 
 } // namespace
 
-namespace fukami::app {
+namespace aqua::app {
 
 std::filesystem::path defaultIniPath()
 {
     const fs::path contents = bundleContents(executablePath());
     if (contents.empty())
         return {};
-    const fs::path defaults = contents / "Resources" / "fukami-default.ini";
+    const fs::path defaults = contents / "Resources" / "aqua-default.ini";
     std::error_code ec;
     return fs::is_regular_file(defaults, ec) ? defaults : fs::path{};
 }
@@ -408,4 +408,4 @@ void reveal(const std::filesystem::path &path)
     }
 }
 
-} // namespace fukami::app
+} // namespace aqua::app

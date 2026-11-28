@@ -1,9 +1,9 @@
-// Fukami settings: the one schema and the one translation from rrv.ini (and
+// AquaAqua settings: the one schema and the one translation from rrv.ini (and
 // command-line overrides) to the runtime's environment. It reads and writes
 // the ini in place (comments, blank lines, unknown sections and key order are
 // kept), turns the settings into a typed LaunchConfig and that into the
 // environment the game process receives. The app launcher, the in-game menu,
-// the developer launcher (`Fukami --print-launch-env`) and the
+// the developer launcher (`AquaAqua --print-launch-env`) and the
 // tests all use this module; nothing else translates the ini.
 #pragma once
 
@@ -14,7 +14,7 @@
 #include <string_view>
 #include <vector>
 
-namespace fukami::settings {
+namespace aqua::settings {
 
 // ---- ini document --------------------------------------------------------
 class IniDocument
@@ -157,10 +157,10 @@ int flagOverride(const std::vector<std::string> &argv, size_t index, std::vector
 std::vector<std::string> applyOverrides(IniDocument &doc, const std::vector<Override> &overrides);
 
 // ---- package defaults -------------------------------------------------------
-// The app ships its own defaults in a bundled ini (Fukami.app Resources/ and
-// the Linux package's share/fukami-default.ini; the Linux one sets `scale = 2`).
+// The app ships its own defaults in a bundled ini (AquaAqua.app Resources/ and
+// the Linux package's share/aqua-default.ini; the Linux one sets `scale = 2`).
 // The launchers copy that file
-// to the user's fukami.ini once, so a file written by an older app version has
+// to the user's aqua.ini once, so a file written by an older app version has
 // no line for a setting added later. Such a setting takes the bundled ini's
 // value, not the schema default. Only schema settings are inherited ([env]
 // lines are not), a bundled value that is not valid is ignored, and a key the
@@ -180,7 +180,7 @@ struct LaunchPaths
     std::filesystem::path memoryCard;    // RRV_GATE3_MC_ROOT
     std::filesystem::path session;       // this session's folder; empty: none (no pad record, no start clocks)
     std::filesystem::path libraries;     // DYLD_LIBRARY_PATH
-    std::filesystem::path menuIni;       // RRV_FUKAMI_INI (the in-game menu's file); empty: none
+    std::filesystem::path menuIni;       // RRV_AQUA_INI (the in-game menu's file); empty: none
     std::filesystem::path textures;      // HD textures: <data folder>/textures; empty: none
     bool recordPad = true;               // false for a replay: recorded input, no pad log
     std::string home;
@@ -202,7 +202,7 @@ std::vector<Issue> check(const IniDocument &doc, bool strict, bool developerOver
 std::vector<std::string> environment(const LaunchConfig &config, const LaunchPaths &paths);
 std::vector<std::string> environment(const IniDocument &doc, const LaunchPaths &paths);
 
-// `Fukami --print-launch-env INI [options]` and
+// `AquaAqua --print-launch-env INI [options]` and
 // `--print-launch-config INI [options]`: the developer launcher's single
 // translation of rrv.ini and flags. Prints to stdout, errors to stderr
 // ("INI: line N: message", exit 2). Options: --set SECTION.KEY=VALUE,
@@ -212,7 +212,7 @@ std::vector<std::string> environment(const IniDocument &doc, const LaunchPaths &
 // `--flags ARGS...` (the launcher's own command line, last on the line:
 // settings flags such as `--no-aa1`, `--ratio 4:3`, `--workload DIR`, and the
 // ELF path). `appDefaults` is the bundled default ini of the app this binary
-// runs from (fukami::app::defaultIniPath(), empty outside an app); it is used
+// runs from (aqua::app::defaultIniPath(), empty outside an app); it is used
 // when no --defaults is given, so the app's own binary answers with what an
 // app launch would use.
 int launchEnvMain(int argc, char **argv, const std::filesystem::path &appDefaults = {});
@@ -264,4 +264,4 @@ template <class Getter> LaunchConfig LaunchConfig::fromEnvironment(Getter get)
     return c;
 }
 
-} // namespace fukami::settings
+} // namespace aqua::settings

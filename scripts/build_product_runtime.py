@@ -4,7 +4,7 @@
 Compiles straight from the committed sources: third_party/ps2recomp (runtime),
 src/product (host entry and override layer) and generated/rr5 (read-only game code).
 No stage directory, no Python overlay and no recompiler run. The output is
-<build-root>/candidate-bin/Fukami (the name the packaging scripts use) plus
+<build-root>/candidate-bin/AquaAqua (the name the packaging scripts use) plus
 gate3-candidate-build-receipt.json (the receipt scripts/package_gate4_product.py hashes).
 
 Inputs that still come from outside the repository: the source-built PCSX2 bridge
@@ -77,16 +77,16 @@ def main() -> int:
         # clang-cl: the MSVC command line, ABI and CRT with clang's code generator (cmake/RrvToolchainFlags.cmake)
         command += ["-DCMAKE_C_COMPILER=clang-cl", "-DCMAKE_CXX_COMPILER=clang-cl", "-DCMAKE_LINKER=lld-link",
                     "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL"]
-    if os.environ.get("FUKAMI_MACOS_TARGET") and sys.platform == "darwin":  # release builds pick the oldest macOS to support
-        command.append(f"-DCMAKE_OSX_DEPLOYMENT_TARGET={os.environ['FUKAMI_MACOS_TARGET']}")
+    if os.environ.get("AQUA_MACOS_TARGET") and sys.platform == "darwin":  # release builds pick the oldest macOS to support
+        command.append(f"-DCMAKE_OSX_DEPLOYMENT_TARGET={os.environ['AQUA_MACOS_TARGET']}")
     if args.sse2neon_source:
         command.append(f"-DFETCHCONTENT_SOURCE_DIR_SSE2NEON={args.sse2neon_source.resolve()}")
     if args.pcsx2_spu2_source:
         command.append(f"-DRRV_PCSX2_SOURCE_DIR={args.pcsx2_spu2_source.resolve()}")
     subprocess.run(command, check=True)
-    subprocess.run(["cmake", "--build", str(build), "--target", "Fukami",
+    subprocess.run(["cmake", "--build", str(build), "--target", "AquaAqua",
                     "--parallel", str(args.parallel)], check=True)
-    binary = build / ("candidate-bin/Fukami.exe" if sys.platform == "win32" else "candidate-bin/Fukami")
+    binary = build / ("candidate-bin/AquaAqua.exe" if sys.platform == "win32" else "candidate-bin/AquaAqua")
     if not binary.is_file() or binary.stat().st_size == 0:
         raise ValueError("product executable was not linked")
     verify(source)

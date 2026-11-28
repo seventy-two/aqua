@@ -21,7 +21,7 @@
 #include <string_view>
 #include <vector>
 
-namespace fukami::disc {
+namespace aqua::disc {
 
 struct Progress {
     uint64_t bytesDone;
@@ -130,4 +130,4 @@ private:
 };
 
 }  // namespace detail
-}  // namespace fukami::disc
+}  // namespace aqua::disc

@@ -3388,7 +3388,7 @@ extern "C" int rrv_pcsx2_gs_bridge_restore_local_memory(
     return 1;
 }
 
-// ---- Host overlay (the Fukami in-game menu) --------------------------------
+// ---- Host overlay (the AquaAqua in-game menu) --------------------------------
 //
 // PCSX2's present path already runs a Dear ImGui frame for its OSD:
 // GSRenderer::VSync -> EndPresentFrame() renders it (GSDeviceMTL::EndPresent ->

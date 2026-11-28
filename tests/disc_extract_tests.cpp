@@ -18,8 +18,8 @@
 #include <string>
 
 namespace fs = std::filesystem;
-using namespace fukami::disc;
-using namespace fukami::disc::detail;
+using namespace aqua::disc;
+using namespace aqua::disc::detail;
 
 namespace {
 int g_failures = 0;

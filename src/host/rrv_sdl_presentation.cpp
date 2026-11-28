@@ -7,8 +7,8 @@
 #include "rrv_m2p_pad_observer.h"
 #endif
 #include "runtime/host_pad.h"
-#include "fukami_app.h"
-#include "fukami_menu.h"
+#include "aqua_app.h"
+#include "aqua_menu.h"
 // Plain C ABI header: key codes and rrv_pcsx2_gs_bridge_set_overlay's type.
 #include "../../tools/pcsx2-gs-bridge/rrv_pcsx2_gs_bridge.h"
 
@@ -297,7 +297,7 @@ class SdlHostPadBackend final : public HostPadBackend
 
 public:
     explicit SdlHostPadBackend(SDL_Window *window,
-                               std::shared_ptr<const fukami::menu::Menu> menu = nullptr) :
+                               std::shared_ptr<const aqua::menu::Menu> menu = nullptr) :
         m_window(window),
         m_menu(std::move(menu)),
         m_inputFixture(m2pInputFixtureFromEnvironment()),
@@ -904,7 +904,7 @@ private:
     }
 
     SDL_Window *m_window = nullptr; // owned by SdlPresentation
-    const std::shared_ptr<const fukami::menu::Menu> m_menu;
+    const std::shared_ptr<const aqua::menu::Menu> m_menu;
     mutable std::mutex m_mutex;
     // Port 0 and port 1: m_slotIds (rrv_pad_slots.h) says which controller holds which.
     std::array<Slot, padslots::kPorts> m_slots{};
@@ -956,8 +956,8 @@ public:
 #endif
     std::shared_ptr<SdlHostPadBackend> pad;
     bool closeRequested = false;
-    // Fukami in-game menu (see src/app/fukami_menu.h) and its bridge overlay.
-    std::shared_ptr<fukami::menu::Menu> menu;
+    // AquaAqua in-game menu (see src/app/aqua_menu.h) and its bridge overlay.
+    std::shared_ptr<aqua::menu::Menu> menu;
     void *bridgeImage = nullptr; // our own RTLD_NOLOAD reference to the bridge
     void (*setOverlay)(RrvPcsx2GsBridgeOverlayFrame, void *) = nullptr;
     bool overlayUnavailable = false;
@@ -1336,10 +1336,10 @@ float pixelsPerPoint(SDL_Window *window)
     return points > 0 && pixels > 0 ? static_cast<float>(pixels) / static_cast<float>(points) : 1.0f;
 }
 
-fukami::menu::Input menuKey(uint32_t key, bool down)
+aqua::menu::Input menuKey(uint32_t key, bool down)
 {
-    fukami::menu::Input input;
-    input.type = fukami::menu::Input::Type::key;
+    aqua::menu::Input input;
+    input.type = aqua::menu::Input::Type::key;
     input.code = key;
     input.down = down;
     return input;
@@ -1443,8 +1443,8 @@ void SdlPresentation::Impl::toggleMenu()
         hold.left = hold.right = hold.up = hold.down = false;
     int x = 0, y = 0;
     SDL_GetMouseState(&x, &y);
-    fukami::menu::Input position;
-    position.type = fukami::menu::Input::Type::mousePosition;
+    aqua::menu::Input position;
+    position.type = aqua::menu::Input::Type::mousePosition;
     const float scale = pixelsPerPoint(window);
     position.x = static_cast<float>(x) * scale;
     position.y = static_cast<float>(y) * scale;
@@ -1489,7 +1489,7 @@ void SdlPresentation::Impl::postStick(bool &held, bool now, uint32_t key)
 // are forwarded too: the menu closes a combo with them, else itself.
 void SdlPresentation::Impl::routeMenuEvent(const SDL_Event &event)
 {
-    using Input = fukami::menu::Input;
+    using Input = aqua::menu::Input;
     if (event.type == SDL_CONTROLLERDEVICEREMOVED)
     {
         // Drop the removed controller's stick state (releasing a direction it
@@ -1613,15 +1613,15 @@ void SdlPresentation::Impl::serviceMenu()
         {
             bridgeImage = image;
             setOverlay = reinterpret_cast<void (*)(RrvPcsx2GsBridgeOverlayFrame, void *)>(entry);
-            setOverlay(&fukami::menu::Menu::frameCallback, menu.get());
+            setOverlay(&aqua::menu::Menu::frameCallback, menu.get());
             menu->setAvailable(true);
-            std::fprintf(stderr, "[fukami-menu] in-game menu ready (Esc or F1; settings %s)\n",
+            std::fprintf(stderr, "[aqua-menu] in-game menu ready (Esc or F1; settings %s)\n",
                          menu->iniPath().empty() ? "not saved" : "saved to the launch's settings file");
         }
         else if (found < 0)
         {
             overlayUnavailable = true;
-            std::fprintf(stderr, "[fukami-menu] bridge has no overlay support; in-game menu unavailable\n");
+            std::fprintf(stderr, "[aqua-menu] bridge has no overlay support; in-game menu unavailable\n");
         }
     }
     // Requests made in the menu (GS owner thread) are carried out here.
@@ -1629,12 +1629,12 @@ void SdlPresentation::Impl::serviceMenu()
         requestFullscreen(fullscreen == 1);
     if (menu->takeQuitRequest())
     {
-        std::fprintf(stderr, "[fukami-menu] quit\n");
+        std::fprintf(stderr, "[aqua-menu] quit\n");
         closeRequested = true;
     }
-    if (menu->takeRestartRequest() && fukami::app::canRestart())
+    if (menu->takeRestartRequest() && aqua::app::canRestart())
     {
-        std::fprintf(stderr, "[fukami-menu] restart requested\n");
+        std::fprintf(stderr, "[aqua-menu] restart requested\n");
         restartAfterClose = true;
         closeRequested = true;
     }
@@ -1696,7 +1696,7 @@ bool SdlPresentation::create(const char *title, std::string *error)
     if (startFullscreen)
         impl->applyDisplayRefresh(true, MonitorFromPoint(POINT{0, 0}, MONITOR_DEFAULTTOPRIMARY));
 #endif
-    impl->window = SDL_CreateWindow(title ? title : "Fukami", SDL_WINDOWPOS_CENTERED,
+    impl->window = SDL_CreateWindow(title ? title : "Aqua Aqua", SDL_WINDOWPOS_CENTERED,
                                     SDL_WINDOWPOS_CENTERED, windowWidth, windowHeight,
                                     kApiWindowFlag | SDL_WINDOW_RESIZABLE |
                                         SDL_WINDOW_ALLOW_HIGHDPI |
@@ -1784,7 +1784,7 @@ bool SdlPresentation::create(const char *title, std::string *error)
     // The in-game menu reads/writes the launch's settings file (empty: none).
     // It becomes visible once the bridge accepts its overlay (pumpEvents).
     // In the app, a setting the file does not have shows the app's bundled default (as the launcher used it).
-    impl->menu = std::make_shared<fukami::menu::Menu>(fukami::app::iniPath(), fukami::app::defaultIniPath());
+    impl->menu = std::make_shared<aqua::menu::Menu>(aqua::app::iniPath(), aqua::app::defaultIniPath());
     impl->lastFullscreen = windowFullscreen(impl->window);
     impl->applyDisplayRefresh(impl->lastFullscreen);
     impl->menu->fullscreenChanged(impl->lastFullscreen, false);
@@ -1831,10 +1831,10 @@ void SdlPresentation::destroy()
         // The menu's Restart: the product has stopped exactly as for a window
         // close (runtime and GS torn down first); start it again so the
         // settings file is read anew. restart() returns only on failure.
-        std::fprintf(stderr, "[fukami-menu] restarting to apply settings\n");
+        std::fprintf(stderr, "[aqua-menu] restarting to apply settings\n");
         std::fflush(nullptr);
-        fukami::app::restart();
-        std::fprintf(stderr, "[fukami-menu] restart failed; relaunch the app\n");
+        aqua::app::restart();
+        std::fprintf(stderr, "[aqua-menu] restart failed; relaunch the app\n");
     }
 }
 

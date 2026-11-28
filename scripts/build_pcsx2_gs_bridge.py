@@ -161,7 +161,7 @@ def main() -> int:
     git(clean_source, "diff", "--cached", "--check")
 
     # Release binaries must not carry the builder's directory names (assert messages and PDB paths).
-    maps = [f"{clean_source.as_posix()}=/pcsx2", f"{ROOT.as_posix()}=/fukami", f"{build_dir.as_posix()}=/bridge-build"]
+    maps = [f"{clean_source.as_posix()}=/pcsx2", f"{ROOT.as_posix()}=/aqua", f"{build_dir.as_posix()}=/bridge-build"]
     prefix_map = " ".join(f"/clang:-ffile-prefix-map={entry}" for entry in maps)
     # Multi-ISA GS (SSE4/AVX/AVX2 selected at run time), as the Linux build; not the build machine's own ISA.
     configure = ["cmake", "-S", str(clean_source), "-B", str(build_dir), "-G", "Ninja",

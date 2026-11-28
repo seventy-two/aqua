@@ -44,7 +44,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -75,7 +75,7 @@
     "RRV_RR5_WIDESCREEN=16:9",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -110,7 +110,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_WINDOW_FULLSCREEN=1",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -144,7 +144,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -179,7 +179,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_WINDOW_FULLSCREEN=1",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -213,7 +213,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -248,7 +248,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_WINDOW_FULLSCREEN=1",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -282,7 +282,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -317,7 +317,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_WINDOW_FULLSCREEN=1",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -351,7 +351,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -386,7 +386,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_PCSX2_GS_INTEGER_SCALING=1",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -420,7 +420,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -455,7 +455,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_PCSX2_GS_INTEGER_SCALING=1",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -489,7 +489,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -524,7 +524,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_PCSX2_GS_INTEGER_SCALING=1",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -558,7 +558,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -593,7 +593,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_PCSX2_GS_INTEGER_SCALING=1",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -627,7 +627,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -661,7 +661,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -696,7 +696,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_PCSX2_GS_PRESENT_PACING=0",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -730,7 +730,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -765,7 +765,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_PCSX2_GS_PRESENT_PACING=0",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -799,7 +799,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -834,7 +834,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_PCSX2_GS_PRESENT_PACING=0",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -868,7 +868,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -903,7 +903,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_PCSX2_GS_PRESENT_PACING=0",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -937,7 +937,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -972,7 +972,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1006,7 +1006,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1041,7 +1041,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1075,7 +1075,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1110,7 +1110,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1144,7 +1144,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1179,7 +1179,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1214,7 +1214,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1248,7 +1248,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1283,7 +1283,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1317,7 +1317,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1352,7 +1352,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1386,7 +1386,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1421,7 +1421,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1455,7 +1455,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1488,7 +1488,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1522,7 +1522,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1555,7 +1555,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1589,7 +1589,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1622,7 +1622,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1656,7 +1656,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1689,7 +1689,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1723,7 +1723,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1757,7 +1757,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1792,7 +1792,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1826,7 +1826,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1861,7 +1861,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1895,7 +1895,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1930,7 +1930,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1964,7 +1964,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -1999,7 +1999,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2033,7 +2033,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2068,7 +2068,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2102,7 +2102,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2137,7 +2137,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2171,7 +2171,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2206,7 +2206,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2240,7 +2240,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2275,7 +2275,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2309,7 +2309,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2342,7 +2342,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2376,7 +2376,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2409,7 +2409,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2443,7 +2443,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2476,7 +2476,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2510,7 +2510,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2543,7 +2543,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2577,7 +2577,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2610,7 +2610,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2644,7 +2644,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2677,7 +2677,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2711,7 +2711,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2744,7 +2744,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2778,7 +2778,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2811,7 +2811,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2843,7 +2843,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2877,7 +2877,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2909,7 +2909,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2943,7 +2943,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -2975,7 +2975,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3009,7 +3009,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3041,7 +3041,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3075,7 +3075,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3106,7 +3106,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3140,7 +3140,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3171,7 +3171,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3205,7 +3205,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3236,7 +3236,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3270,7 +3270,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3301,7 +3301,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3335,7 +3335,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3369,7 +3369,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3403,7 +3403,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3437,7 +3437,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3471,7 +3471,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3505,7 +3505,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3539,7 +3539,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3573,7 +3573,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3607,7 +3607,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3638,7 +3638,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3669,7 +3669,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3700,7 +3700,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3731,7 +3731,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3762,7 +3762,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3793,7 +3793,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3824,7 +3824,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=auto",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3855,7 +3855,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3886,7 +3886,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3917,7 +3917,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=16:10",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3948,7 +3948,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -3979,7 +3979,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=stretch",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4013,7 +4013,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4045,7 +4045,7 @@
     "RRV_RR5_WIDESCREEN=16:9",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4078,7 +4078,7 @@
     "RRV_PCSX2_GS_HUD_SCALE=0.75",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4112,7 +4112,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4144,7 +4144,7 @@
     "RRV_RR5_WIDESCREEN=16:9",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4178,7 +4178,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4212,7 +4212,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=auto",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4246,7 +4246,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4280,7 +4280,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4314,7 +4314,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:10",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4348,7 +4348,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4382,7 +4382,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=stretch",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4416,7 +4416,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:10",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4448,7 +4448,7 @@
     "RRV_RR5_WIDESCREEN=16:10",
     "RRV_PCSX2_GS_ASPECT=16:10",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4481,7 +4481,7 @@
     "RRV_PCSX2_GS_HUD_SCALE=0.83333333333333326",
     "RRV_PCSX2_GS_ASPECT=16:10",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4515,7 +4515,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:10",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4547,7 +4547,7 @@
     "RRV_RR5_WIDESCREEN=16:10",
     "RRV_PCSX2_GS_ASPECT=16:10",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4581,7 +4581,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:10",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4615,7 +4615,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=auto",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4649,7 +4649,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4683,7 +4683,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4717,7 +4717,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:10",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4751,7 +4751,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4785,7 +4785,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=stretch",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4819,7 +4819,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4851,7 +4851,7 @@
     "RRV_RR5_WIDESCREEN=21:9",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4884,7 +4884,7 @@
     "RRV_PCSX2_GS_HUD_SCALE=0.5714285714285714",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4918,7 +4918,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4950,7 +4950,7 @@
     "RRV_RR5_WIDESCREEN=21:9",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -4984,7 +4984,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5018,7 +5018,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=auto",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5052,7 +5052,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5086,7 +5086,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5120,7 +5120,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:10",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5154,7 +5154,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5188,7 +5188,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=stretch",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5222,7 +5222,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5256,7 +5256,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=auto",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5290,7 +5290,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5324,7 +5324,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5358,7 +5358,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:10",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5392,7 +5392,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5426,7 +5426,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=stretch",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5460,7 +5460,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5495,7 +5495,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_WINDOW_SIZE=1280x720",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5530,7 +5530,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_WINDOW_SIZE=1920x1080",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5565,7 +5565,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_WINDOW_SIZE=800x600",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5599,7 +5599,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5633,7 +5633,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5667,7 +5667,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5701,7 +5701,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5735,7 +5735,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5769,7 +5769,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5803,7 +5803,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5837,7 +5837,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5871,7 +5871,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5905,7 +5905,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5939,7 +5939,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -5974,7 +5974,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6009,7 +6009,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6044,7 +6044,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6078,7 +6078,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6113,7 +6113,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6148,7 +6148,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6183,7 +6183,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6218,7 +6218,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6251,7 +6251,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6285,7 +6285,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6319,7 +6319,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6353,7 +6353,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6387,7 +6387,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6421,7 +6421,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6455,7 +6455,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6489,7 +6489,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6524,7 +6524,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6559,7 +6559,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6594,7 +6594,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6629,7 +6629,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6663,7 +6663,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6698,7 +6698,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6733,7 +6733,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6763,7 +6763,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6796,7 +6796,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6827,7 +6827,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6861,7 +6861,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6890,7 +6890,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6922,7 +6922,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6953,7 +6953,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -6987,7 +6987,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7025,7 +7025,7 @@
     "RRV_PCSX2_GS_INTEGER_SCALING=1",
     "RRV_PCSX2_GS_PRESENT_PACING=0",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7059,7 +7059,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>",
+    "RRV_AQUA_INI=<INI>",
     "RRV_PCSX2_GS_HUD_SCALE=0.75",
     "RRV_PCSX2_GS_VSYNC=0"
    ]
@@ -7095,7 +7095,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>",
+    "RRV_AQUA_INI=<INI>",
     "RRV_RR5_WIDESCREEN=16:9"
    ]
   },
@@ -7130,7 +7130,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>",
+    "RRV_AQUA_INI=<INI>",
     "RRV_FOO=1",
     "RRV_FRONTEND_DIAG=1"
    ]
@@ -7166,7 +7166,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>",
+    "RRV_AQUA_INI=<INI>",
     "RRV_PCSX2_GS_HUD_SCALE=0.5"
    ]
   },
@@ -7201,7 +7201,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:10",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7235,7 +7235,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7269,7 +7269,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7301,7 +7301,7 @@
     "RRV_RR5_WIDESCREEN=21:9",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7337,7 +7337,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7371,7 +7371,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7404,7 +7404,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7440,7 +7440,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7477,7 +7477,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7514,7 +7514,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7550,7 +7550,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7587,7 +7587,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7624,7 +7624,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7659,7 +7659,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7694,7 +7694,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7731,7 +7731,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_WINDOW_FULLSCREEN=1",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7768,7 +7768,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_PCSX2_GS_INTEGER_SCALING=1",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7805,7 +7805,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_PCSX2_GS_PRESENT_PACING=0",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7841,7 +7841,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7875,7 +7875,7 @@
     "RRV_RR5_WIDESCREEN=16:9",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7913,7 +7913,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7951,7 +7951,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -7988,7 +7988,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8026,7 +8026,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8060,7 +8060,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8097,7 +8097,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=21:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8133,7 +8133,7 @@
     "RRV_PCSX2_GS_HUD_SCALE=0.75",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8170,7 +8170,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8205,7 +8205,7 @@
     "RRV_RR5_WIDESCREEN=16:9",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8242,7 +8242,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=auto",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8279,7 +8279,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=stretch",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8317,7 +8317,7 @@
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_WINDOW_SIZE=1600x900",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8354,7 +8354,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8391,7 +8391,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8431,7 +8431,7 @@
     "RRV_PCSX2_GS_HUD_SCALE=0.83333333333333326",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8472,7 +8472,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8510,7 +8510,7 @@
     "RRV_RR5_NATIVE_HOT=1",
     "RRV_PCSX2_GS_ASPECT=4:3",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8548,7 +8548,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8581,7 +8581,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   },
   {
@@ -8618,7 +8618,7 @@
     "RRV_PCSX2_GS_HUD_MODE=race",
     "RRV_PCSX2_GS_ASPECT=16:9",
     "RRV_GATE4_START_CLOCK=<SESSION>/start-clock.txt",
-    "RRV_FUKAMI_INI=<INI>"
+    "RRV_AQUA_INI=<INI>"
    ]
   }
  ],

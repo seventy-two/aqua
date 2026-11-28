@@ -1,11 +1,11 @@
-// Fukami in-game menu (src/app/fukami_menu.cpp) against a fake bridge UI
+// AquaAqua in-game menu (src/app/aqua_menu.cpp) against a fake bridge UI
 // table: no UI work while closed, every menu setting drawn, changes saved to
 // the settings file with its comments kept, live options applied, restart-only
 // options flagged, Esc/B backing out of a combo before the menu, fullscreen
 // persisted only when it differs.
-#include "fukami_app.h"
-#include "fukami_menu.h"
-#include "fukami_settings.h"
+#include "aqua_app.h"
+#include "aqua_menu.h"
+#include "aqua_settings.h"
 
 #include "../tools/pcsx2-gs-bridge/rrv_pcsx2_gs_bridge.h"
 
@@ -28,7 +28,7 @@
 
 namespace fs = std::filesystem;
 
-// ---- fukami::app stand-ins (fukami_app.mm is the real one) -----------------
+// ---- aqua::app stand-ins (aqua_app.mm is the real one) -----------------
 namespace {
 bool g_canRestart = false;
 fs::path g_saves;
@@ -36,7 +36,7 @@ fs::path g_logs;
 std::vector<fs::path> g_revealed;
 } // namespace
 
-namespace fukami::app {
+namespace aqua::app {
 bool inApp() { return g_canRestart; }
 std::filesystem::path iniPath() { return {}; }
 std::filesystem::path defaultIniPath() { return {}; }
@@ -45,7 +45,7 @@ void restart() {}
 std::filesystem::path savesFolder() { return g_saves; }
 std::filesystem::path logsFolder() { return g_logs; }
 void reveal(const std::filesystem::path &path) { g_revealed.push_back(path); }
-} // namespace fukami::app
+} // namespace aqua::app
 
 namespace {
 
@@ -183,23 +183,23 @@ std::string readFile(const fs::path &path)
     return text.str();
 }
 
-void frame(fukami::menu::Menu &menu)
+void frame(aqua::menu::Menu &menu)
 {
     g_calls.clear();
     const RrvPcsx2GsBridgeUi ui = fakeUi();
-    fukami::menu::Menu::frameCallback(&menu, &ui);
+    aqua::menu::Menu::frameCallback(&menu, &ui);
 }
 
-fukami::menu::Input key(uint32_t code, bool down)
+aqua::menu::Input key(uint32_t code, bool down)
 {
-    fukami::menu::Input input;
+    aqua::menu::Input input;
     input.code = code;
     input.down = down;
     return input;
 }
 
 const std::string kIni =
-    "# Fukami settings\n"
+    "# AquaAqua settings\n"
     "[display]\n"
     "; picture\n"
     "ratio = 16:9\n"
@@ -214,7 +214,7 @@ const std::string kIni =
 
 void testClosedMenuDoesNothing(const fs::path &ini)
 {
-    fukami::menu::Menu menu(ini);
+    aqua::menu::Menu menu(ini);
     frame(menu);
     expect(g_calls.empty(), "no UI calls while closed and never opened");
     menu.open();
@@ -235,14 +235,14 @@ void testClosedMenuDoesNothing(const fs::path &ini)
 
 void testDrawsEveryMenuSetting(const fs::path &ini)
 {
-    fukami::menu::Menu menu(ini);
+    aqua::menu::Menu menu(ini);
     menu.setAvailable(true);
     menu.open();
     frame(menu);
-    expect(called("clear") && called("begin Fukami 1") && called("default-focus") && called("end"),
+    expect(called("clear") && called("begin AquaAqua 1") && called("default-focus") && called("end"),
            "first open frame clears input, appears, focuses Resume");
     int inMenu = 0;
-    for (const auto &spec : fukami::settings::schema())
+    for (const auto &spec : aqua::settings::schema())
     {
         if (!spec.inMenu)
             continue;
@@ -267,12 +267,12 @@ void testDrawsEveryMenuSetting(const fs::path &ini)
     expect(!called("warning Restart"), "nothing pending at open");
     expect(!called("section Files"), "no Files section without folders");
     frame(menu);
-    expect(called("begin Fukami 0"), "later frames are not appearing");
+    expect(called("begin AquaAqua 0"), "later frames are not appearing");
 }
 
 void testLiveChangeSavesAndApplies(const fs::path &ini)
 {
-    fukami::menu::Menu menu(ini);
+    aqua::menu::Menu menu(ini);
     menu.setAvailable(true);
     menu.open();
     frame(menu);
@@ -281,7 +281,7 @@ void testLiveChangeSavesAndApplies(const fs::path &ini)
     expect(called("set-fxaa 1"), "FXAA applied live");
     const std::string text = readFile(ini);
     expect(text.find("fxaa = true\n") != std::string::npos, "FXAA saved");
-    expect(text.find("# Fukami settings\n[display]\n; picture\n") == 0 && text.find("RRV_CUSTOM = 1") != std::string::npos,
+    expect(text.find("# AquaAqua settings\n[display]\n; picture\n") == 0 && text.find("RRV_CUSTOM = 1") != std::string::npos,
            "comments and unknown sections kept");
     frame(menu);
     expect(!called("warning Restart"), "a live setting needs no restart");
@@ -301,7 +301,7 @@ void testLiveChangeSavesAndApplies(const fs::path &ini)
 
 void testRestartOnlyChange(const fs::path &ini)
 {
-    fukami::menu::Menu menu(ini);
+    aqua::menu::Menu menu(ini);
     menu.setAvailable(true);
     menu.open();
     frame(menu);
@@ -332,7 +332,7 @@ void testRestartOnlyChange(const fs::path &ini)
 
 void testBackKeys(const fs::path &ini)
 {
-    fukami::menu::Menu menu(ini);
+    aqua::menu::Menu menu(ini);
     menu.setAvailable(true);
     menu.open();
     frame(menu);
@@ -363,7 +363,7 @@ void testBackKeys(const fs::path &ini)
 
 void testFullscreen(const fs::path &ini)
 {
-    fukami::menu::Menu menu(ini);
+    aqua::menu::Menu menu(ini);
     menu.setAvailable(true);
     menu.fullscreenChanged(false, false);
     menu.open();
@@ -391,7 +391,7 @@ void testPackageDefaults(const fs::path &ini)
     defaults += ".default";
     std::ofstream(defaults, std::ios::trunc)
         << "[display]\nratio = 4:3\n[rendering]\nscale = 2\naniso = 8\n[timing]\nsplit_gs = true\npacer_spin = 17\n";
-    fukami::menu::Menu menu(ini, defaults);
+    aqua::menu::Menu menu(ini, defaults);
     menu.setAvailable(true);
     menu.open();
     frame(menu);
@@ -424,9 +424,9 @@ void testPackageDefaults(const fs::path &ini)
 
 void testFilesAndNoIni()
 {
-    g_saves = "/tmp/fukami-saves";
-    g_logs = "/tmp/fukami-logs";
-    fukami::menu::Menu menu{fs::path()};
+    g_saves = "/tmp/aqua-saves";
+    g_logs = "/tmp/aqua-logs";
+    aqua::menu::Menu menu{fs::path()};
     menu.setAvailable(true);
     menu.open();
     frame(menu);
@@ -448,7 +448,7 @@ void testFilesAndNoIni()
 int main()
 {
     ::unsetenv("RRV_RR5_WIDESCREEN");
-    const fs::path ini = fs::temp_directory_path() / ("fukami-menu-" + std::to_string(getpid()) + ".ini");
+    const fs::path ini = fs::temp_directory_path() / ("aqua-menu-" + std::to_string(getpid()) + ".ini");
     const auto reset = [&] {
         std::ofstream(ini, std::ios::trunc) << kIni;
     };
@@ -473,6 +473,6 @@ int main()
         std::cerr << failures << " failure(s)\n";
         return 1;
     }
-    std::cout << "fukami menu tests passed\n";
+    std::cout << "aqua menu tests passed\n";
     return 0;
 }

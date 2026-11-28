@@ -1,6 +1,6 @@
-// Fukami in-game menu: content and state. The menu is drawn by PCSX2's Dear
+// AquaAqua in-game menu: content and state. The menu is drawn by PCSX2's Dear
 // ImGui inside the GS bridge (rrv_pcsx2_gs_bridge_set_overlay); this module
-// decides what it shows and keeps the settings file (fukami_settings) in step.
+// decides what it shows and keeps the settings file (aqua_settings) in step.
 //
 // Threads. The SDL host (src/host/rrv_sdl_presentation.cpp) owns the main
 // thread: it opens/closes the menu, posts input while it is open, reports the
@@ -21,11 +21,11 @@
 #include <string>
 #include <string_view>
 
-#include "fukami_settings.h"
+#include "aqua_settings.h"
 
 struct RrvPcsx2GsBridgeUi;
 
-namespace fukami::menu {
+namespace aqua::menu {
 
 // One input event in bridge UI terms (RRV_PCSX2_GS_UI_KEY_* for keys; mouse
 // positions in drawable pixels).
@@ -112,4 +112,4 @@ private:
     std::map<std::string, std::string> m_values; // "section.key" -> shown value
 };
 
-} // namespace fukami::menu
+} // namespace aqua::menu

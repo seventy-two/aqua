@@ -183,7 +183,7 @@ class CommandLineTests(unittest.TestCase):
 
 
 @unittest.skipUnless((ROOT / 'generated/rr5/native/manifest.json').is_file(),
-                     'generated game code is absent (run scripts/fukami_generate.py)')
+                     'generated game code is absent (run scripts/aqua_generate.py)')
 class CommittedNativeFiles(unittest.TestCase):
     """generated/rr5/native is the generator's output for generated/rr5 and its own manifest."""
 

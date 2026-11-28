@@ -1,8 +1,8 @@
 @echo off
-rem Play Aqua Aqua on Windows with the Fukami build of this repository.
+rem Play Aqua Aqua on Windows with the AquaAqua build of this repository.
 rem
 rem Layout (the folder this file sits in):
-rem   Fukami\        the packaged app (local\app\<version>-windows\Fukami from build_windows.bat)
+rem   AquaAqua\        the packaged app (local\app\<version>-windows\AquaAqua from build_windows.bat)
 rem   disc\          your disc's files: SLUS_201.62, SYSTEM.CNF, AUDIO\, DATA\, USR\ (never shared)
 rem   saves\         memory cards (made on first run)
 rem   play.bat       this file
@@ -11,7 +11,7 @@ rem Keyboard: arrows move, Space = Cross, C = Circle, Z = Square, X = Triangle, 
 rem A connected controller works too. F11 toggles fullscreen.
 setlocal
 set "HERE=%~dp0"
-set "APP=%HERE%Fukami"
+set "APP=%HERE%AquaAqua"
 if not defined WETRIX_DISC set "WETRIX_DISC=%HERE%disc"
 if not exist "%WETRIX_DISC%\SLUS_201.62" (
     echo Put the disc's files in %WETRIX_DISC% ^(SLUS_201.62, AUDIO, DATA, USR^).
@@ -61,9 +61,9 @@ set RRV_VU1GS_EXECUTION=owner-async
 rem VU1 (geometry) and the GS on two threads: VU1 is the heaviest work, so it gets a core of its own.
 if not defined RRV_VU1GS_SPLIT set RRV_VU1GS_SPLIT=1
 set RRV_GS_RENDER_MODE=full
-rem Fukami's launcher default: no hardware mipmapping (with it, the intro planet shows white holes).
+rem AquaAqua's launcher default: no hardware mipmapping (with it, the intro planet shows white holes).
 if not defined RRV_PCSX2_GS_FULL_HWMIPMAP set RRV_PCSX2_GS_FULL_HWMIPMAP=0
-rem Native hot functions (exact; Fukami's launcher default): faster loading screens.
+rem Native hot functions (exact; AquaAqua's launcher default): faster loading screens.
 if not defined RRV_RR5_NATIVE_HOT set RRV_RR5_NATIVE_HOT=1
 rem Fast loads: no frame pacing while the game reads the disc (0 to load at the PS2's speed).
 if not defined WETRIX_FAST_LOADS set WETRIX_FAST_LOADS=1
@@ -80,7 +80,7 @@ if "%WETRIX_HD_UI%"=="1" if exist "%HERE%textures\SLUS-20162\replacements" (
 rem No PATH3-before-VIF1 hold (a Ridge Racer V timing rule): here it let small texture uploads
 rem overtake their own setup, which left the helper character's hat and body black.
 set RRV_GIF_PATH_LATENCY=0
-set RRV_FUKAMI_CHILD=1
+set RRV_AQUA_CHILD=1
 set "RRV_BOOT_ARGV0=cdrom0:\SLUS_201.62;1"
 rem Both streams go to the log: with stdout unset, PCSX2 attaches to this console and reopens stderr onto it.
-"%APP%\Fukami.exe" "%WETRIX_DISC%\SLUS_201.62" > "%HERE%last-run.log" 2>&1
+"%APP%\AquaAqua.exe" "%WETRIX_DISC%\SLUS_201.62" > "%HERE%last-run.log" 2>&1

@@ -26,5 +26,5 @@ copies this file.
 
 `main_product.cpp` hashes the ELF it is asked to load (`rrv_elf_identity.h`) and refuses to start (exit 3, with a
 message) unless it is the ELF recorded in `generated/rr5/source-manifest.json` (`game_input.sha256`, embedded at
-configure time as `RRV_GAME_ELF_SHA256`). `./run.sh` and the Fukami.app first-launch path (which re-executes this
+configure time as `RRV_GAME_ELF_SHA256`). `./run.sh` and the AquaAqua.app first-launch path (which re-executes this
 binary with the extracted `SLUS_200.02`) both reach it.

@@ -127,7 +127,7 @@ endif()
 
 include("${CMAKE_SOURCE_DIR}/cmake/RrvProductGate.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/RrvDiscExtract.cmake")
-include("${CMAKE_SOURCE_DIR}/cmake/RrvFukamiApp.cmake")
+include("${CMAKE_SOURCE_DIR}/cmake/RrvAquaApp.cmake")
 
 if(RRV_BUILD_ORACLE_F7)
     if(NOT EXISTS "${CMAKE_SOURCE_DIR}/cmake/RrvOracleF7.cmake")

@@ -1,6 +1,6 @@
 // Aqua Aqua / Wetrix 2 override layer: the only place game behaviour changes (docs/ARCHITECTURE.md).
 //
-// Fukami's Ridge Racer V layer (src/product/patches.cpp before the Wetrix fork) held RRV's
+// AquaAqua's Ridge Racer V layer (src/product/patches.cpp before the Wetrix fork) held RRV's
 // address-specific fixes and enhancements; this file keeps its game-independent machinery
 // (library-stub binding, native hot functions, RRV_FN_HITS) and adds Wetrix's own patches.
 // Game: Aqua Aqua (USA, SLUS_201.62), the NTSC release of Aqua Aqua: Wetrix 2.0.
@@ -32,7 +32,7 @@
 // ── Display: keep a CRT read circuit enabled ──────────────────────────────
 // The runtime's sceGsResetGraph never sets PMODE, and sceGsPutDispEnv copies the
 // environment's PMODE (0, as sceGsSetDefDispEnv leaves it) over the register. With no
-// read circuit enabled the presenter shows its magenta clear every frame. Fukami found
+// read circuit enabled the presenter shows its magenta clear every frame. AquaAqua found
 // and measured this on RRV (PMODE 0x66: EN2 with hardware's mode bits, the value read
 // from a real console); the same libgraph calls do the same in Wetrix.
 #include "wetrix_sdk_addrs.h" // generated/rr5/native: SDK addresses in this ELF (scripts/wetrix_generate.py)
@@ -50,10 +50,10 @@ static void patch_sceGsResetGraph(uint8_t* rdram, R5900Context* ctx, PS2Runtime*
 
 // ── Sound driver: stand-in for sceSpu2Remote ─────────────────────────────
 // The game drives Sony's IOP sound driver (RSPU2DRV) through sceSpu2Remote(wait, command, args...)
-// and asserts (BREAK) on some results at boot. Until the sound driver is modelled (Fukami's
+// and asserts (BREAK) on some results at boot. Until the sound driver is modelled (AquaAqua's
 // src/audio/rspu2_driver.cpp covers Ridge Racer's commands, not these), answer as the driver would:
 // 0x11 (write) returns the size transferred, 0x13 (is the transfer complete) returns 1, and anything
-// else echoes its data, as Fukami's RRV stand-in (src/hle/spu2.cpp) does. No sound comes out.
+// else echoes its data, as AquaAqua's RRV stand-in (src/hle/spu2.cpp) does. No sound comes out.
 [[maybe_unused]] static void patch_sceSpu2Remote(uint8_t*, R5900Context* ctx, PS2Runtime* runtime) {
     runtime->gate3ChargeNamedHleV1(ctx, "patch:sceSpu2Remote");
     const uint32_t command = GPR_U32(ctx, 5), data = GPR_U32(ctx, 6), size = GPR_U32(ctx, 7);
@@ -245,7 +245,7 @@ static void patch_pipeSelectTrace(uint8_t* rdram, R5900Context* ctx, PS2Runtime*
     g_pipeSelectOrig(rdram, ctx, runtime);
 }
 
-// ── Library-import stubs (from Fukami) ────────────────────────────────────
+// ── Library-import stubs (from AquaAqua) ────────────────────────────────────
 // The recompiler emits C++ bodies for rrv.toml `stubs` but not `untracked_stubs`.
 // We bind the missing ones to their ps2_stubs:: handlers at runtime.  The raw
 // ps2_stubs functions do NOT advance ctx->pc, so when one is reached via direct
@@ -329,7 +329,7 @@ void rrvDumpFnHits(const char* why) {
     std::fputc('\n', stderr);
 }
 
-// ── Native hot functions (from Fukami; list in scripts/wetrix_generate.py) ─
+// ── Native hot functions (from AquaAqua; list in scripts/wetrix_generate.py) ─
 #include <array>
 #include <utility>
 namespace rrv_native {
@@ -560,7 +560,7 @@ void registerPatches(PS2Runtime& runtime)
         }).detach();
     }
 
-    // Aqua Aqua registers a guest INTC handler (AddIntcHandler) and may set alarms. Fukami's runtime
+    // Aqua Aqua registers a guest INTC handler (AddIntcHandler) and may set alarms. AquaAqua's runtime
     // delivers both, but refuses them unless bound: Ridge Racer V uses neither, so the paths were only
     // exercised by its asset-free tests (ps2_runtime.h, gate3BindUnqualified*PolicyV1).
     runtime.gate3BindUnqualifiedIntcHandlerPolicyV1();
@@ -583,7 +583,7 @@ void registerPatches(PS2Runtime& runtime)
 
 #if !defined(RRV_GATE8_SPU2)
     // sceSpu2Remote: the sound driver stand-in (see above), for builds without the SPU2 core.
-    // With it (RRV_GATE8_SPU2), the game's own sceSpu2Remote reaches Fukami's host RSPU2DRV
+    // With it (RRV_GATE8_SPU2), the game's own sceSpu2Remote reaches AquaAqua's host RSPU2DRV
     // (src/audio/rspu2_driver.cpp) and BGM.IRX's RPCs reach src/audio/wetrix_bgm.cpp.
     runtime.registerFunction(wetrix::sdk::k_sceSpu2Remote, patch_sceSpu2Remote);
 #endif

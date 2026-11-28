@@ -1,6 +1,6 @@
 # Third-party notices
 
-Fukami is licensed under the GNU GPL v3.0 ([LICENSE](LICENSE)). It includes, links or is derived from the following.
+Aqua Aqua is licensed under the GNU GPL v3.0 ([LICENSE](LICENSE)). It includes, links or is derived from the following.
 Each keeps its own licence and copyright notices, in its source files and in the licence files of the downloaded
 sources.
 
@@ -14,4 +14,4 @@ sources.
 | [sse2neon](https://github.com/DLTcollab/sse2neon) | fetched at a pinned revision | MIT |
 | Libraries bundled in release builds (freetype, libjpeg, libpng, libwebp, lz4, ryml, zstd, SDL3 and the Linux set) | listed in the `LICENSE-NOTICES.txt` inside each release | their own licences |
 
-Fukami's own icon (`tools/fukami-app/fukami.png`) is original artwork released under the same GPL-3.0 licence.
+AquaAqua's own icon (`tools/aqua-app/aqua.png`) is original artwork released under the same GPL-3.0 licence.

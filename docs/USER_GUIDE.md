@@ -1,7 +1,7 @@
-# Fukami user guide
+# Aqua Aqua user guide
 
-Fukami plays Ridge Racer V (USA, `SLUS-20002`) natively on Windows, macOS (Apple silicon) and the Steam Deck.
-**No game data is included: you need your own copy of the game.** Fukami is not affiliated with or endorsed by
+Aqua Aqua plays Ridge Racer V (USA, `SLUS-20002`) natively on Windows, macOS (Apple silicon) and the Steam Deck.
+**No game data is included: you need your own copy of the game.** Aqua Aqua is not affiliated with or endorsed by
 Bandai Namco or Sony.
 
 ## What you need
@@ -16,31 +16,31 @@ Only the USA disc is supported. A different release or a damaged dump is refused
 ## Windows
 
 1. Install the Microsoft Visual C++ Redistributable (x64) if you do not have it.
-2. Unzip `Fukami-<version>-windows-x86_64.zip` to any folder and run **Fukami.exe**.
-3. Fukami asks for your disc image (the CHD, or the `.cue` of a `.cue`/`.bin` pair); you can also drop it on Fukami.exe.
-   It checks the disc and unpacks the game files once into `%LOCALAPPDATA%\Fukami`, where your settings and saves live too.
+2. Unzip `AquaAqua-<version>-windows-x86_64.zip` to any folder and run **AquaAqua.exe**.
+3. Aqua Aqua asks for your disc image (the CHD, or the `.cue` of a `.cue`/`.bin` pair); you can also drop it on AquaAqua.exe.
+   It checks the disc and unpacks the game files once into `%LOCALAPPDATA%\AquaAqua`, where your settings and saves live too.
 4. The game starts fullscreen. Direct3D 11 is used by default; if it does not start or misbehaves with your graphics
    driver, set **Graphics API** to Vulkan in the menu.
 
 ## macOS
 
-1. Unzip `Fukami-<version>-macos-arm64.zip` and drag **Fukami** to Applications.
-2. The first time, macOS asks before opening an app that is not from the App Store. Right-click Fukami and choose
+1. Unzip `AquaAqua-<version>-macos-arm64.zip` and drag **Aqua Aqua** to Applications.
+2. The first time, macOS asks before opening an app that is not from the App Store. Right-click Aqua Aqua and choose
    **Open**, then **Open** again. (Or open it once, then System Settings → Privacy & Security → **Open Anyway**.)
-   Fukami is signed ad-hoc and not yet notarised, so this step is expected.
-3. Fukami asks for your disc image. Click **Choose Disc Image…** and pick the CHD (or the `.cue` of a `.cue`/`.bin` pair). It checks the disc and unpacks the game
+   Aqua Aqua is signed ad-hoc and not yet notarised, so this step is expected.
+3. Aqua Aqua asks for your disc image. Click **Choose Disc Image…** and pick the CHD (or the `.cue` of a `.cue`/`.bin` pair). It checks the disc and unpacks the game
    files once, with a progress bar (about half a minute). You can delete the CHD afterwards.
 4. The game starts fullscreen.
 
 ## Steam Deck
 
-1. In Desktop Mode, copy `Fukami-<version>-linux-x86_64.tar.gz` and your `.chd` to the Deck. Right-click the
+1. In Desktop Mode, copy `AquaAqua-<version>-linux-x86_64.tar.gz` and your `.chd` to the Deck. Right-click the
    archive and choose Extract.
-2. Open a terminal in the extracted `Fukami` folder and run `./install.sh`. It copies Fukami to
-   `~/Applications/Fukami`, adds a menu entry and adds Fukami to Steam as a non-Steam game.
-3. Put your `.chd` in `~/.local/share/Fukami/` (or start Fukami once from Desktop Mode and pick it). The first start
+2. Open a terminal in the extracted `AquaAqua` folder and run `./install.sh`. It copies Aqua Aqua to
+   `~/Applications/AquaAqua`, adds a menu entry and adds Aqua Aqua to Steam as a non-Steam game.
+3. Put your `.chd` in `~/.local/share/AquaAqua/` (or start Aqua Aqua once from Desktop Mode and pick it). The first start
    unpacks it once.
-4. Switch to Game Mode and start **Fukami** from your library.
+4. Switch to Game Mode and start **Aqua Aqua** from your library.
 
 The Deck build uses 2x internal resolution by default. If the picture stutters, try **Pacer spin** (Performance in the
 menu, or `pacer_spin` under `[timing]`; 0 by default): a value up to 17 keeps one CPU core busy between frames so the
@@ -71,8 +71,8 @@ one takes the free place.
 ## The menu and settings
 
 Esc, F1 or the controller's Guide button opens the settings menu over the game. Changes are saved at once; settings
-marked *restart* apply after **Restart** in the menu. Everything the menu changes is in `fukami.ini` (below), so you can
-also edit it while Fukami is closed.
+marked *restart* apply after **Restart** in the menu. Everything the menu changes is in `aqua.ini` (below), so you can
+also edit it while Aqua Aqua is closed.
 
 Main options: aspect **ratio** (real widescreen), **scale** (internal resolution), anti-aliasing (AA1, FXAA, CAS), anisotropic
 filtering, **texture filtering** (Bilinear smooths the car textures, which the game draws with visible pixels), mipmaps (off by default),
@@ -85,24 +85,24 @@ previous save is kept.
 
 | | macOS | Linux / Steam Deck |
 |---|---|---|
-| Folder | `~/Library/Application Support/Fukami/` | `~/.local/share/Fukami/` |
+| Folder | `~/Library/Application Support/AquaAqua/` | `~/.local/share/AquaAqua/` |
 
 | Item | What it is |
 |---|---|
-| `fukami.ini` | Your settings (the menu writes it; you can edit it while Fukami is closed) |
+| `aqua.ini` | Your settings (the menu writes it; you can edit it while Aqua Aqua is closed) |
 | `mc/` | Your memory card (saves) |
 | `disc/` | The unpacked game files |
 | `sessions/` | One log folder per play session; only created when **Write logs** (Game section) is on |
 
-A setting missing from `fukami.ini` (for example one added by a newer version) uses the app's default; Fukami does not
-rewrite your file for that. The menu has **Show saves** and **Show logs**. To start over, quit Fukami and delete the
+A setting missing from `aqua.ini` (for example one added by a newer version) uses the app's default; Aqua Aqua does not
+rewrite your file for that. The menu has **Show saves** and **Show logs**. To start over, quit Aqua Aqua and delete the
 folder (your saves go with it).
 
 ### Advanced: environment variables
 
-`fukami.ini` has an `[env]` section for advanced users. Only a short list of names is accepted (documented in the
+`aqua.ini` has an `[env]` section for advanced users. Only a short list of names is accepted (documented in the
 comments of the file). Any other `RRV_` variable is for debugging the game itself and needs `enabled = true` under
-`[developer]`. Without it, Fukami tells you which line is the problem and offers to reset the file. Some of those variables
+`[developer]`. Without it, Aqua Aqua tells you which line is the problem and offers to reset the file. Some of those variables
 write files into your folders; leave developer mode off unless you know why you are turning it on.
 
 ## Troubleshooting

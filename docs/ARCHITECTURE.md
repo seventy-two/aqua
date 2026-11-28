@@ -1,12 +1,12 @@
 # Architecture
 
-How Fukami is put together and what has to stay true when you change it.
+How Aqua Aqua is put together and what has to stay true when you change it.
 
 ## The pipeline
 
 ```text
   your disc (CHD) ──first launch──▶ unpacked game files + SLUS_200.02 (your ELF, checked by SHA-256)
-                                                  │  scripts/fukami_generate.py (build from source)
+                                                  │  scripts/aqua_generate.py (build from source)
                                                   ▼
   generated/rr5/output  (the game's code as C++, generated from your ELF, ignored by git, compiled in place)
         │
@@ -23,7 +23,7 @@ How Fukami is put together and what has to stay true when you change it.
         │  Metal (macOS) / Vulkan (Linux), direct GPU presentation
         ▼
   SDL window, input, audio output   ◀── audio: the game's IOP sound driver over the PCSX2 SPU2 core
-  Fukami app (src/app): disc extraction, settings, in-game menu, launcher
+  Aqua Aqua app (src/app): disc extraction, settings, in-game menu, launcher
 ```
 
 ## Components
@@ -38,7 +38,7 @@ How Fukami is put together and what has to stay true when you change it.
 | Hot functions | `tools/ee-native` | Exact copies of the hottest generated functions with cheaper cycle accounting. |
 | GS | `src/gs-backend`, `tools/pcsx2-gs-bridge`, `tools/patches/pcsx2/` | GS work goes through ABI 5 to PCSX2's GS. |
 | Audio | `src/audio`, `tools/pcsx2-spu2` | The IOP sound driver on a driver thread against the PCSX2 SPU2 core; SDL only outputs. |
-| Settings | `src/app/fukami_settings.cpp` | The one schema: `rrv.ini`, the launcher and the in-game menu all use it. |
+| Settings | `src/app/aqua_settings.cpp` | The one schema: `rrv.ini`, the launcher and the in-game menu all use it. |
 | App | `src/app` | First-launch CHD extraction, settings, menu. |
 | Build | `cmake/`, `scripts/` | Compiles the directories above in place. See [BUILDING.md](../BUILDING.md). |
 

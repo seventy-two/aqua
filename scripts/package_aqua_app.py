@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Assemble Fukami.app from a packaged product runtime (Gate-9 APP1).
+"""Assemble AquaAqua.app from a packaged product runtime (Gate-9 APP1).
 
 Usage:
-  python3 scripts/package_fukami_app.py --runtime NAME [--version 0.1.0]
+  python3 scripts/package_aqua_app.py --runtime NAME [--version 0.1.0]
       [--output local/app] [--workload local/gate3/product-live-v1] [--zip]
 
 Layout (the runtime's executable becomes the app's main executable; its
-startup hook, src/app/fukami_app.mm, does the first-launch setup and
+startup hook, src/app/aqua_app.mm, does the first-launch setup and
 re-executes itself with the launcher environment):
 
-  Fukami.app/Contents/
+  AquaAqua.app/Contents/
     Info.plist                      racing-games category + Game Mode
-    MacOS/Fukami                    runtime/NAME/bin/Fukami
+    MacOS/AquaAqua                    runtime/NAME/bin/AquaAqua
     Frameworks/                     SDL2 + the GS bridge's non-system dylibs
-    Resources/Fukami.icns
-    Resources/fukami-default.ini    rrv.ini with the app defaults
+    Resources/AquaAqua.icns
+    Resources/aqua-default.ini    rrv.ini with the app defaults
     Resources/workload/bound-workload.txt
     Resources/game/.rrv-resource-package.lock
     Resources/game/.rrv-resource-packages/current/   (byte-identical copy)
@@ -47,7 +47,7 @@ import tempfile
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE_ID = 'io.github.danisandoval.fukami'
+BUNDLE_ID = 'io.github.danisandoval.aqua'
 SYSTEM_PREFIXES = ('/usr/lib/', '/System/')
 FORBIDDEN_NAMES = re.compile(r'(?i)(\.(elf|irx|iso|chd|bin|img|gsr|gs|irf)$|^SLUS_|^R5\.ALL$|^SYSTEM\.CNF$)')
 
@@ -141,7 +141,7 @@ def default_ini() -> str:
     body = re.sub(r'(?m)^fullscreen = .*$', 'fullscreen = true', body)
     header = (
         '# =============================================================================\n'
-        '# Fukami settings.\n'
+        '# AquaAqua settings.\n'
         '#\n'
         '# The in-game menu (Esc or F1) changes these and saves them here. You can\n'
         '# also edit this file while the game is closed. Settings marked "restart"\n'
@@ -156,20 +156,20 @@ def default_ini() -> str:
 
 
 def make_icon(resources: Path) -> None:
-    script = ROOT / 'tools/fukami-app/make_icon.py'
-    iconset = resources / 'Fukami.iconset'
+    script = ROOT / 'tools/aqua-app/make_icon.py'
+    iconset = resources / 'AquaAqua.iconset'
     subprocess.run([sys.executable, str(script), str(iconset)], check=True)
-    run('iconutil', '-c', 'icns', str(iconset), '-o', str(resources / 'Fukami.icns'))
+    run('iconutil', '-c', 'icns', str(iconset), '-o', str(resources / 'AquaAqua.icns'))
     shutil.rmtree(iconset)
 
 
 def info_plist(version: str, minimum: str) -> dict:
     return {
-        'CFBundleName': 'Fukami',
-        'CFBundleDisplayName': 'Fukami',
+        'CFBundleName': 'AquaAqua',
+        'CFBundleDisplayName': 'AquaAqua',
         'CFBundleIdentifier': BUNDLE_ID,
-        'CFBundleExecutable': 'Fukami',
-        'CFBundleIconFile': 'Fukami',
+        'CFBundleExecutable': 'AquaAqua',
+        'CFBundleIconFile': 'AquaAqua',
         'CFBundlePackageType': 'APPL',
         'CFBundleShortVersionString': version,
         'CFBundleVersion': version,
@@ -182,13 +182,13 @@ def info_plist(version: str, minimum: str) -> dict:
         'GCSupportsGameMode': True,
         'NSHighResolutionCapable': True,
         'NSSupportsAutomaticGraphicsSwitching': True,
-        'NSHumanReadableCopyright': 'Fukami, GPL-3.0. Not affiliated with Bandai Namco.',
+        'NSHumanReadableCopyright': 'AquaAqua, GPL-3.0. Not affiliated with Bandai Namco.',
     }
 
 
 def notices(frameworks: list[str]) -> str:
     lines = [
-        'Fukami - a static-recompilation port runtime for Ridge Racer V (USA).',
+        'AquaAqua - a static-recompilation port runtime for Ridge Racer V (USA).',
         'Licence: GNU General Public License v3.0.',
         'You must supply your own copy of the game; no game data is included.',
         'Not affiliated with or endorsed by Bandai Namco.',
@@ -204,7 +204,7 @@ def notices(frameworks: list[str]) -> str:
 
 def credits_html(frameworks: list[str]) -> str:
     """Resources/Credits.html: macOS shows it in the standard About panel
-    (SDL's app menu has About Fukami) - Gate-9 APP8."""
+    (SDL's app menu has About AquaAqua) - Gate-9 APP8."""
     items = ''.join(f'<li>{name}</li>' for name in frameworks)
     return (
         '<html><body style="font-family:-apple-system;font-size:11px;text-align:center">'
@@ -229,13 +229,13 @@ def main() -> int:
                         default=(ROOT / 'local/gate3/product-live-v1' if (ROOT / 'local/gate3/product-live-v1/bound-workload.txt').is_file()
                                  else ROOT / 'config/product'),
                         help='directory holding bound-workload.txt (default: your local one, else config/product)')
-    parser.add_argument('--zip', action='store_true', help='also write Fukami-VERSION.zip')
+    parser.add_argument('--zip', action='store_true', help='also write AquaAqua-VERSION.zip')
     args = parser.parse_args()
 
     package = ROOT / 'runtime' / args.runtime
     subprocess.run([sys.executable, str(ROOT / 'scripts/package_gate4_product.py'), '--verify',
                     '--name', args.runtime], check=True)
-    exe = package / 'bin/Fukami'
+    exe = package / 'bin/AquaAqua'
     if not exe.is_file():  # a runtime packaged before the executable was renamed
         exe = package / 'bin/rrv-gate3-candidate'
     bound = args.workload / 'bound-workload.txt'
@@ -243,7 +243,7 @@ def main() -> int:
         sys.exit(f'{bound} is not a product workload')
 
     out = args.output.resolve() / args.version
-    app = out / 'Fukami.app'
+    app = out / 'AquaAqua.app'
     if app.exists():
         shutil.rmtree(app)
     contents = app / 'Contents'
@@ -251,7 +251,7 @@ def main() -> int:
     for folder in (macos, frameworks, resources / 'workload', resources / 'game'):
         folder.mkdir(parents=True)
 
-    main_exe = macos / 'Fukami'
+    main_exe = macos / 'AquaAqua'
     shutil.copy2(exe, main_exe)
     for rp in rpaths(main_exe):
         run('install_name_tool', '-delete_rpath', rp, str(main_exe))
@@ -265,7 +265,7 @@ def main() -> int:
     bridge = resources / 'game/.rrv-resource-packages/current/librrv-pcsx2-gs-bridge.dylib'
     extra = bundle_closure(bridge, frameworks)
     shutil.copy2(bound, resources / 'workload/bound-workload.txt')
-    (resources / 'fukami-default.ini').write_text(default_ini())
+    (resources / 'aqua-default.ini').write_text(default_ini())
     (resources / 'LICENSE-NOTICES.txt').write_text(notices(['libSDL2-2.0.0.dylib'] + extra))
     (resources / 'Credits.html').write_text(credits_html(extra))
     shutil.copy2(ROOT / 'LICENSE', resources / 'LICENSE.txt')
@@ -295,17 +295,17 @@ def main() -> int:
         'frameworks': sorted(p.name for p in frameworks.iterdir()),
         'main_executable_sha256': hashlib.sha256(main_exe.read_bytes()).hexdigest(),
     }
-    (out / 'fukami-app-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+    (out / 'aqua-app-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
     if args.zip:
-        archive = out / f'Fukami-{args.version}.zip'
+        archive = out / f'AquaAqua-{args.version}.zip'
         archive.unlink(missing_ok=True)
         # No resource forks or extended attributes: they become `._*` files that `unzip` extracts next to the real
         # ones and that break the code-signature seal (Finder merges them silently, other tools do not).
         run('ditto', '-c', '-k', '--norsrc', '--noextattr', '--noqtn', '--keepParent', str(app), str(archive))
         with tempfile.TemporaryDirectory() as check:
             run('unzip', '-q', str(archive), '-d', check)
-            run('codesign', '--verify', '--deep', '--strict', str(Path(check) / 'Fukami.app'))
-    print(f'Fukami.app {args.version} from {args.runtime}: {app} (macOS {minimum}+, frameworks: {", ".join(receipt["frameworks"])})')
+            run('codesign', '--verify', '--deep', '--strict', str(Path(check) / 'AquaAqua.app'))
+    print(f'AquaAqua.app {args.version} from {args.runtime}: {app} (macOS {minimum}+, frameworks: {", ".join(receipt["frameworks"])})')
     return 0
 
 

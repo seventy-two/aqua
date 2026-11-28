@@ -2,7 +2,7 @@
 # Build and package a product runtime from one commit, following the
 # candidate rebuild recipe (clean worktree -> bridge -> candidate -> package).
 #
-# Usage: scripts/build_fukami_runtime.sh COMMIT NAME [VERSION_TAG]
+# Usage: scripts/build_aqua_runtime.sh COMMIT NAME [VERSION_TAG]
 #   COMMIT  a committed revision (the worktree is made from it; dirty trees
 #           are never built)
 #   NAME    runtime package name, e.g. game001-gate9-v131-91b6b68
@@ -13,7 +13,7 @@
 # generated/rr5 of COMMIT. No stage directory, no overlay, no local/gate8 generation.
 # Remaining external inputs: PCSX2 2.8.2 (build-deps), the locked sse2neon checkout
 # (build-deps/sse2neon-*; prepare_dependencies.py --prepare --component sse2neon), the Metal
-# resources and SDL (runtime-deps). Everything lands in the ignored build/fukami/ and runtime/ folders
+# resources and SDL (runtime-deps). Everything lands in the ignored build/aqua/ and runtime/ folders
 # (it holds generated code; never commit it).
 set -eu
 repo="${0:A:h:h}"
@@ -21,19 +21,19 @@ repo="${0:A:h:h}"
 commit="$(git -C "$repo" rev-parse --short=7 "$1")"
 name="$2"
 tag="${3:-${${name#*-gate*-}%%-*}}"
-# Everything this script builds lands in ONE ignored directory, build/fukami/ (FUKAMI_BUILD_DIR overrides it):
+# Everything this script builds lands in ONE ignored directory, build/aqua/ (AQUA_BUILD_DIR overrides it):
 #   metal/             PCSX2's Metal shader libraries, built once from the pinned PCSX2 source
 #   root-COMMIT/       a clean git worktree of COMMIT (the bridge manifest binds the bridge to a clean root)
 #   bridge-TAG-COMMIT/ the PCSX2 GS bridge build, and beside it bridge-TAG-COMMIT-source-*: the patched PCSX2
 #                      source the bridge manifest records and later builds re-verify (keep it)
 # build-deps/ and runtime-deps/ (the pinned dependency checkouts) stay at the top level. None of it is shipped:
 # the app and the Linux package take only the finished libraries from runtime/NAME.
-work="${FUKAMI_BUILD_DIR:-$repo/build/fukami}"
+work="${AQUA_BUILD_DIR:-$repo/build/aqua}"
 mkdir -p "$work"
-# FUKAMI_METAL_RESOURCES points at an existing Metal-resources directory. Otherwise the owner's hash-named one is
+# AQUA_METAL_RESOURCES points at an existing Metal-resources directory. Otherwise the owner's hash-named one is
 # reused when it exists: build-gate6-metal-resources-<first 12 hex of the locked bridge target patch SHA-256> (the
 # resource manifest pins that patch, so the name follows config/dependencies.lock.toml and never goes stale).
-metal="${FUKAMI_METAL_RESOURCES:-}"
+metal="${AQUA_METAL_RESOURCES:-}"
 if [[ -z "$metal" ]]; then
     patch_sha="$(grep -A2 '^\[\[pcsx2_bridge_patches\]\]' "$repo/config/dependencies.lock.toml" | sed -n 's/^sha256 = "\([0-9a-f]\{12\}\).*/\1/p')"
     if [[ -n "$patch_sha" && -d "$repo/build-gate6-metal-resources-$patch_sha" ]]; then
@@ -67,7 +67,7 @@ fi
 
 print "== links"
 # The bridge manifest refuses a dirty root, so these links come after it. `generated` is a link only where it is
-# not tracked: a public checkout keeps the locally generated game code (scripts/fukami_generate.py) in an ignored
+# not tracked: a public checkout keeps the locally generated game code (scripts/aqua_generate.py) in an ignored
 # directory the clean worktree does not have.
 for link in build-deps runtime-deps generated; do
     [[ -e "$root/$link" ]] || ln -s "$repo/$link" "$root/$link"
@@ -80,7 +80,7 @@ print "== product $build"
 (cd "$root" && python3 scripts/build_product_runtime.py \
     --build-root "$build" --cmake-source-root "$root" \
     --bridge-manifest "$bridge/rrv-pcsx2-gs-bridge-manifest.json" \
-    --pcsx2-spu2-source "$pcsx2" --parallel "${FUKAMI_JOBS:-8}")
+    --pcsx2-spu2-source "$pcsx2" --parallel "${AQUA_JOBS:-8}")
 
 print "== package runtime/$name"
 python3 "$repo/scripts/package_gate4_product.py" --build "$build" --name "$name"
