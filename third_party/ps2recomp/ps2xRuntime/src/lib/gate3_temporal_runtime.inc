@@ -320,6 +320,21 @@ struct Gate3RealtimePacerV1 {
             if(starts<fastUntil){++fastStarts;anchored=false;return;}
         }
         const auto now=Clock::now();
+        // Hitch log (Wetrix): a start that comes more than 25 ms after the previous one (a frame visibly held), with
+        // the host time since the first start and the gap. Off during fast loads (above); WETRIX_HITCH_LOG=0 hides it.
+        {
+            static const bool hitchLog=[]{const char* v=std::getenv("WETRIX_HITCH_LOG");return !(v&&v[0]=='0'&&!v[1]);}();
+            static Clock::time_point first{},prevStart{};
+            if(hitchLog){
+                if(first==Clock::time_point{})first=now;
+                if(prevStart!=Clock::time_point{}){
+                    const double gapMs=std::chrono::duration<double,std::milli>(now-prevStart).count();
+                    if(gapMs>25.0)std::fprintf(stderr,"[hitch] t=%.2fs gap=%.1fms start=%llu\n",
+                        std::chrono::duration<double>(now-first).count(),gapMs,(unsigned long long)starts);
+                }
+                prevStart=now;
+            }
+        }
         if(!anchored){anchored=true;anchor=now;n=0;if(held)anchor-=Lead();return;}
         const auto due=Deadline(++n);
         if(now<due){
