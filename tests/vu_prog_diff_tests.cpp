@@ -792,13 +792,17 @@ int syntheticAll()
     RRV_AFTER(lo(0x1Bu, 0u, 4u, 5u, 0u), kAdd123);
     RRV_AFTER(lo(0x1Cu, 0u, 4u, 0u, 0u), kClip45);
     RRV_LOWER(lo(0x1Au, 0u, 0u, 15u, 0u));
+    // The EFU ops the engine runs itself (RenderWare's point lights), and MFP.
+    RRV_LOWER(loSpecial2(0x64u, 0xFu, 4u, 0u));
+    RRV_AFTER(loSpecial2(0x64u, 0x3u, 0u, 0u), kAdd123);
+    RRV_LOWER(loSpecial2(0x78u, 0x1u, 0u, 5u));
+    RRV_LOWER(loSpecial2(0x79u, 0x2u, 0u, 5u));
+    RRV_LOWER(loSpecial2(0x7Bu, 0x0u, 0u, 0u));
 #undef RRV_AFTER
 #undef RRV_LOWER
 
-    // Lower ops the engine runs in execLowerT: the EFU, MFP, the random-number ops, an unknown opcode,
+    // Lower ops the engine runs in execLowerT: the rest of the EFU, the random-number ops, an unknown opcode,
     // and XGKICK (valid GIF tags in the data memory, so packets are submitted and compared).
-    genericCase<loSpecial2(0x64u, 0xFu, 4u, 0u), kUNop>("MFP");
-    genericCase<loSpecial2(0x64u, 0x3u, 0u, 0u), kAdd123>("MFP into vf0 after ADD");
     genericCase<loSpecial2(0x70u, 0x0u, 0u, 5u), kUNop>("ESADD");
     genericCase<loSpecial2(0x71u, 0x0u, 0u, 5u), kUNop>("ERSADD");
     genericCase<loSpecial2(0x72u, 0x0u, 0u, 5u), kUNop>("ELENG");
@@ -806,13 +810,10 @@ int syntheticAll()
     genericCase<loSpecial2(0x74u, 0x0u, 0u, 5u), kUNop>("EATANxy");
     genericCase<loSpecial2(0x75u, 0x0u, 0u, 5u), kUNop>("EATANxz");
     genericCase<loSpecial2(0x76u, 0x0u, 0u, 5u), kUNop>("ESUM");
-    genericCase<loSpecial2(0x78u, 0x1u, 0u, 5u), kUNop>("ESQRT");
-    genericCase<loSpecial2(0x79u, 0x2u, 0u, 5u), kUNop>("ERSQRT");
     genericCase<loSpecial2(0x7Au, 0x3u, 0u, 5u), kUNop>("ERCPR");
     genericCase<loSpecial2(0x7Cu, 0x0u, 0u, 5u), kUNop>("ESIN");
     genericCase<loSpecial2(0x7Du, 0x1u, 0u, 5u), kUNop>("EATAN");
     genericCase<loSpecial2(0x7Eu, 0x2u, 0u, 5u), kUNop>("EEXP");
-    genericCase<loSpecial2(0x7Bu, 0x0u, 0u, 0u), kUNop>("WAITP");
     genericCase<loSpecial2(0x40u, 0x0u, 4u, 5u), kUNop>("RNEXT");
     genericCase<0x7E000000u, kUNop>("an unknown lower opcode");
     genericCase<loSpecial2(0x6Cu, 0x0u, 0u, 4u), kUNop>("XGKICK");

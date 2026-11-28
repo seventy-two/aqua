@@ -83,10 +83,20 @@ struct VU1Interpreter::Prog
         int32_t vi[16];
         float q;
         float i;
+        float p;
         Mac mac;
         uint32_t clip;
         uint32_t status;
-        Snap d[4]; // d[0]: the previous slot's snapshot ... d[3]: four slots ago
+        // The flag delay line, d[(dc + k) & 3] = the snapshot of 4 - k slots ago (k = 0..3). Two forms, chosen per
+        // program by vu_prog_gen.py (the slot functions' RING argument):
+        //   kRingShift: dc stays 0, every slot shifts d down and puts its own at d[3]. With constant indices the
+        //     compiler keeps the line in registers and removes what nothing reads.
+        //   kRingSnap / kRingSkip: d[dc & 3] is read and then overwritten, dc advances. For a program whose Regs
+        //     escape (it calls a hand-written loop) and so live in memory: one store per slot instead of a shift,
+        //     and none at all for a slot whose snapshot nothing can read (kRingSkip: no flag reader four slots
+        //     later and no exit within four slots).
+        Snap d[4];
+        uint32_t dc;
         uint32_t branchTarget;
         int32_t top;
         int32_t itop;
@@ -322,6 +332,7 @@ struct VU1Interpreter::Prog
             case 0x34: case 0x35: case 0x36: case 0x37:
             case 0x38: case 0x39: case 0x3A: case 0x3B:
             case 0x68: case 0x69:
+            case 0x64: case 0x78: case 0x79: case 0x7B: // MFP, ESQRT, ERSQRT, WAITP
                 return true;
             default:
                 return false;
@@ -571,6 +582,29 @@ struct VU1Interpreter::Prog
             else if constexpr (kF2 == 0x3Bu) // WAITQ: nothing is staged without RRV_VU_Q_LATENCY
             {
             }
+            else if constexpr (kF2 == 0x78u || kF2 == 0x79u) // ESQRT, ERSQRT (execLowerT's: a negative
+            {                                                 // input passes through; ERSQRT of 0 is 0)
+                float v = lane(r.vf[is], (LOWER >> 21) & 0x3u);
+                uint32_t b;
+                std::memcpy(&b, &v, 4);
+                if ((b & 0x7F800000u) == 0u) // vuFlushDenorm
+                {
+                    b &= 0x80000000u;
+                    std::memcpy(&v, &b, 4);
+                }
+                if (v >= 0.0f)
+                {
+                    v = std::sqrt(v);
+                    if (kF2 == 0x79u && v != 0.0f)
+                        v = 1.0f / v;
+                }
+                r.p = v;
+            }
+            else if constexpr (kF2 == 0x7Bu) // WAITP: P has no latency here
+            {
+            }
+            else if constexpr (kF2 == 0x64u) // MFP
+                r.vf[it] = blend(dest, splat(r.p), r.vf[it]);
             else if constexpr (kF2 == 0x68u) // XTOP
             {
                 if constexpr (it != 0u)
@@ -624,18 +658,39 @@ struct VU1Interpreter::Prog
     }
 
     // ---- one slot: Aot::slot / run()'s per-slot sequence on Regs --------------
-    template <uint32_t UPPER, uint32_t FLAGS>
+    enum : unsigned
+    {
+        kRingShift = 0u,
+        kRingSnap = 1u,
+        kRingSkip = 2u
+    };
+    template <uint32_t UPPER, uint32_t FLAGS, unsigned RING = kRingShift>
     static RRV_SIMD_INLINE Snap head(Regs &r, uint32_t lowerWord)
     {
-        const Snap visible = r.d[3];
-        if constexpr ((UPPER & 0x80000000u) != 0u) // LOI
-            std::memcpy(&r.i, &lowerWord, 4);
-        upper<UPPER, FLAGS>(r);
-        r.d[3] = r.d[2];
-        r.d[2] = r.d[1];
-        r.d[1] = r.d[0];
-        r.d[0] = Snap{r.mac, r.clip, r.status};
-        return visible;
+        if constexpr (RING == kRingShift)
+        {
+            const Snap visible = r.d[0];
+            if constexpr ((UPPER & 0x80000000u) != 0u) // LOI
+                std::memcpy(&r.i, &lowerWord, 4);
+            upper<UPPER, FLAGS>(r);
+            r.d[0] = r.d[1];
+            r.d[1] = r.d[2];
+            r.d[2] = r.d[3];
+            r.d[3] = Snap{r.mac, r.clip, r.status};
+            return visible;
+        }
+        else
+        {
+            Snap &entry = r.d[r.dc & 3u];
+            const Snap visible = entry;
+            if constexpr ((UPPER & 0x80000000u) != 0u) // LOI
+                std::memcpy(&r.i, &lowerWord, 4);
+            upper<UPPER, FLAGS>(r);
+            if constexpr (RING == kRingSnap)
+                entry = Snap{r.mac, r.clip, r.status};
+            ++r.dc;
+            return visible;
+        }
     }
     static RRV_SIMD_INLINE void tail(Regs &r)
     {
@@ -647,10 +702,10 @@ struct VU1Interpreter::Prog
         return (upperWord & 0x80000000u) == 0u && lower != 0x00000000u && lower != 0x8000033Cu;
     }
 
-    template <uint32_t LOWER, uint32_t UPPER, uint32_t FLAGS>
+    template <uint32_t LOWER, uint32_t UPPER, uint32_t FLAGS, unsigned RING = kRingShift>
     static RRV_SIMD_INLINE void slot(Regs &r, uint8_t *vuData, uint32_t dataMask)
     {
-        const Snap visible = head<UPPER, FLAGS>(r, LOWER);
+        const Snap visible = head<UPPER, FLAGS, RING>(r, LOWER);
         if constexpr (hasLower(LOWER, UPPER))
             lower<LOWER>(r, visible, vuData, dataMask);
         else
@@ -659,10 +714,10 @@ struct VU1Interpreter::Prog
     }
 
     // A slot whose lower op is a branch. Returns whether the branch is taken.
-    template <uint32_t LOWER, uint32_t UPPER, uint32_t FLAGS>
+    template <uint32_t LOWER, uint32_t UPPER, uint32_t FLAGS, unsigned RING = kRingShift>
     static RRV_SIMD_INLINE bool slotBranch(Regs &r, uint32_t pc)
     {
-        (void)head<UPPER, FLAGS>(r, LOWER);
+        (void)head<UPPER, FLAGS, RING>(r, LOWER);
         const bool taken = branch<LOWER>(r, pc);
         if (taken && (op(LOWER) != 0x24u && op(LOWER) != 0x25u))
             r.branchTarget = (pc + 8u + static_cast<uint32_t>(static_cast<int32_t>(imm11(LOWER)) * 8)) & 0x3FFFu;
@@ -670,10 +725,10 @@ struct VU1Interpreter::Prog
         return taken;
     }
     // JR / JALR: returns the target address.
-    template <uint32_t LOWER, uint32_t UPPER, uint32_t FLAGS>
+    template <uint32_t LOWER, uint32_t UPPER, uint32_t FLAGS, unsigned RING = kRingShift>
     static RRV_SIMD_INLINE uint32_t slotJump(Regs &r, uint32_t pc)
     {
-        (void)head<UPPER, FLAGS>(r, LOWER);
+        (void)head<UPPER, FLAGS, RING>(r, LOWER);
         const uint32_t target = jumpTarget<LOWER>(r);
         (void)branch<LOWER>(r, pc);
         r.branchTarget = target;
@@ -725,6 +780,7 @@ struct VU1Interpreter::Prog
         r.acc = rrv::simd::loadu(s.acc);
         r.q = s.q;
         r.i = s.i;
+        r.p = s.p;
         r.mac = Mac{rrv::simd::zero_f(), kConcrete, s.mac};
         r.clip = s.clip;
         r.status = s.status;
@@ -734,6 +790,7 @@ struct VU1Interpreter::Prog
         r.d[1] = seed;
         r.d[2] = seed;
         r.d[3] = seed;
+        r.dc = 0u;
         r.branchTarget = s.branchTarget;
         r.top = static_cast<int32_t>(s.top);
         r.itop = static_cast<int32_t>(s.itop);
@@ -748,6 +805,7 @@ struct VU1Interpreter::Prog
         rrv::simd::storeu(s.acc, r.acc);
         s.q = r.q;
         s.i = r.i;
+        s.p = r.p;
         s.mac = macWord(r.mac);
         s.clip = r.clip;
         s.status = r.status;
@@ -756,7 +814,7 @@ struct VU1Interpreter::Prog
 
     // The end of a run. `ended`: the program ended (E bit); otherwise the
     // compiled blocks continue at `pc`, so the flag ring is theirs again.
-    template <uint32_t VF, uint32_t VI>
+    template <uint32_t VF, uint32_t VI, unsigned RING = kRingShift>
     static RRV_SIMD_INLINE void leave(VU1Interpreter &vu, const Regs &r, uint32_t pc, bool ended)
     {
         storeRegs<VF, VI>(vu, r);
@@ -765,10 +823,12 @@ struct VU1Interpreter::Prog
         s.ebit = ended;
         s.branchPending = false;
         // The next slot reads ring[pos] as "four slots ago".
-        vu.m_flagRing[0] = FlagSnapshot{macWord(r.d[3].mac), r.d[3].clip, r.d[3].status};
-        vu.m_flagRing[1] = FlagSnapshot{macWord(r.d[2].mac), r.d[2].clip, r.d[2].status};
-        vu.m_flagRing[2] = FlagSnapshot{macWord(r.d[1].mac), r.d[1].clip, r.d[1].status};
-        vu.m_flagRing[3] = FlagSnapshot{macWord(r.d[0].mac), r.d[0].clip, r.d[0].status};
+        for (uint32_t k = 0; k < 4u; ++k) // [0]: four slots ago ... [3]: the last slot
+        {
+            // Constant indices for the shifting line (dc is 0 there), so its Regs can stay in registers.
+            const Snap &e = r.d[(RING == kRingShift ? k : r.dc + k) & 3u];
+            vu.m_flagRing[k] = FlagSnapshot{macWord(e.mac), e.clip, e.status};
+        }
         vu.m_flagRingPos = 0;
     }
 
@@ -782,11 +842,11 @@ struct VU1Interpreter::Prog
     // A slot whose lower op is not implemented above: the upper op runs here,
     // the lower op in execLowerT on VU1State, with the registers written back
     // before and read again after.
-    template <uint32_t LOWER, uint32_t UPPER, uint32_t FLAGS, uint32_t VF, uint32_t VI>
+    template <uint32_t LOWER, uint32_t UPPER, uint32_t FLAGS, uint32_t VF, uint32_t VI, unsigned RING = kRingShift>
     static RRV_SIMD_INLINE void slotGeneric(VU1Interpreter &vu, Regs &r, uint32_t pc)
     {
         static_assert(hasLower(LOWER, UPPER) && !isNative(LOWER) && !isBranch(LOWER), "not a generic lower op");
-        const Snap visible = head<UPPER, FLAGS>(r, LOWER);
+        const Snap visible = head<UPPER, FLAGS, RING>(r, LOWER);
         storeRegs<VF, VI>(vu, r);
         vu.m_state.pc = pc;
         vu.m_flagVisible = FlagSnapshot{macWord(visible.mac), visible.clip, visible.status};
@@ -799,6 +859,7 @@ struct VU1Interpreter::Prog
         loadVf<VF, 0u>(r, s);
         loadVi<VI, 0u>(r, s);
         r.q = s.q;
+        r.p = s.p;
         r.clip = s.clip;
         r.status = s.status;
         tail(r);

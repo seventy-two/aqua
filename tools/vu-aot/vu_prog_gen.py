@@ -97,7 +97,7 @@ def is_native(lower: int) -> bool:
         return False
     f2 = (lower & 0x3) | ((lower >> 4) & 0x7C)
     return f2 in (0x30, 0x31, 0x3D, 0x3C, 0x3E, 0x3F, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B,
-                  0x68, 0x69)
+                  0x68, 0x69, 0x64, 0x78, 0x79, 0x7B)
 
 
 class Program:
@@ -368,13 +368,37 @@ class Program:
         return clamps, skipped
 
 
-def emit_slot(p: Program, label: int, pc: int, delay: bool, analysis: bool, vf: int, vi: int) -> str:
+def reads_flags(lower: int, upper: int) -> bool:
+    """The slot reads the flag snapshot of four slots ago: an FC/FS/FM op, or a lower op execLowerT runs."""
+    if not has_lower(lower, upper):
+        return False
+    return lower_op(lower) in (0x10, 0x12, 0x13, 0x14, 0x16, 0x17, 0x18, 0x1A, 0x1B, 0x1C) or (
+        not is_native(lower) and not is_branch(lower, upper))
+
+
+def snap_needed(p: Program, label: int) -> list[bool]:
+    """Per slot the segment runs: whether its flag snapshot can be read. Only by the slot four later in the same
+    segment (a flag reader), or by whatever follows when the segment ends (or hands over) within four slots."""
+    seq = p.executed(label)
+    out = []
+    for i in range(len(seq)):
+        if len(seq) - 1 - i < 4:
+            out.append(True)
+        else:
+            out.append(reads_flags(*p.words(seq[i + 4][0])))
+    return out
+
+
+def emit_slot(p: Program, label: int, pc: int, delay: bool, analysis: bool, vf: int, vi: int,
+              ring: str = '') -> str:
+    """ring: '' (the shifting flag line), or ', P::kRingSnap' / ', P::kRingSkip' (see Prog::Regs::d)."""
     lower, upper = p.words(pc)
     flags = p.flags.get((label, pc, delay), 0) if analysis else 0
     args = f'0x{lower:08x}u, 0x{upper:08x}u, {flags}u'
     if has_lower(lower, upper) and not is_native(lower):
-        return f'    P::slotGeneric<{args}, 0x{vf:08x}u, 0x{vi:04x}u>(vu, r, base + 0x{pc - p.low:04x}u);\n'
-    return f'    P::slot<{args}>(r, vuData, dm);\n'
+        snap = ', P::kRingSnap' if ring else ''
+        return f'    P::slotGeneric<{args}, 0x{vf:08x}u, 0x{vi:04x}u{snap}>(vu, r, base + 0x{pc - p.low:04x}u);\n'
+    return f'    P::slot<{args}{ring}>(r, vuData, dm);\n'
 
 
 # Hand-written SIMD loops (src/vu-aot/rrv_vu_hle_rw.inc): SHA-1 of a loop's instruction words, from its head,
@@ -398,6 +422,10 @@ def emit_program(p: Program, analysis: bool) -> str:
     slot the program reaches: `base` is where that slot is loaded."""
     vf, vi = p.masks()
     low = p.low
+    # A program that calls a hand-written loop passes its Regs by reference, so they live in memory: the indexed
+    # flag line (one store per slot that needs it) is then cheaper than the shift.
+    indexed = any(hle_hook(p, label) for label in p.segments)
+    snap_ring = ', P::kRingSnap' if indexed else ''
     out = ['static uint32_t NAME(VU1Interpreter &vu, uint8_t *const vuData, const uint32_t dm, '
            'const uint32_t base, const uint32_t maxSlots, uint32_t &ended)\n{\n',
            '    using P = VU1Interpreter::Prog;\n    P::Regs r;\n',
@@ -417,8 +445,10 @@ def emit_program(p: Program, analysis: bool) -> str:
             out.append(f'    if (RRV_VU_UNLIKELY(n + {len(ran)}u > maxSlots))\n    {{\n'
                        f'        bpc = base + 0x{label - low:04x}u;\n        goto L_out;\n    }}\n'
                        f'    n += {len(ran)}u;\n')
-        for pc in seg['slots']:
-            out.append(emit_slot(p, label, pc, False, analysis, vf, vi))
+        snaps = snap_needed(p, label)
+        for i, pc in enumerate(seg['slots']):
+            ring = (', P::kRingSnap' if snaps[i] else ', P::kRingSkip') if indexed else ''
+            out.append(emit_slot(p, label, pc, False, analysis, vf, vi, ring))
         kind = term[0]
         if kind == 'fall':
             out.append(f'    goto L_{term[1] - low:04x};\n')
@@ -426,8 +456,8 @@ def emit_program(p: Program, analysis: bool) -> str:
             out.append(f'    bpc = base + 0x{term[1] - low:04x}u;\n    goto L_out;\n')
         elif kind == 'end':
             pc = term[1]
-            out.append(emit_slot(p, label, pc, False, analysis, vf, vi))
-            out.append(emit_slot(p, label, pc + 8, True, analysis, vf, vi))
+            out.append(emit_slot(p, label, pc, False, analysis, vf, vi, snap_ring))
+            out.append(emit_slot(p, label, pc + 8, True, analysis, vf, vi, snap_ring))
             out.append(f'    bpc = P::nextPc(vu, base + 0x{pc + 8 - low:04x}u);\n    fin = true;\n    goto L_out;\n')
         else:
             pc = term[1]
@@ -435,10 +465,10 @@ def emit_program(p: Program, analysis: bool) -> str:
             flags = p.flags.get((label, pc, False), 0) if analysis else 0
             args = f'0x{lower:08x}u, 0x{upper:08x}u, {flags}u'
             if kind == 'jump':
-                out.append(f'    t = P::slotJump<{args}>(r, base + 0x{pc - low:04x}u);\n')
+                out.append(f'    t = P::slotJump<{args}{snap_ring}>(r, base + 0x{pc - low:04x}u);\n')
             else:
-                out.append(f'    c = P::slotBranch<{args}>(r, base + 0x{pc - low:04x}u);\n')
-            out.append(emit_slot(p, label, pc + 8, True, analysis, vf, vi))
+                out.append(f'    c = P::slotBranch<{args}{snap_ring}>(r, base + 0x{pc - low:04x}u);\n')
+            out.append(emit_slot(p, label, pc + 8, True, analysis, vf, vi, snap_ring))
             if kind == 'b':
                 out.append(f'    goto L_{term[2] - low:04x};\n')
             elif kind == 'cond':
@@ -452,7 +482,7 @@ def emit_program(p: Program, analysis: bool) -> str:
                 for target in term[2]:
                     out.append(f'    case 0x{target - low:04x}u:\n        goto L_{target - low:04x};\n')
                 out.append('    default:\n        bpc = t;\n        goto L_out;\n    }\n')
-    out.append(f'L_out:\n    P::leave<0x{vf:08x}u, 0x{vi:04x}u>(vu, r, bpc, fin);\n'
+    out.append(f'L_out:\n    P::leave<0x{vf:08x}u, 0x{vi:04x}u{snap_ring}>(vu, r, bpc, fin);\n'
                '    ended = fin ? 1u : 0u;\n    return n;\n}\n\n')
     return ''.join(out)
 
