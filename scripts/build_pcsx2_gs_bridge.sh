@@ -97,8 +97,8 @@ if [[ $(uname -s) == Darwin ]]; then
     # the matching RRV runtime is also built for that architecture.
     cmake_arch_args=(-DCMAKE_OSX_ARCHITECTURES="${PCSX2_GS_BRIDGE_ARCH:-$(uname -m)}")
     # Release builds name the oldest macOS they support (the same value must be used for the product build).
-    if [[ -n "${AQUA_MACOS_TARGET:-}" ]]; then
-        cmake_arch_args+=(-DCMAKE_OSX_DEPLOYMENT_TARGET="$AQUA_MACOS_TARGET")
+    if [[ -n "${FUKAMI_MACOS_TARGET:-}" ]]; then
+        cmake_arch_args+=(-DCMAKE_OSX_DEPLOYMENT_TARGET="$FUKAMI_MACOS_TARGET")
     fi
 
     # The compiled libraries are produced by PCSX2's Metal build. They are not
@@ -193,7 +193,7 @@ git -C "$clean_source_dir" diff --cached --check
 # sources): the patched PCSX2 tree, the bridge sources and the build directory are mapped to fixed names.
 # Each flag is quoted inside the flags string: the checkout path may hold a space, and the generated build
 # commands pass the string through a shell.
-prefix_map="\"-ffile-prefix-map=$clean_source_dir=/pcsx2\" \"-ffile-prefix-map=$root_dir=/aqua\" \"-ffile-prefix-map=$build_dir=/bridge-build\""
+prefix_map="\"-ffile-prefix-map=$clean_source_dir=/pcsx2\" \"-ffile-prefix-map=$root_dir=/fukami\" \"-ffile-prefix-map=$build_dir=/bridge-build\""
 if [[ $(uname -s) == Linux && -n "${RRV_BRIDGE_ARCH_FLAGS:-}" ]]; then
     # Experiments only: extra compiler flags for the bridge, e.g. "-mavx2 -mbmi -mbmi2 -mfma -ffp-contract=off".
     # Building the bridge for AVX2 (and FMA) was measured on the Steam Deck (2026-10-05, 14-car race start, replay

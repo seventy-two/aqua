@@ -295,7 +295,7 @@ RRV_PCSX2_GS_BRIDGE_API int rrv_pcsx2_gs_bridge_resize(
     RrvPcsx2GsBridge* bridge, uint32_t width_pixels, uint32_t height_pixels,
     float backing_scale, char* error, uint32_t error_capacity);
 
-// ---- Optional ABI-5 extension: host overlay (the AquaAqua in-game menu) -----
+// ---- Optional ABI-5 extension: host overlay (the Fukami in-game menu) -----
 //
 // The host registers one frame callback. On a direct-present bridge every
 // rrv_pcsx2_gs_bridge_vsync() calls it on the serialized GS owner (the same
