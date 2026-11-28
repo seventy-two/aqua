@@ -482,7 +482,14 @@ def main() -> int:
         out.append(f'static const uint64_t vuprog_image_{ci}[] = {{')
         out.append(', '.join(f'0x{w:016x}ull' for w in struct.unpack_from(f'<{n}Q', image)))
         out.append('};\n\n')
-        for entry in range(0, min(ENTRY_LIMIT, len(image)), ENTRY_STEP):
+        # Entries: the MSCAL jump table, plus every resume point (the slot after an E bit's delay slot), where MSCNT
+        # continues. RenderWare's pipelines end each batch with an E bit and start the next with MSCNT, so in Aqua Aqua
+        # most VU1 work begins at a resume point.
+        entries = list(range(0, min(ENTRY_LIMIT, len(image)), ENTRY_STEP))
+        for pc in range(0, len(image) - 16, 8):
+            if struct.unpack_from('<I', image, pc + 4)[0] & 0x40000000 and pc + 16 not in entries:
+                entries.append(pc + 16)
+        for entry in entries:
             p = Program(image, entry)
             if p.classify(entry)[0] == 'bail':
                 continue
