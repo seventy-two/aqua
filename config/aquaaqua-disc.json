@@ -1,0 +1,233 @@
+{
+ "game": "Aqua Aqua (USA)",
+ "serial": "SLUS-20162",
+ "boot": "cdrom0:\\SLUS_201.62;1",
+ "elf": {
+  "path": "SLUS_201.62",
+  "size": 1319240,
+  "sha256": "3e33e4cbefe0ef3aa809965eb24c924d9181714db1fd3964cd2ebf03366715ba"
+ },
+ "note": "Hashes of the files on an unmodified disc. No game data: used to check your own copy.",
+ "files": [
+  {
+   "path": "AUDIO/ANCCUTS.INT",
+   "size": 2877440,
+   "sha256": "e63c111176fb472872dc7fa12f293e1114821b3adf361515b9fa340441f215eb"
+  },
+  {
+   "path": "AUDIO/ANCEVENT.INT",
+   "size": 1121280,
+   "sha256": "4aa4d53e0b8726c8fc77eea054acd59bbf99f94725a79fb875332485ffc6e51f"
+  },
+  {
+   "path": "AUDIO/ANCFAIL.INT",
+   "size": 2251776,
+   "sha256": "05e1cd5bcdc0f78ea5dba8755fe1d05ff11282248713678ba88995a537e2f0c6"
+  },
+  {
+   "path": "AUDIO/ANCIV.INT",
+   "size": 44929024,
+   "sha256": "2c54d93bd17d7fa27e8b6c5a81dbe1b6867844b56f8074e283538ff620938d35"
+  },
+  {
+   "path": "AUDIO/BGM.IRX",
+   "size": 77673,
+   "sha256": "0cb99619c9f995430c79718f45bdebe26b648d3b386bf8e81125c38b5daa11b0"
+  },
+  {
+   "path": "AUDIO/CENCUTS.INT",
+   "size": 3450880,
+   "sha256": "55782465ef18003cb2c1dd39a9fc6b76499d9573234ae5484d4974eef64a1deb"
+  },
+  {
+   "path": "AUDIO/CENEVENT.INT",
+   "size": 4823040,
+   "sha256": "1da1c759d715c46b02c47c2156108e28a9fb431b348894345d4c59c995e07826"
+  },
+  {
+   "path": "AUDIO/CENFAIL.INT",
+   "size": 1761280,
+   "sha256": "ccab84ad36b9c128cddf6219ec6b708a0ec1c1c0ef94ed556fffda914a224881"
+  },
+  {
+   "path": "AUDIO/CENOZOIC.INT",
+   "size": 55006208,
+   "sha256": "5b629fc55a5bcff348277676f7e4766233c82396f36ea79bd64b080f75edc0d4"
+  },
+  {
+   "path": "AUDIO/CENSUC.INT",
+   "size": 968704,
+   "sha256": "ebb7538b6ce395790397b4e6a6ab275530cdee7f486545cbcc80f77350a2e07d"
+  },
+  {
+   "path": "AUDIO/GAMEOVER.INT",
+   "size": 3073024,
+   "sha256": "27424ba603403f9ba924d5a935c5d4ed0d8a955309bf560c00dbef14b2e03af2"
+  },
+  {
+   "path": "AUDIO/HIDCUTS.INT",
+   "size": 3072000,
+   "sha256": "fd6a66827b49fcdc3bb0669f348faef009a0a581c563e670d76bcb9bf476f5cd"
+  },
+  {
+   "path": "AUDIO/HIDDEN.INT",
+   "size": 47283200,
+   "sha256": "92318d890a2f7209990c3f3cffe1598b4212c61ba5d76ab7b887ee91625c361d"
+  },
+  {
+   "path": "AUDIO/HISCORE.INT",
+   "size": 21263360,
+   "sha256": "a32ed7c367d6cec52e6b8ad45ead8b0ac6a9d8d24b7885c6355770048b7181a6"
+  },
+  {
+   "path": "AUDIO/INTRO.INT",
+   "size": 4725760,
+   "sha256": "5aa1023884c8aca100cc65bd7e68889dc2be8ccd78530baba4a42f2abbe21c36"
+  },
+  {
+   "path": "AUDIO/IPMEM.IRX",
+   "size": 8410,
+   "sha256": "1a859390cf706d7bb7793d3b5dbea44bc0f7a56444ee568c7b5f2c5d0fb7f824"
+  },
+  {
+   "path": "AUDIO/MESCUTS.INT",
+   "size": 2957312,
+   "sha256": "d3c2c0f095c997ae153f48e117d33c7f72b85d7134611e1e49a6b94bf2871457"
+  },
+  {
+   "path": "AUDIO/MESEVENT.INT",
+   "size": 2577408,
+   "sha256": "acae059d941d791ee97f808605adf6298c176e4548736b61b0e2881b12a9b1f6"
+  },
+  {
+   "path": "AUDIO/MESOZOIC.INT",
+   "size": 44654592,
+   "sha256": "c5fab787517abc4c1f8eb16c8ac0663455564ade91b560df02dd5e85f0b6b43f"
+  },
+  {
+   "path": "AUDIO/OUTRO.INT",
+   "size": 3208192,
+   "sha256": "464739ed2bc626c169f25fc726f78d972e31ed20abd00d11029e2713b201bea1"
+  },
+  {
+   "path": "AUDIO/PALCUTS.INT",
+   "size": 4757504,
+   "sha256": "08b917c9b2a1f0508cca9db5c790510e32799d4a818c6055e4b951e7e2abd61e"
+  },
+  {
+   "path": "AUDIO/PALEVENT.INT",
+   "size": 1948672,
+   "sha256": "d1f4c10616c255cdef88fbbafb807ab897a137113f6b583cd2a81bd332a03a0b"
+  },
+  {
+   "path": "AUDIO/PALEZOIC.INT",
+   "size": 56651776,
+   "sha256": "9376ec94c45d27ed5be82012f6d430cd58c6f26dfff93fd689775c9c4e482b1d"
+  },
+  {
+   "path": "AUDIO/PALFAIL.INT",
+   "size": 1412096,
+   "sha256": "4641664b27affecba192c8c3df45434bb3d25b8ff2d449566e34d4c219377ca2"
+  },
+  {
+   "path": "AUDIO/PALSUC.INT",
+   "size": 2429952,
+   "sha256": "3c8dae5cb2844962385e65627838d0a526c14a42dad02d799816d73311eb3f28"
+  },
+  {
+   "path": "AUDIO/PART1.SPU",
+   "size": 1048576,
+   "sha256": "9d7cf3893092d6b560891f768cba276f18fd6a7a7a61862762deac6bbee32754"
+  },
+  {
+   "path": "AUDIO/PART2.SPU",
+   "size": 831232,
+   "sha256": "ee1f0107aa4cc4dbdafbd4a863c59eb0576fffd91c814b5390783cdf57ed9922"
+  },
+  {
+   "path": "AUDIO/QUICKPUZ.INT",
+   "size": 62438400,
+   "sha256": "ee2194f1a38eb35f06b81b0da097bb16c3095fd2e47535b860bcf9e3ab983876"
+  },
+  {
+   "path": "AUDIO/TITLE.INT",
+   "size": 42982400,
+   "sha256": "2942927c99ebf6320cdcfe8eb3d1ac0c3c14314ab1d3098d77ea46bb6cba0152"
+  },
+  {
+   "path": "AUDIO/TRAINING.INT",
+   "size": 51840000,
+   "sha256": "01139e5e293cc151d2343a73f5ad9276c1ce237f844d138cbfd57d9c6f81943a"
+  },
+  {
+   "path": "DATA/FILES.PAK",
+   "size": 34498560,
+   "sha256": "84c0af8ce31e680ba90870c7e10578b69fd190e4ebc97a20f675c28b157234ed"
+  },
+  {
+   "path": "DATA/TWIN.PAK",
+   "size": 34187264,
+   "sha256": "fb675423da7aa1e50b3d452e8be447f997ade6476cdbf3f4f2ef38dc839d5483"
+  },
+  {
+   "path": "SLUS_201.62",
+   "size": 1319240,
+   "sha256": "3e33e4cbefe0ef3aa809965eb24c924d9181714db1fd3964cd2ebf03366715ba"
+  },
+  {
+   "path": "SYSTEM.CNF",
+   "size": 57,
+   "sha256": "a5de724c6a223bdb6f680a33ef3c777e1e6ebc7469a5dac80ff3060fefa548bf"
+  },
+  {
+   "path": "TRACK4.DAT",
+   "size": 34240416,
+   "sha256": "82c376f07722dd3cced233f782a4c74510c225fe8da8a38918a52f6feaa13b42"
+  },
+  {
+   "path": "USR/IMAGINEE.PSS",
+   "size": 2981892,
+   "sha256": "3f8176fd214e79afb9c0af557a8b32755a0e0963bf5055dd3aee5947291d0bde"
+  },
+  {
+   "path": "USR/LOCAL/SCE/IOP/MODULES/IOPRP165.IMG",
+   "size": 98901,
+   "sha256": "9a3f9d337a23c71ade451e95f7fd03e038f4cc4b21d47b3032c57591c83a4557"
+  },
+  {
+   "path": "USR/LOCAL/SCE/IOP/MODULES/MCMAN.IRX",
+   "size": 82021,
+   "sha256": "33e9984cec99b621328a1ad0d7acf8228a237e3558e49bc6b2aad617599f797e"
+  },
+  {
+   "path": "USR/LOCAL/SCE/IOP/MODULES/MCSERV.IRX",
+   "size": 5865,
+   "sha256": "bd89336fdcf9e0ecce2537c40d3d21e015837582e67dc81b99b7d961d22cd637"
+  },
+  {
+   "path": "USR/LOCAL/SCE/IOP/MODULES/PADMAN.IRX",
+   "size": 42613,
+   "sha256": "c2514a59224fd3960336863d9647303c6fa76f224e07aec431a5faae33b2a5f7"
+  },
+  {
+   "path": "USR/LOCAL/SCE/IOP/MODULES/RSPU2DRV.IRX",
+   "size": 134229,
+   "sha256": "0c53a4956ea0234f8a74d378cc5a0e2e089147f7dd2de4dc3accb8382e0b1e99"
+  },
+  {
+   "path": "USR/LOCAL/SCE/IOP/MODULES/SIO2MAN.IRX",
+   "size": 8317,
+   "sha256": "fa44aef107303259ce368bec3b29e178d94a94590a2a45b78a7c9ee1a7c847fe"
+  },
+  {
+   "path": "USR/RW.PSS",
+   "size": 5439492,
+   "sha256": "8ea10bb33a62461f2745c74e0f3f0716ed2437421aaf54a5ab6336753db1cf23"
+  },
+  {
+   "path": "USR/RWPAL.PSS",
+   "size": 4079620,
+   "sha256": "6c3f0d5b5800d13a2b7d811a3d0f486062c1c8aa01c309e63da2d6d2732f1f9d"
+  }
+ ]
+}

@@ -457,6 +457,11 @@ def main() -> int:
     elf_sha = sha256(elf)
     if elf_sha != WETRIX_ELF_SHA256:
         raise SystemExit(f"{elf} is not {WETRIX_ELF} (sha256 {elf_sha[:16]}...); only Aqua Aqua (USA) is supported")
+    # The rest of the disc must be the original too: the game reads it by name and offset at run time.
+    check = subprocess.run([sys.executable, "-I", str(ROOT / "wetrix-scripts/verify_disc.py"), str(elf.parent)])
+    if check.returncode != 0:
+        raise SystemExit(f"{elf.parent} is not a complete, unmodified Aqua Aqua (USA) disc folder "
+                         "(wetrix-scripts/verify_disc.py <image> --extract <folder> unpacks one from your disc image)")
     if GEN.exists() and not args.force:
         raise SystemExit("generated/rr5 exists; use --force to regenerate")
 

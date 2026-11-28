@@ -9,6 +9,7 @@
 #include "rrv_sdl_presentation.h"
 #include "rrv_guest_terminal_outcome.h"
 #include "rrv_elf_identity.h"
+#include <SDL.h>
 #include "fukami_app.h"
 #include "fukami_settings.h"
 #if defined(__linux__)
@@ -1003,14 +1004,26 @@ int main(int argc, char **argv)
 #ifndef RRV_GAME_ELF_SHA256
 #error "RRV_GAME_ELF_SHA256 must come from generated/rr5/source-manifest.json (RRV_PRODUCT_OWNED_SOURCE build)"
 #endif
-        if (!rrv::product::verifyGameElfIdentity(elf, RRV_GAME_ELF_SHA256, std::cerr))
+        // The player normally starts the game from play.bat, whose output goes to last-run.log, so a refused
+        // disc also gets a message box (SDL can show one before it is initialised).
+        const auto refuse = [&](const std::string &why) {
+            const std::string text = why + "\n\nAqua Aqua needs the files of your own Aqua Aqua (USA, SLUS-20162) disc, "
+                                           "unmodified, in:\n" + elf.parent_path().string() +
+                                     "\n\nwetrix-scripts/verify_disc.py checks a disc image and unpacks it.";
+            if (!std::getenv("RRV_NO_DIALOGS"))
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Aqua Aqua", text.c_str(), nullptr);
             return 3;
+        };
+        if (!rrv::product::verifyGameElfIdentity(elf, RRV_GAME_ELF_SHA256, std::cerr))
+            return refuse("SLUS_201.62 is missing or is not the Aqua Aqua (USA) program.");
+        if (std::string problem; !rrv::product::verifyWetrixDisc(elf.parent_path(), std::cerr, problem))
+            return refuse(problem + ".");
         const bool m2NeutralityEnabled = rrv::m2neutral::enabled();
         const std::filesystem::path executable = std::filesystem::absolute(argv[0]);
         std::filesystem::current_path(executable.parent_path());
         const char *gameName = getGameName(elf.filename().string().c_str());
-        std::string title = "Fukami | ";
-        title += gameName ? gameName : elf.filename().string();
+        std::string title = "Aqua Aqua";
+        (void)gameName;
 
         const bool gate3Headless = gate3HeadlessRequestedV1();
         rrv::host::SdlPresentation host;
