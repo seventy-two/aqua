@@ -11,7 +11,7 @@ A compatibility layer: a runtime plus tools that let an Aqua Aqua binary that **
 emulator and it does not run other games. It is a fork of [Fukami](https://github.com/danisandoval/fukami) (Ridge
 Racer V), under the same licence.
 
-## What this repository contains
+## What this repository and its releases contain
 
 - Source code written for this project and for Fukami, and code derived from GPL-licensed projects (PCSX2,
   PS2Recomp), under the GNU General Public License v3.0 ([LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
@@ -19,9 +19,12 @@ Racer V), under the same licence.
   kernel is reimplemented). `config/aquaaqua-disc.json` holds only the sizes and SHA-256 hashes of the disc's files,
   used to check your copy. Where the VU microcode is recompiled ahead of time, the generator records SHA-1 hashes of
   the loops it recognises, not the microcode.
-- No game code: it is generated on your computer from your own disc (`wetrix-scripts/generate.sh`) and kept in
-  ignored folders (`generated/`, `local/`). The same goes for HD textures, which are made from your own disc's
-  textures.
+- Release builds also contain the game's code **translated into native machine code** by the recompiler, as Fukami's
+  releases do. A release never contains disc data, the original executable, the IOP modules, textures, models, audio,
+  videos or any other asset: the app unpacks those from your own disc image, after checking it.
+- The source repository contains no game code at all: it is generated on your computer from your own disc
+  (`wetrix-scripts/generate.sh`) and kept in ignored folders (`generated/`, `local/`). The same goes for HD textures,
+  which are made from your own disc's textures and are never shipped.
 
 ## What you must provide
 

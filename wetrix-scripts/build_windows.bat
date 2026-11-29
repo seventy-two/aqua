@@ -49,7 +49,7 @@ python scripts\build_product_runtime.py --build-root "%ROOT%\build-product-win" 
     --pcsx2-spu2-source "%ROOT%\build-deps\pcsx2-2.8.2" --parallel %JOBS% --incremental || goto :fail
 
 echo == package
-python scripts\package_aqua_windows.py --build "%ROOT%\build-product-win" --output "%ROOT%\local\app" || goto :fail
+python scripts\package_aqua_windows.py --build "%ROOT%\build-product-win" --output "%ROOT%\local\app" --zip || goto :fail
 echo == done
 exit /b 0
 

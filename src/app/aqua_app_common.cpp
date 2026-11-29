@@ -49,7 +49,7 @@ bool isChd(const fs::path &path)
     for (auto &c : ext)
         c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     std::error_code ec;
-    return (ext == ".chd" || ext == ".cue" || ext == ".bin") && fs::is_regular_file(path, ec);
+    return (ext == ".chd" || ext == ".cue" || ext == ".bin" || ext == ".iso") && fs::is_regular_file(path, ec);
 }
 
 std::string timestamp()

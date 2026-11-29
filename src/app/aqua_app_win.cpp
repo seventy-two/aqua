@@ -177,12 +177,12 @@ fs::path pickChd()
     if (FAILED(CoCreateInstance(__uuidof(FileOpenDialog), nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&dialog))))
         return {};
     fs::path chosen;
-    const COMDLG_FILTERSPEC types[] = {{L"Disc images (*.chd, *.cue, *.bin)", L"*.chd;*.cue;*.bin"}};
+    const COMDLG_FILTERSPEC types[] = {{L"Disc images (*.cue, *.bin, *.iso, *.chd)", L"*.cue;*.bin;*.iso;*.chd"}};
     FILEOPENDIALOGOPTIONS options = 0;
     dialog->GetOptions(&options);
     dialog->SetOptions(options | FOS_FILEMUSTEXIST | FOS_FORCEFILESYSTEM);
     dialog->SetFileTypes(1, types);
-    dialog->SetDefaultExtension(L"chd");
+    dialog->SetDefaultExtension(L"cue");
     dialog->SetTitle(L"Choose your Aqua Aqua (USA) disc image");
     IShellItem *item = nullptr;
     if (SUCCEEDED(dialog->Show(nullptr)) && SUCCEEDED(dialog->GetResult(&item)) && item)
@@ -248,7 +248,7 @@ bool setUpDisc(const fs::path &support, const fs::path &disc, const std::vector<
         if (isChd(entry.path()))
             candidates.push_back(entry.path());
     const std::string intro =
-        "Aqua Aqua needs your own copy of the game (USA, SLUS-20162) as a CHD file, or a .cue/.bin pair.\n\nIt "
+        "Aqua Aqua needs your own copy of the game (USA, SLUS-20162) as a disc image: a .cue/.bin pair, an .iso or a CHD.\n\nIt "
         "unpacks the game files "
         "once (about " +
         std::to_string((aqua::disc::requiredBytes() + 999999) / 1000000) + " MB) into " + text(support) +

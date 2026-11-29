@@ -139,6 +139,8 @@ void testLaunchConfig()
     // default, which adds RRV_VU1GS_SPLIT=1 right after the owner-async line (the golden file records it too). Since
     // 2026-10-12 (owner) mipmaps are off by default: RRV_PCSX2_GS_FULL_HWMIPMAP=0 after the scale (recorded too).
     // Since 2026-10-13 (owner) the HUD default is race: the two HUD lines after the widescreen one (recorded too).
+    // Aqua Aqua (2026-11-28): the Ridge Racer V lines gave way to play_windows.bat's (fast loads, boot path, GIF
+    // latency, the widescreen HUD set), and sync_to_display is off by default.
     const std::vector<std::string> oldDefaults = {
 #if defined(_WIN32)
         // Windows: no HOME, TMPDIR or DYLD_LIBRARY_PATH (see environment() in aqua_settings.cpp).
@@ -150,13 +152,13 @@ void testLaunchConfig()
         "RRV_GATE3_MC_PERSISTENT=1", "RRV_GATE3_RECORD_PAD=/R/local/product/sessions/S/pad.jsonl",
         "RRV_GATE3_REALTIME=1", "RRV_PCSX2_GS_VSYNC=1", "RRV_GS_EXECUTION=worker-sync",
         "RRV_VU1GS_EXECUTION=owner-async", "RRV_VU1GS_SPLIT=1", "RRV_GS_RENDER_MODE=full", "RRV_PCSX2_GS_FULL_SCALE=4",
-        "RRV_PCSX2_GS_FULL_HWMIPMAP=0", "RRV_RR5_CAR_LOD=4", "RRV_RR5_FAST_UNPACK=1", "RRV_RR5_NATIVE_HOT=1", "RRV_RR5_WIDESCREEN=16:9",
-        "RRV_PCSX2_GS_HUD_SCALE=0.75", "RRV_PCSX2_GS_HUD_MODE=race",
-        "RRV_PCSX2_GS_ASPECT=16:9",
-#if defined(_WIN32)
-        // Windows: sync_to_display is on by default (owner, 2026-10-13), which only Windows acts on.
-        "RRV_DISPLAY_LOCK=1", "RRV_AUDIO_RATE_CONTROL=1",
-#endif
+        "RRV_PCSX2_GS_FULL_HWMIPMAP=0", "WETRIX_FAST_LOADS=1", "RRV_RR5_NATIVE_HOT=1", "RRV_GIF_PATH_LATENCY=0",
+        "RRV_BOOT_ARGV0=cdrom0:\\SLUS_201.62;1", "WETRIX_WIDESCREEN=16:9", "RRV_PCSX2_GS_HUD_SCALE=0.75",
+        "RRV_PCSX2_GS_HUD_PATH1=1", "RRV_PCSX2_GS_HUD_ZMIN=0xFFFF", "RRV_PCSX2_GS_HUD_ZMAX=0xFFFF",
+        "RRV_PCSX2_GS_HUD_GAP=2,2", "RRV_PCSX2_GS_HUD_LINK_OVERLAP=0.5", "RRV_PCSX2_GS_HUD_WIDE_PICTURES=1",
+        "RRV_PCSX2_GS_HUD_STICKY=1", "RRV_PCSX2_GS_HUD_PLAY=1", "RRV_PCSX2_GS_HUD_MENU_CENTRE=1",
+        "RRV_PCSX2_GS_HUD_PICTURE_Z=0", "RRV_PCSX2_GS_HUD_CENTRE_BOX=-135,135,72,125",
+        "RRV_PCSX2_GS_HUD_PIVOT_BOX=240,330,-40,100,287", "RRV_PCSX2_GS_ASPECT=16:9",
         "RRV_GATE4_START_CLOCK=/R/local/product/sessions/S/start-clock.txt",
     };
     expect(defaultEnvironment(IniDocument::parse("")) == oldDefaults, "default environment equals the old launcher's");

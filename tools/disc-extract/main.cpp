@@ -1,6 +1,6 @@
 // disc-extract: CLI around aqua::disc, for testing the first-launch extraction path.
-//   disc-extract probe <disc.chd>
-//   disc-extract extract <disc.chd> <destDir>
+//   disc-extract probe <disc image>
+//   disc-extract extract <disc image> <destDir>
 // Exit code is the aqua::disc::Status value (0 = ok).
 #include "disc_extract.h"
 
@@ -36,11 +36,11 @@ int report(const aqua::disc::Result& r)
 int main(int argc, char** argv)
 {
     if (argc == 3 && !std::strcmp(argv[1], "probe"))
-        return report(aqua::disc::probeRr5Usa(argv[2]));
+        return report(aqua::disc::probeAquaUsa(argv[2]));
     if (argc == 4 && !std::strcmp(argv[1], "extract")) {
         const auto t0 = std::chrono::steady_clock::now();
         std::string last;
-        const auto r = aqua::disc::extractRr5Usa(argv[2], argv[3], [&](const aqua::disc::Progress& p) {
+        const auto r = aqua::disc::extractAquaUsa(argv[2], argv[3], [&](const aqua::disc::Progress& p) {
             if (p.currentFile != last) {
                 last = p.currentFile;
                 std::printf("\n%s ", last.c_str());
@@ -53,6 +53,6 @@ int main(int argc, char** argv)
                     std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
         return report(r);
     }
-    std::fprintf(stderr, "usage: disc-extract probe <disc.chd> | extract <disc.chd> <destDir>\n");
+    std::fprintf(stderr, "usage: disc-extract probe <disc image> | extract <disc image> <destDir>\n");
     return 64;
 }

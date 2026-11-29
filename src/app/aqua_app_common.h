@@ -20,7 +20,7 @@ inline constexpr const char *kVerifiedMarker = ".aqua-disc-verified";
 bool discReady(const std::filesystem::path &disc);
 // Writes the marker for a freshly unpacked disc folder.
 void writeMarker(const std::filesystem::path &disc);
-// A regular file named *.chd, *.cue or *.bin (any case): a disc image the extractor may accept.
+// A regular file named *.chd, *.cue, *.bin or *.iso (any case): a disc image the extractor may accept.
 bool isChd(const std::filesystem::path &path);
 
 // UTC, YYYYMMDDTHHMMSSZ: the first part of a session folder's name.

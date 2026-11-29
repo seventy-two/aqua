@@ -105,7 +105,7 @@ struct LaunchConfig
     bool fullscreen = false, integerScaling = false, presentPacing = true;
     std::string refreshRate = "auto"; // full-screen display rate, Windows: auto | 60 | 120 | 180 | 240 | off (RRV_DISPLAY_REFRESH)
     std::string vrr = "auto";         // variable refresh, Windows Direct3D 11: auto | on | off (RRV_PCSX2_GS_VRR=1|0)
-    bool syncToDisplay = true;        // the display paces the game; acts on Windows Direct3D 11 only (RRV_DISPLAY_LOCK=1, RRV_AUDIO_RATE_CONTROL=1)
+    bool syncToDisplay = false;       // the display paces the game; acts on Windows Direct3D 11 only (RRV_DISPLAY_LOCK=1, RRV_AUDIO_RATE_CONTROL=1)
     // [rendering]
     std::string renderMode = "full";
     int scale = 4;

@@ -178,7 +178,7 @@ bool setUpDisc(const fs::path &disc)
     {
         const int choice = alert(
             "Welcome to Aqua Aqua",
-            "Aqua Aqua needs your own copy of the game (USA, SLUS-20162) as a CHD file, or a .cue/.bin pair.\n\n"
+            "Aqua Aqua needs your own copy of the game (USA, SLUS-20162) as a disc image: a .cue/.bin pair, an .iso or a CHD.\n\n"
             "It unpacks the game files once (about " +
                 std::to_string((aqua::disc::requiredBytes() + 999999) / 1000000) +
                 " MB) into your Application Support folder. You can delete the disc image afterwards.",

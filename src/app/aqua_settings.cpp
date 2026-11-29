@@ -294,14 +294,14 @@ const std::vector<Spec> &schema()
          false},
 #endif
         // Windows, Direct3D 11 only (gate3_temporal_runtime.inc "Display lock", RRVPresentPacer.h): the display paces the game.
-        // On by default (owner, 2026-10-13). The key exists on every platform; only Windows acts on it (environment()).
+        // Off by default for Aqua Aqua (Fukami: on since 2026-10-13; not yet tried with this game). The key exists on every platform; only Windows acts on it (environment()).
         {"display", "sync_to_display", "Sync to display",
          "The game makes 59.94 frames a second and a display shows 60.00, so now and then a frame has to stay up longer "
          "and motion stutters for a moment. On: the display is the game's clock. On a 60, 120 or 240 Hz display the "
          "game runs at 60.00 (0.1% faster; the sound follows, 2 cents higher) and every frame stays up the same time. "
          "Costs one frame (17 ms) of delay. A FreeSync / G-Sync display is paced by variable refresh either way. "
          "Off: the exact 59.94, least delay.",
-         Kind::boolean, "true", {}, 0, 0, Apply::restart,
+         Kind::boolean, "false", {}, 0, 0, Apply::restart,
 #if defined(_WIN32)
          true},
 #else

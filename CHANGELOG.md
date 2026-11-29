@@ -2,6 +2,21 @@
 
 Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The file `VERSION` holds the current one.
 
+## Aqua Aqua 0.1.0 (2026-11-28)
+
+The first release of the Aqua Aqua port, forked from Fukami 1.1.0 (whose history follows below).
+
+- **Windows x86-64.** Unzip, run `AquaAqua.exe` and choose your own disc image (`.cue`/`.bin`, `.bin`, `.iso` or CHD).
+  All 44 files on the disc are checked by SHA-256 before anything is unpacked to `%LOCALAPPDATA%\AquaAqua`.
+- Menus, training and Quick Puzzle in all five eras, with music and sound effects, at full speed.
+- Real widescreen (16:9 by default; 16:10, 21:9 or the stock 4:3) with the HUD kept in shape.
+- Optional HD textures made from your own disc (`hd_textures`, in the menu).
+- Not yet: the intro movies.
+
+---
+
+# Fukami (Ridge Racer V) history
+
 ## 1.1.0 (2026-10-14)
 
 ### Fukami comes to Windows

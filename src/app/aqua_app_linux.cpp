@@ -174,11 +174,11 @@ fs::path pickChd()
     int status = -1;
     if (const fs::path zenity = findTool("zenity"); !zenity.empty())
         status = runTool({zenity.string(), "--file-selection", "--title=Choose your Aqua Aqua (USA) disc image",
-                          "--file-filter=Disc images | *.chd *.CHD *.cue *.CUE *.bin *.BIN"},
+                          "--file-filter=Disc images | *.chd *.CHD *.cue *.CUE *.bin *.BIN *.iso *.ISO"},
                          &out);
     else if (const fs::path kdialog = findTool("kdialog"); !kdialog.empty())
         status = runTool({kdialog.string(), "--title", "Choose your Aqua Aqua (USA) disc image", "--getopenfilename",
-                          envOr("HOME", "/"), "*.chd *.CHD *.cue *.CUE *.bin *.BIN"},
+                          envOr("HOME", "/"), "*.chd *.CHD *.cue *.CUE *.bin *.BIN *.iso *.ISO"},
                          &out);
     if (status != 0)
         return {};
@@ -243,7 +243,7 @@ bool setUpDisc(const fs::path &support, const fs::path &disc, const std::vector<
         if (isChd(entry.path()))
             candidates.push_back(entry.path());
     const std::string intro =
-        "Aqua Aqua needs your own copy of the game (USA, SLUS-20162) as a CHD file, or a .cue/.bin pair. It unpacks the game files "
+        "Aqua Aqua needs your own copy of the game (USA, SLUS-20162) as a disc image: a .cue/.bin pair, an .iso or a CHD. It unpacks the game files "
         "once (about " +
         std::to_string((aqua::disc::requiredBytes() + 999999) / 1000000) + " MB) into " + support.string() +
         ". You can delete the disc image afterwards.";

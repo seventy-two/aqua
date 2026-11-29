@@ -311,21 +311,21 @@ void testPublicApi()
 
     const fs::path dir = scratchDir("api");
     fs::create_directories(dir);
-    CHECK(probeRr5Usa(dir / "missing.chd").status == Status::cannotOpen);
-    CHECK(extractRr5Usa(dir / "missing.chd", dir / "out", nullptr).status == Status::cannotOpen);
+    CHECK(probeAquaUsa(dir / "missing.chd").status == Status::cannotOpen);
+    CHECK(extractAquaUsa(dir / "missing.chd", dir / "out", nullptr).status == Status::cannotOpen);
 
     { std::ofstream(dir / "text.chd") << "this is definitely not a compressed hunks of data file"; }
-    CHECK(probeRr5Usa(dir / "text.chd").status == Status::notChd);
+    CHECK(probeAquaUsa(dir / "text.chd").status == Status::notChd);
     { std::ofstream(dir / "empty.chd"); }
-    CHECK(probeRr5Usa(dir / "empty.chd").status == Status::notChd);
-    CHECK(extractRr5Usa(dir / "text.chd", dir / "out", nullptr).status == Status::notChd);
+    CHECK(probeAquaUsa(dir / "empty.chd").status == Status::notChd);
+    CHECK(extractAquaUsa(dir / "text.chd", dir / "out", nullptr).status == Status::notChd);
     CHECK(!fs::exists(dir / "out"));
 
     // CHD magic followed by garbage: must fail cleanly.
     { std::ofstream f(dir / "fake.chd", std::ios::binary); f << "MComprHD" << std::string(4000, '\x7f'); }
-    const Status s = probeRr5Usa(dir / "fake.chd").status;
+    const Status s = probeAquaUsa(dir / "fake.chd").status;
     CHECK(s == Status::damaged || s == Status::notChd);
-    CHECK(probeRr5Usa(dir).status != Status::ok);  // a directory
+    CHECK(probeAquaUsa(dir).status != Status::ok);  // a directory
     fs::remove_all(dir);
 }
 
@@ -378,9 +378,9 @@ void testBinCue()
     CHECK(src && probeSource(*src, d.profile).status == Status::ok);
 
     // The whole path through the public API.
-    CHECK(probeRr5Usa(dir / "m2.cue").status != Status::ok);  // synthetic files are not the real disc
-    CHECK(probeRr5Usa(dir / "m2.cue").status == Status::wrongDisc || probeRr5Usa(dir / "m2.cue").status == Status::notIso9660 ||
-          probeRr5Usa(dir / "m2.cue").status == Status::damaged);
+    CHECK(probeAquaUsa(dir / "m2.cue").status != Status::ok);  // synthetic files are not the real disc
+    CHECK(probeAquaUsa(dir / "m2.cue").status == Status::wrongDisc || probeAquaUsa(dir / "m2.cue").status == Status::notIso9660 ||
+          probeAquaUsa(dir / "m2.cue").status == Status::damaged);
 
     // Audio first track, no data track, missing .bin, no tracks.
     { std::ofstream c(dir / "audio.cue"); c << "FILE m2.bin BINARY\nTRACK 01 AUDIO\nINDEX 01 00:00:00\n"; }
