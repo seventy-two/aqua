@@ -243,14 +243,11 @@ template <class Getter> LaunchConfig LaunchConfig::fromEnvironment(Getter get)
         c.backend = text("RRV_PCSX2_GS_BACKEND");
     c.analog = text("RRV_PAD_ANALOG") != "0";
     c.rumble = text("RRV_PAD_RUMBLE") != "0";
-    c.carLod = set("RRV_RR5_CAR_LOD") ? text("RRV_RR5_CAR_LOD") : "1";
-    c.drawDistance = set("RRV_RR5_DRAW_DISTANCE") ? std::atoi(text("RRV_RR5_DRAW_DISTANCE").c_str()) : 0;
-    c.fastUnpack = text("WETRIX_FAST_LOADS") == "1";
+        c.fastUnpack = text("WETRIX_FAST_LOADS") == "1";
     c.hdTextures = set("RRV_PCSX2_GS_LOAD_TEXTURES");
     c.nativeCode = text("RRV_RR5_NATIVE_HOT") == "1";
-    c.carDepthFix = set("RRV_RR5_CAR_ZTIE") && text("RRV_RR5_CAR_ZTIE") != "0";
-    c.ratio = set("RRV_RR5_WIDESCREEN") ? text("RRV_RR5_WIDESCREEN") : "4:3";
-    c.hud = !set("RRV_PCSX2_GS_HUD_SCALE") ? "stretch" : (text("RRV_PCSX2_GS_HUD_MODE") == "race" ? "race" : "fixed");
+    c.ratio = set("WETRIX_WIDESCREEN") ? text("WETRIX_WIDESCREEN") : "4:3";
+    c.hud = !set("RRV_PCSX2_GS_HUD_SCALE") ? "stretch" : "race"; // fixed and race give the same environment here
     c.aspect = text("RRV_PCSX2_GS_ASPECT");
     c.window = text("RRV_WINDOW_SIZE");
     c.fullscreen = text("RRV_WINDOW_FULLSCREEN") == "1";

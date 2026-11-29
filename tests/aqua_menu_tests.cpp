@@ -322,12 +322,8 @@ void testRestartOnlyChange(const fs::path &ini)
     frame(menu);
     expect(!called("warning Restart"), "back to the launch value: nothing pending");
 
-    g_floatSet["Car detail distance"] = 2.46f;
-    frame(menu);
-    expect(readFile(ini).find("car_lod = 2.5\n") != std::string::npos, "number saved with one decimal");
-    g_floatSet["Car detail distance"] = 4.0f;
-    frame(menu);
-    expect(readFile(ini).find("car_lod = 4\n") != std::string::npos, "whole number saved without .0");
+    // (Number settings saved with one decimal were tested with Ridge Racer V's car_lod, which Aqua Aqua's menu no
+    // longer shows: no setting in the menu is a Kind::number now.)
 }
 
 void testBackKeys(const fs::path &ini)

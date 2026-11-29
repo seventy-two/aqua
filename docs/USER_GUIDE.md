@@ -7,7 +7,7 @@ own copy of the game.** This project is not affiliated with or endorsed by the g
 
 - A Windows 10/11 PC (x86-64) with a graphics card that runs Direct3D 11 (or Vulkan).
 - Your own copy of Aqua Aqua (USA), dumped from your disc: a `.cue`/`.bin` pair, a `.bin`, an `.iso` or a CHD.
-- About 400 MB of free space for the game files, plus your saves.
+- About 600 MB of free space for the game files, plus your saves.
 - Optional: a game controller (DualShock 4/5, Xbox or any SDL-supported pad).
 
 Only the USA disc is supported. A different release (such as the European *Aqua Aqua: Wetrix 2.0*) or a damaged dump is

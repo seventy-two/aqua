@@ -407,7 +407,7 @@ void testPackageDefaults()
     const auto env = environment(effective, paths);
     expect(has(env, "RRV_VU1GS_SPLIT=1"), "old ini + package default: the VU1/GS split is on");
     expect(has(env, "RRV_GATE3_REALTIME_SPIN_MS=17"), "old ini + package default: the pacer spins 17 ms");
-    expect(has(env, "RRV_PCSX2_GS_FULL_SCALE=4") && has(env, "RRV_RR5_WIDESCREEN=16:9") && has(env, "RRV_WINDOW_FULLSCREEN=1"),
+    expect(has(env, "RRV_PCSX2_GS_FULL_SCALE=4") && has(env, "WETRIX_WIDESCREEN=16:9") && has(env, "RRV_WINDOW_FULLSCREEN=1"),
            "keys the user's file has keep the user's value, not the package's");
     // The schema's own HUD default (race, 0.75 at 16:9) is there; the package's [env] value is not.
     expect(has(env, "RRV_PCSX2_GS_HUD_SCALE=0.75") && !has(env, "RRV_PCSX2_GS_HUD_SCALE=0.5"),

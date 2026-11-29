@@ -307,7 +307,7 @@ void testExtract()
 
 void testPublicApi()
 {
-    CHECK(requiredBytes() == 82741ull + 69589 + 5829 + 39629 + 481452032ull + 136157 + 8317 + 1295332 + 56);
+    CHECK(requiredBytes() == 593549658ull && fileCount() == 44);  // config/aquaaqua-disc.json
 
     const fs::path dir = scratchDir("api");
     fs::create_directories(dir);
