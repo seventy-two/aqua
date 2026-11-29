@@ -96,7 +96,7 @@ def main() -> int:
     (app / 'share/workload').mkdir(parents=True)
     (app / 'resources').mkdir()
     for item in sorted((build / 'candidate-bin').iterdir()):
-        if item.suffix.lower() in ('.exe', '.dll'):
+        if item.name == 'AquaAqua.exe' or item.suffix.lower() == '.dll':  # not a stale exe of an older name
             shutil.copy2(item, app / item.name)
     (app / 'resources/.rrv-resource-package.lock').touch()
     # The reader refuses reparse points, so the package is copied, never linked.
